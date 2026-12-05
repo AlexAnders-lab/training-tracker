@@ -552,48 +552,60 @@
       const v = s.assists[id] || {};
       return { id, name: ASSISTS[id].name, sets: num(v.sets, 2), reps: num(v.reps, 8), load: num(v.load, 0), done: !!v.done };
     });
-    // Прогрессия TM как в прежней версии: +2,5 кг, если все рабочие подходы выполнены.
-    // Новое: при боли в плече ≥ 3 жимы не прогрессируют.
-    const shoulder = readinessFactor(state.readiness).shoulder;
-    const bumped = [];
-    exercises.forEach(x => {
-      if (!EX[x.id] || x.working.length < 3 || !x.working.every(w => w.done)) return;
-      if (shoulder && EX[x.id].kind === 'press') return;
-      state.tm[x.id] = round(state.tm[x.id] + 2.5); bumped.push(EX[x.id].name);
-    });
+    // TM растёт не после тренировки, а после закрытия блока (см. blockProgression).
     const log = { id: String(finishedAt), workout: s.workout, week: s.week, cycle: s.cycle, startedAt: finishedAt - duration * 1000, finishedAt, duration, exercises, assists, volume };
     state.logs.unshift(log);
     state.logs = state.logs.slice(0, 300);
     state.session = null;
 
     // Закрытие недели: A + B выполнены → автопереход, с возможностью отменить
-    let msg = 'Тренировка сохранена' + (bumped.length ? ` · TM +2,5: ${bumped.join(', ')}` : '');
+    let msg = 'Тренировка сохранена';
     if (s.workout !== 'C' && s.week === state.week && weekComplete(state, state.cycle, state.week)) {
+      const tmBefore = { ...state.tm };
+      const prog = blockProgression(state.week);
       if (state.week < TOTAL_WEEKS) {
-        state.lastAdvance = { from: state.week, to: state.week + 1, at: finishedAt };
+        state.lastAdvance = { from: state.week, to: state.week + 1, at: finishedAt, tmBefore };
         state.week += 1;
         state.workout = nextWorkout(state);
         save(); render();
-        toast(`Неделя ${state.week - 1} закрыта (A+B) → неделя ${state.week}. C — по желанию`, 'Отменить', undoAdvance, 7000);
+        toast(`Неделя ${state.week - 1} закрыта (A+B) → неделя ${state.week}. C — по желанию${prog}`, 'Отменить', undoAdvance, 7000);
         return;
       }
-      msg = 'Программа 12 недель выполнена 🎉';
+      msg = 'Программа 12 недель выполнена 🎉' + prog;
     }
     state.workout = nextWorkout(state);
     save(); render(); toast(msg);
   }
+  // Классика 5/3/1: TM растёт раз в блок (3 рабочие недели + deload), после закрытия deload-недели:
+  // жимы +2,5 кг, присед и становая +5 кг. При боли в плече ≥ 3 жимы не растут.
+  const TM_STEP = { press: 2.5, lower: 5 };
+  function blockProgression(week) {
+    if (waveOf(week) !== 4) return '';
+    const shoulder = readinessFactor(state.readiness).shoulder;
+    const parts = [];
+    Object.keys(EX).forEach(id => {
+      if (shoulder && EX[id].kind === 'press') return;
+      const step = TM_STEP[EX[id].kind] || 2.5;
+      state.tm[id] = round(state.tm[id] + step);
+      parts.push(`${EX[id].name} +${kg(step)}`);
+    });
+    return parts.length ? ` · Новый блок, TM: ${parts.join(', ')}` : ' · Новый блок: жимы без роста (плечо)';
+  }
   function undoAdvance() {
     const a = state.lastAdvance; if (!a || state.week !== a.to) return;
+    if (a.tmBefore) state.tm = { ...a.tmBefore };
     state.week = a.from; state.lastAdvance = null; state.workout = nextWorkout(state);
     save(); render(); toast(`Остались на неделе ${state.week}`);
   }
   function closeWeek() {
     if (!weekComplete(state, state.cycle, state.week)) { toast('Сначала выполните A и B'); return; }
     if (state.week >= TOTAL_WEEKS) return;
-    state.lastAdvance = { from: state.week, to: state.week + 1, at: Date.now() };
+    const tmBefore = { ...state.tm };
+    const prog = blockProgression(state.week);
+    state.lastAdvance = { from: state.week, to: state.week + 1, at: Date.now(), tmBefore };
     state.week += 1; state.workout = nextWorkout(state);
     save(); render();
-    toast(`Неделя ${state.week - 1} закрыта без C → неделя ${state.week}`, 'Отменить', undoAdvance, 7000);
+    toast(`Неделя ${state.week - 1} закрыта без C → неделя ${state.week}${prog}`, 'Отменить', undoAdvance, 7000);
   }
   function newCycle() {
     if (!confirm('Начать новый 12-недельный цикл? История сохранится.')) return;
@@ -713,7 +725,7 @@
       ${warmOpen ? `<div class="sets">${sets.warmup.map((x, i) => setRow('warmup', id, i, x)).join('')}</div>` : ''}
       ${id === 'general' ? '' : `<div class="group-title"><span>Рабочие подходы · ${workDone}/3</span></div>
       <div class="sets">${sets.working.map((x, i) => setRow('working', id, i, x)).join('')}</div>
-      <p class="xs muted">Все 3 рабочих подхода выполнены → TM +2,5 кг после завершения тренировки.</p>`}
+      <p class="xs muted">TM растёт раз в блок: после закрытия разгрузочной недели (4, 8, 12) — жимы +2,5 кг, присед и становая +5 кг.</p>`}
     </article>`;
   }
 
