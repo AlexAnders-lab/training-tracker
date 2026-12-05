@@ -1,13 +1,13 @@
 {
   "name": "Силовой контур · 5/3/1",
   "short_name": "5/3/1",
-  "description": "Трекер 12-недельной силовой программы 5/3/1",
+  "description": "Трекер 12-недельной силовой программы 5/3/1: неделя закрывается после A и B",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#101513",
-  "theme_color": "#236b54",
+  "background_color": "#0f1412",
+  "theme_color": "#0f1412",
   "icons": [
     {
       "src": "icon-192.svg",

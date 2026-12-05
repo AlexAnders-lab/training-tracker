@@ -1,4 +1,6 @@
-const CACHE_NAME = 'silovoy-kontur-v4';
+// Силовой контур · service worker v5
+// Новое имя кэша → телефон получит обновлённую версию и удалит старый кэш.
+const CACHE_NAME = 'silovoy-kontur-v5';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.svg', './icon-512.svg'];
 
 self.addEventListener('install', event => {
@@ -14,12 +16,23 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
+  const req = event.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  // Страница: сначала сеть (чтобы видеть обновления), без сети — из кэша.
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then(res => { const copy = res.clone(); caches.open(CACHE_NAME).then(c => c.put('./index.html', copy)); return res; })
+        .catch(() => caches.match('./index.html')),
+    );
+    return;
+  }
+  // Остальное: сначала кэш.
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-      return response;
-    }).catch(() => caches.match('./index.html'))),
+    caches.match(req).then(cached => cached || fetch(req).then(res => {
+      const copy = res.clone();
+      caches.open(CACHE_NAME).then(c => c.put(req, copy));
+      return res;
+    })),
   );
 });
