@@ -177,6 +177,8 @@
     .assists .assist { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--surface2); }
     .assist-fields { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .assist-fields label, .assist-f { font-size: 0.8125rem; color: var(--muted); display: grid; gap: 2px; }
+    .assist-off { border: 1px dashed var(--line); border-radius: 14px; padding: 8px 8px 8px 12px; }
+    .btn.icon { min-width: 44px; padding: 0; font-size: 1.125rem; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip { min-height: 44px; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface2); font-weight: 600; text-align: left; }
     .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
@@ -293,20 +295,51 @@
     B: { title: 'Тренировка B', place: 'зал', sub: 'Становая + жим стоя', lifts: ['deadlift', 'press'] },
     C: { title: 'Тренировка C', place: 'вне зала', sub: 'Гири, турник, бег — по желанию', lifts: [] },
   };
-  const ASSISTS = {
-    bbb_squat: { name: 'BBB присед', prescription: '2–3×8', day: 'A', kind: 'bbb' },
-    bbb_rdl:   { name: 'BBB румынская тяга', prescription: '2–3×8', day: 'B', kind: 'bbb' },
-    row:       { name: 'Тяга штанги в наклоне', prescription: '3×8–10', day: 'A', kind: 'pull' },
-    split:     { name: 'Болгарский сплит-присед', prescription: '2×8/нога', day: 'A', kind: 'legs' },
-    pullup:    { name: 'Подтягивания', prescription: '3×5–8', day: 'B', kind: 'pull' },
-    dips:      { name: 'Брусья', prescription: '3×6–10', day: 'A', kind: 'push' },
-    facepull:  { name: 'Резина / face pull', prescription: '2×15–20', day: 'A', kind: 'shoulder' },
-    farmer:    { name: 'Прогулка фермера', prescription: '3×30–40 м', day: 'C', kind: 'carry' },
-    swing:     { name: 'Свинг гирей', prescription: '5×10', day: 'C', kind: 'conditioning' },
-    calf:      { name: 'Подъём на носки', prescription: '3×12–15', day: 'C', kind: 'legs' },
-    jumps:     { name: 'Прыжки на месте', prescription: '3×3', day: 'C', kind: 'power' },
-    run:       { name: 'Лёгкий бег / ходьба', prescription: '15–25 мин', day: 'C', kind: 'conditioning' },
+  /* Вспомогательная работа. Все проценты — в одной таблице (легко менять).
+     base: от TM какого движения считать; pct: % TM по волнам (1–3 рабочие, 4 — deload);
+     ratio: поправка на вариант (пауза/дефицит тяжелее обычного); waves: в какие волны предлагается.
+     level: уровень доказательности — 'coach' (практика тренера), 'study' (исследование),
+     'ratio' (соотношение по данным соревнований). Ручные упражнения — без base, вес вводится вручную. */
+  const LEVELS = { coach: 'практика тренера', study: 'исследование', ratio: 'соотношение по данным соревнований' };
+  const SRC = {
+    bbb: 'Wendler, «Beyond 5/3/1» / «5/3/1 Forever»: Boring But Big — 5×10 @ 50–60% TM того же движения. Начинать с 50%.',
+    fsl: 'Wendler: First Set Last — 5×5 @ % первого рабочего подхода недели (65 / 70 / 75% TM).',
+    pbench: 'García-Ramos, Janicijevic, Jukic (2021): 1RM жима с отскоком (touch-and-go) на ~7,5–8,3% выше, чем без отскока (concentric-only). Паузный жим — между ними, поэтому −10% к расчёту обычного жима (консервативно).',
+    psquat: 'Соотношение паузный / обычный присед ≈ 92% (FitnessVolt, расчёт по данным соревнований). Берём 90% — с запасом.',
+    rdl: 'Румынская тяга ≈ 70% от становой (FitnessVolt, соотношение). Биомеханика CD vs RDL: J Exerc Sci Fit 2018 (PMC6323186) — RDL меньше нагружает квадрицепс, акцент на задней цепи.',
+    deficit: 'Rogacion et al. (2024): дефицит ~10 см при 70% 1RM обычной становой даёт наибольшие углы в голеностопе, колене, бедре и корпусе. Нагрузка 65% TM — практика.',
+    pdl: 'Паузная становая (пауза под коленом 1–2 с): ~90% от расчёта обычной становой — практика тренера.',
   };
+  const ASSISTS = {
+    // День A — присед + жим лёжа
+    pause_squat: { name: 'Паузный присед', cue: 'пауза 2 с внизу, без отскока', day: 'A', base: 'squat', ratio: .9, pct: { 1: .65, 2: .65, 3: .70, 4: .55 }, sets: 3, reps: 5, waves: [1, 3], src: SRC.psquat, level: 'ratio' },
+    pause_bench: { name: 'Паузный жим лёжа', cue: 'пауза 1–2 с на груди', day: 'A', base: 'bench', ratio: .9, pct: { 1: .65, 2: .65, 3: .70, 4: .55 }, sets: 3, reps: 5, waves: [1, 3], src: SRC.pbench, level: 'study' },
+    bbb_squat:   { name: 'BBB присед', cue: 'Boring But Big', day: 'A', base: 'squat', pct: { 1: .5, 2: .5, 3: .5, 4: .4 }, sets: 5, reps: 10, waves: [2], src: SRC.bbb, level: 'coach' },
+    bbb_bench:   { name: 'BBB жим лёжа', cue: 'Boring But Big', day: 'A', base: 'bench', pct: { 1: .5, 2: .5, 3: .5, 4: .4 }, sets: 5, reps: 10, waves: [2], src: SRC.bbb, level: 'coach' },
+    fsl_squat:   { name: 'FSL присед', cue: 'First Set Last', day: 'A', base: 'squat', fsl: true, sets: 5, reps: 5, waves: [], src: SRC.fsl, level: 'coach' },
+    fsl_bench:   { name: 'FSL жим лёжа', cue: 'First Set Last', day: 'A', base: 'bench', fsl: true, sets: 5, reps: 5, waves: [], src: SRC.fsl, level: 'coach' },
+    // День B — становая + жим стоя
+    rdl:         { name: 'Румынская тяга (RDL)', cue: 'колени чуть согнуты, гриф по бёдрам', day: 'B', base: 'deadlift', pct: { 1: .60, 2: .60, 3: .65, 4: .50 }, sets: 3, reps: 8, waves: [1], src: SRC.rdl, level: 'ratio' },
+    pause_dl:    { name: 'Паузная становая', cue: 'пауза 1–2 с под коленом', day: 'B', base: 'deadlift', ratio: .9, pct: { 1: .65, 2: .65, 3: .70, 4: .55 }, sets: 3, reps: 4, waves: [3], src: SRC.pdl, level: 'coach' },
+    deficit_dl:  { name: 'Становая с дефицитом', cue: 'стоя на блине 2–5 см', day: 'B', base: 'deadlift', pct: { 1: .65, 2: .65, 3: .65, 4: .55 }, sets: 3, reps: 5, waves: [], src: SRC.deficit, level: 'study' },
+    bbb_deadlift:{ name: 'BBB становая', cue: 'Boring But Big', day: 'B', base: 'deadlift', pct: { 1: .5, 2: .5, 3: .5, 4: .4 }, sets: 5, reps: 10, waves: [2], src: SRC.bbb, level: 'coach' },
+    bbb_press:   { name: 'BBB жим стоя', cue: 'Boring But Big', day: 'B', base: 'press', pct: { 1: .5, 2: .5, 3: .5, 4: .4 }, sets: 5, reps: 10, waves: [2], src: SRC.bbb, level: 'coach' },
+    fsl_deadlift:{ name: 'FSL становая', cue: 'First Set Last', day: 'B', base: 'deadlift', fsl: true, sets: 5, reps: 5, waves: [], src: SRC.fsl, level: 'coach' },
+    fsl_press:   { name: 'FSL жим стоя', cue: 'First Set Last', day: 'B', base: 'press', fsl: true, sets: 5, reps: 5, waves: [], src: SRC.fsl, level: 'coach' },
+    // Ручные (вес вводится вручную)
+    row:       { name: 'Тяга штанги в наклоне', prescription: '3×8–10', day: 'A', sets: 3, reps: 8 },
+    split:     { name: 'Болгарский сплит-присед', prescription: '3×8/нога', day: 'A', sets: 3, reps: 8 },
+    pullup:    { name: 'Подтягивания', prescription: '3×5–8', day: 'B', sets: 3, reps: 6 },
+    dips:      { name: 'Брусья', prescription: '3×6–10', day: 'A', sets: 3, reps: 8, press: true },
+    facepull:  { name: 'Резина / face pull', prescription: '3×15–20', day: 'A', sets: 3, reps: 15 },
+    farmer:    { name: 'Прогулка фермера', prescription: '3×30–40 м', day: 'C', sets: 3, reps: 1, unit: 'кг' },
+    swing:     { name: 'Свинг гирей', prescription: '5×10', day: 'C', sets: 5, reps: 10 },
+    calf:      { name: 'Подъём на носки', prescription: '3×12–15', day: 'C', sets: 3, reps: 12 },
+    jumps:     { name: 'Прыжки на месте', prescription: '3×3', day: 'C', sets: 3, reps: 3 },
+    run:       { name: 'Лёгкий бег / ходьба', prescription: '15–25 мин', day: 'C', sets: 1, reps: 20, unit: 'мин' },
+  };
+  const ASSIST_ALIASES = { bbb_rdl: 'rdl' }; // старые id → новые
+  const isPressAssist = a => (a.base && EX[a.base].kind === 'press') || !!a.press;
   // Волны 5/3/1: 4-я неделя каждого блока — разгрузка (deload)
   const WAVES = {
     1: [{ p: .65, r: 5 }, { p: .75, r: 5 }, { p: .85, r: 5, amrap: true }],
@@ -325,7 +358,7 @@
     session: null,
     logs: [],
     lastAdvance: null,
-    ui: { warmupOpen: {}, assistEdit: false, readinessOpen: null },
+    ui: { warmupOpen: {}, assistEdit: false, readinessOpen: null, assistInfo: {} },
   };
 
   /* =====================================================================
@@ -367,9 +400,25 @@
       working: (x.working || x.sets || []).map(s => ({ load: Number(s.load) || 0, reps: Number(s.reps) || 0, done: !!s.done })),
       warmup: (x.warmup || []).map(s => ({ load: Number(s.load) || 0, reps: Number(s.reps) || 0, done: !!s.done })),
     }));
-    l.assists = Array.isArray(l.assists) ? l.assists : [];
+    l.assists = Array.isArray(l.assists) ? l.assists.map(a => ({ ...a, id: ASSIST_ALIASES[a.id] || a.id })) : [];
+    l.volumeExtra = Number(l.volumeExtra) || 0;
     if (l.volume == null) l.volume = l.exercises.reduce((s, x) => s + x.working.filter(w => w.done).reduce((a, w) => a + w.load * w.reps, 0), 0);
     return l;
+  }
+
+  // Старый формат ассистенса в сессии: { sets, reps, load, done } → { n, load, set: {i: {reps, done}} }
+  function migrateSessionAssists(a) {
+    const out = {};
+    Object.entries(isObj(a) ? a : {}).forEach(([id0, v]) => {
+      const id = ASSIST_ALIASES[id0] || id0;
+      if (!ASSISTS[id] || !isObj(v)) return;
+      if (v.set || v.n != null) { out[id] = v; return; }
+      const n = clamp(Number(v.sets) || ASSISTS[id].sets || 3, 1, 10), set = {};
+      for (let i = 0; i < n; i++) set[i] = { reps: v.reps != null ? Number(v.reps) : undefined, done: !!v.done };
+      out[id] = { n, set };
+      if (Number(v.load) > 0 || !ASSISTS[id].base) out[id].load = Number(v.load) || 0;
+    });
+    return out;
   }
 
   function migrate(raw) {
@@ -378,7 +427,7 @@
     ['tab', 'workout', 'week', 'cycle', 'lastAdvance'].forEach(k => { if (raw[k] != null) s[k] = raw[k]; });
     if (isObj(raw.tm)) Object.keys(s.tm).forEach(k => { if (Number.isFinite(Number(raw.tm[k]))) s.tm[k] = Number(raw.tm[k]); });
     if (isObj(raw.readiness)) s.readiness = merge(s.readiness, raw.readiness);
-    if (isObj(raw.selected)) Object.keys(s.selected).forEach(k => { if (Array.isArray(raw.selected[k])) s.selected[k] = raw.selected[k].filter(id => ASSISTS[id]); });
+    if (isObj(raw.selected)) Object.keys(s.selected).forEach(k => { if (Array.isArray(raw.selected[k])) s.selected[k] = [...new Set(raw.selected[k].map(id => ASSIST_ALIASES[id] || id))].filter(id => ASSISTS[id]); });
     if (isObj(raw.ui)) s.ui = merge(s.ui, raw.ui);
     s.logs = (Array.isArray(raw.logs) ? raw.logs : []).map(normalizeLog).sort((a, b) => b.finishedAt - a.finishedAt);
     // Незавершённую сессию старых версий переносим, если она была начата
@@ -391,6 +440,8 @@
       };
       // v2 хранил подходы как sets["id:i"]
       if (isObj(rs.sets)) Object.entries(rs.sets).forEach(([k, v]) => { const [id, i] = k.split(':'); s.session.working[`working:${id}:${i}`] = v; });
+      s.session.assistOn = isObj(rs.assistOn) ? rs.assistOn : {};
+      s.session.assists = migrateSessionAssists(s.session.assists);
     } else if (isObj(rs) && rs.status) {
       s.session = null;
     }
@@ -490,6 +541,54 @@
     };
   }
 
+  /* ---------- Вспомогательная работа ---------- */
+  function assistPct(a, week) { const w = waveOf(week); return a.fsl ? WAVES[w][0].p : (a.pct[w] ?? a.pct[1]); }
+  function assistPlan(id, week) {
+    const a = ASSISTS[id];
+    if (!a.base) return { load: 0, pct: null };
+    const p = assistPct(a, week), f = readinessFactor(state.readiness).f;
+    return { load: round(state.tm[a.base] * p * (a.ratio || 1) * f), pct: p };
+  }
+  // Рекомендовано по ротации: паузные варианты — волны 1 и 3, BBB — волна 2; в deload ничего (Wendler);
+  // при боли в плече ≥ 3 жимовые варианты не предлагаются (можно включить вручную).
+  function recommendedAssists(day, week) {
+    if (waveOf(week) === 4) return [];
+    const sh = readinessFactor(state.readiness).shoulder;
+    return Object.keys(ASSISTS).filter(id => { const a = ASSISTS[id]; return a.day === day && (a.waves || []).includes(waveOf(week)) && !(sh && isPressAssist(a)); });
+  }
+  function assistCandidates(day, week) {
+    const over = (state.session && state.session.assistOn) || {};
+    const w = waveOf(week), sh = readinessFactor(state.readiness).shoulder;
+    const ids = [...recommendedAssists(day, week), ...(state.selected[day] || []), ...Object.keys(over).filter(k => over[k])];
+    Object.keys(ASSISTS).forEach(id => {
+      const a = ASSISTS[id]; if (a.day !== day || !a.base) return;
+      if (w === 4 && (a.waves || []).length) ids.push(id);          // deload: показать, но выключенными
+      if (sh && isPressAssist(a) && (a.waves || []).includes(w)) ids.push(id); // плечо: показать с предупреждением
+    });
+    return [...new Set(ids)].filter(id => ASSISTS[id]);
+  }
+  function assistIncluded(id, day, week) {
+    const o = state.session && state.session.assistOn ? state.session.assistOn[id] : undefined;
+    if (o !== undefined) return o;
+    if ((state.selected[day] || []).includes(id)) return true;
+    return recommendedAssists(day, week).includes(id);
+  }
+  function assistSets(id) {
+    const s = state.session, week = s ? s.week : state.week, a = ASSISTS[id];
+    const v = (s && s.assists[id]) || {};
+    const plan = assistPlan(id, week);
+    const n = clamp(Number(v.n ?? a.sets ?? 3), 1, 10);
+    const load = v.load != null ? num(v.load) : plan.load;
+    const list = Array.from({ length: n }, (_, i) => { const x = (v.set || {})[i] || {}; return { reps: x.reps != null ? num(x.reps) : (a.reps || 8), done: !!x.done, load }; });
+    return { n, load, plan, list, manualLoad: v.load != null };
+  }
+  function assistEntry(id) {
+    const s = state.session; if (!s) return null;
+    const v = s.assists[id] = s.assists[id] || {};
+    v.set = v.set || {};
+    return v;
+  }
+
   /* =====================================================================
      Состояние и сохранение
      ===================================================================== */
@@ -518,7 +617,7 @@
 
   function startSession() {
     if (state.session) return;
-    state.session = { status: 'running', workout: state.workout, startedAt: Date.now(), elapsed: 0, week: weekForWorkout(state, state.workout), cycle: state.cycle, loads: {}, warmup: {}, working: {}, assists: {} };
+    state.session = { status: 'running', workout: state.workout, startedAt: Date.now(), elapsed: 0, week: weekForWorkout(state, state.workout), cycle: state.cycle, loads: {}, warmup: {}, working: {}, assists: {}, assistOn: {} };
     state.tab = 'today'; state.ui.readinessOpen = null; state.ui.assistEdit = false;
     save(); render(); window.scrollTo(0, 0);
     toast(state.session.week !== state.week ? `Тренировка C начата · засчитается в неделю ${state.session.week}` : 'Тренировка начата');
@@ -548,12 +647,14 @@
     }
     let volume = 0;
     exercises.forEach(x => x.working.forEach(w => { if (w.done) volume += w.load * w.reps; }));
-    const assists = (state.selected[s.workout] || []).filter(id => ASSISTS[id]).map(id => {
-      const v = s.assists[id] || {};
-      return { id, name: ASSISTS[id].name, sets: num(v.sets, 2), reps: num(v.reps, 8), load: num(v.load, 0), done: !!v.done };
+    const assists = assistCandidates(s.workout, s.week).filter(id => assistIncluded(id, s.workout, s.week)).map(id => {
+      const a = ASSISTS[id], x = assistSets(id);
+      return { id, name: a.name, base: a.base || null, load: x.load, sets: x.n, reps: x.list[0] ? x.list[0].reps : 0,
+        done: x.list.length > 0 && x.list.every(z => z.done), setList: x.list.map(z => ({ load: z.load, reps: z.reps, done: z.done })) };
     });
+    const volumeExtra = assists.reduce((t, a) => t + a.setList.filter(z => z.done).reduce((u, z) => u + z.load * z.reps, 0), 0);
     // TM растёт не после тренировки, а после закрытия блока (см. blockProgression).
-    const log = { id: String(finishedAt), workout: s.workout, week: s.week, cycle: s.cycle, startedAt: finishedAt - duration * 1000, finishedAt, duration, exercises, assists, volume };
+    const log = { id: String(finishedAt), workout: s.workout, week: s.week, cycle: s.cycle, startedAt: finishedAt - duration * 1000, finishedAt, duration, exercises, assists, volume, volumeExtra };
     state.logs.unshift(log);
     state.logs = state.logs.slice(0, 300);
     state.session = null;
@@ -729,27 +830,50 @@
     </article>`;
   }
 
+  function assistPlanText(id, week) {
+    const a = ASSISTS[id];
+    if (!a.base) return `${esc(a.prescription || '')} · вес вручную`;
+    const p = assistPct(a, week);
+    return `${Math.round(p * 100)}% TM ${esc(EX[a.base].name.toLowerCase())}${a.ratio ? ` × ${Math.round(a.ratio * 100)}%` : ''} · ${a.sets}×${a.reps}`;
+  }
   function renderAssists() {
-    const day = state.session ? state.session.workout : state.workout;
-    const chosen = (state.selected[day] || []).filter(id => ASSISTS[id]);
-    const editing = state.ui.assistEdit;
-    const options = Object.entries(ASSISTS).filter(([, a]) => a.day === day || (day === 'A' && a.kind === 'push') || editing);
-    const list = chosen.map(id => {
-      const a = ASSISTS[id], v = (state.session && state.session.assists[id]) || {};
-      const sets = v.sets ?? (a.kind === 'conditioning' ? 3 : 2), reps = v.reps ?? (a.kind === 'conditioning' ? 10 : 8), load = v.load ?? 0;
+    const s = state.session, day = s.workout, week = s.week;
+    const editing = state.ui.assistEdit, sh = readinessFactor(state.readiness).shoulder;
+    const cands = assistCandidates(day, week);
+    const on = cands.filter(id => assistIncluded(id, day, week)), off = cands.filter(id => !on.includes(id));
+    const card = id => {
+      const a = ASSISTS[id], x = assistSets(id), info = state.ui.assistInfo[id];
+      const unit = a.unit || 'кг';
+      const doneN = x.list.filter(z => z.done).length;
       return `<div class="assist">
-        <div class="row between"><div class="grow"><b>${esc(a.name)}</b><div class="xs muted">${esc(a.prescription)}</div></div>
-          <button class="check" style="${v.done ? 'background:var(--accent);border-color:var(--accent);color:var(--accent-ink)' : ''}" data-action="assist-done" data-id="${id}" aria-pressed="${!!v.done}" aria-label="${esc(a.name)}: ${v.done ? 'выполнено' : 'не выполнено'}">${v.done ? '✓' : ''}</button></div>
-        <div class="assist-fields">
-          <div class="assist-f"><span>Подходы</span>${stepper('a-sets', sets, `${a.name}: подходы`, `data-id="${id}"`)}</div>
-          <div class="assist-f"><span>Повторы</span>${stepper('a-reps', reps, `${a.name}: повторы`, `data-id="${id}"`)}</div>
-          <label>кг / м<input class="btn" style="width:5.5em;padding:0 8px" inputmode="decimal" value="${kg(load)}" data-action="a-load" data-id="${id}" aria-label="${esc(a.name)}: вес или метры"></label>
-        </div></div>`;
-    }).join('');
+        <div class="row between"><div class="grow"><b>${esc(a.name)}</b><div class="xs muted">${a.cue ? esc(a.cue) + ' · ' : ''}${assistPlanText(id, week)}</div></div>
+          ${a.src ? `<button class="btn icon" data-action="a-info" data-id="${id}" aria-expanded="${!!info}" aria-label="Источник: ${esc(a.name)}">ⓘ</button>` : ''}
+          <button class="btn" data-action="a-on" data-id="${id}" aria-label="Убрать ${esc(a.name)} из тренировки">Убрать</button></div>
+        ${info ? `<div class="notice xs"><b>Источник.</b> ${esc(a.src)}<br><b>Уровень:</b> ${esc(LEVELS[a.level])}</div>` : ''}
+        ${sh && isPressAssist(a) ? '<div class="notice warn">Плечо ≥ 3: не рекомендуется сегодня. Только безболезненная амплитуда.</div>' : ''}
+        <div class="row between"><span class="small">${a.base ? `Вес · план ${kg(x.plan.load)} кг` : `Вес / ${unit}`}</span>${stepper('a-load', kg(x.load), `${a.name}: вес`, `data-id="${id}"`)}</div>
+        ${x.manualLoad && a.base ? `<button class="btn block" data-action="a-auto" data-id="${id}">Вернуть вес по плану</button>` : ''}
+        <div class="group-title"><span>Подходы · ${doneN}/${x.n}</span></div>
+        <div class="sets">${x.list.map((z, i) => `<div class="set ${z.done ? 'done' : ''}">
+            <div class="set-plan"><span>подход ${i + 1}</span><b>${a.base || x.load ? `${kg(z.load)} ${unit}` : '—'}</b></div>
+            <div>${stepper('a-reps', z.reps, `${a.name}: повторы, подход ${i + 1}`, `data-id="${id}" data-i="${i}"`)}</div>
+            <button class="check" data-action="a-done" data-id="${id}" data-i="${i}" aria-pressed="${z.done}" aria-label="${esc(a.name)}, подход ${i + 1}: ${z.done ? 'выполнен' : 'не выполнен'}">${z.done ? '✓' : ''}</button></div>`).join('')}</div>
+        <div class="row" style="gap:8px"><button class="btn grow" data-action="a-sets" data-delta="-1" data-id="${id}" ${x.n <= 1 ? 'disabled' : ''}>− подход</button><button class="btn grow" data-action="a-sets" data-delta="1" data-id="${id}" ${x.n >= 10 ? 'disabled' : ''}>+ подход</button></div>
+      </div>`;
+    };
+    const why = id => {
+      const a = ASSISTS[id];
+      if (waveOf(week) === 4 && a.base) return 'разгрузка';
+      if (sh && isPressAssist(a)) return 'плечо — не рекомендуется';
+      return 'выключено';
+    };
+    const options = Object.entries(ASSISTS).filter(([, a]) => a.day === day || (day === 'C' ? false : !a.base && a.day !== 'C'));
     return `<article class="card">
-      <div class="row between"><h3>Ассистенс</h3><button class="btn" data-action="assist-edit" aria-expanded="${editing}">${editing ? 'Готово' : 'Изменить'}</button></div>
-      ${editing ? `<div class="chips">${options.map(([id, a]) => `<button class="chip" data-action="assist-pick" data-id="${id}" aria-pressed="${chosen.includes(id)}">${esc(a.name)}<small>${esc(a.prescription)} · день ${a.day}</small></button>`).join('')}</div>` : ''}
-      ${chosen.length ? `<div class="assists" style="display:grid;gap:10px">${list}</div>` : '<p class="small muted">Не выбрано. Ассистенс — дополнение, не обязательная часть.</p>'}
+      <div class="row between"><h3>Ассистенс</h3><button class="btn" data-action="assist-edit" aria-expanded="${editing}">${editing ? 'Готово' : 'Каталог'}</button></div>
+      ${waveOf(week) === 4 ? '<div class="notice bonus">Разгрузка: дополнительная работа не предлагается (Wendler). Можно включить вручную.</div>' : ''}
+      ${editing ? `<p class="xs muted">Отмеченные предлагаются в каждой тренировке этого дня.</p><div class="chips">${options.map(([id, a]) => `<button class="chip" data-action="assist-pick" data-id="${id}" aria-pressed="${(state.selected[day] || []).includes(id)}">${esc(a.name)}<small>${a.base ? `${a.sets}×${a.reps} · ${a.fsl ? 'FSL' : (a.waves || []).length ? 'волна ' + a.waves.join(', ') : 'по выбору'}` : esc(a.prescription || '')}</small></button>`).join('')}</div>` : ''}
+      ${on.length ? `<div class="assists" style="display:grid;gap:10px">${on.map(card).join('')}</div>` : '<p class="small muted">Сегодня без дополнительной работы.</p>'}
+      ${off.length ? `<div style="display:grid;gap:8px;margin-top:10px">${off.map(id => `<div class="row between assist-off"><div class="grow"><b>${esc(ASSISTS[id].name)}</b><div class="xs muted">${why(id)} · ${assistPlanText(id, week)}</div></div><button class="btn" data-action="a-on" data-id="${id}" aria-label="Включить ${esc(ASSISTS[id].name)}">Включить</button></div>`).join('')}</div>` : ''}
     </article>`;
   }
 
@@ -759,6 +883,12 @@
     if (!state.session) {
       html += `<article class="card"><p class="small muted">${day === 'C' ? 'День C — восстановление и ОФП. Он не обязателен для закрытия недели.' : `План: ${esc(DAYS[day].sub)}. Нажмите «Начать», чтобы отмечать подходы.`}</p>
         ${DAYS[day].lifts.map(id => { const p = plannedSets(id, weekForWorkout(state, day)); return `<div class="row between"><b>${esc(EX[id].name)}</b><span class="small">${p.map(x => `${kg(x.load)}×${x.reps}${x.amrap ? '+' : ''}`).join(' · ')}</span></div>`; }).join('')}
+        ${(() => {
+          const wk = weekForWorkout(state, day);
+          const ids = assistCandidates(day, wk).filter(id => assistIncluded(id, day, wk));
+          if (waveOf(wk) === 4 && day !== 'C') return '<p class="xs muted">Разгрузка: без дополнительной работы (можно включить в тренировке).</p>';
+          return ids.length ? `<div class="xs muted" style="margin-top:6px">Доп. работа: ${ids.map(id => { const a = ASSISTS[id], pl = assistPlan(id, wk); return `${esc(a.name)} ${a.sets}×${a.reps}${a.base ? ` · ${kg(pl.load)} кг` : ''}`; }).join('; ')}</div>` : '';
+        })()}
       </article>`;
     } else {
       html += DAYS[day].lifts.map(renderLift).join('');
@@ -796,13 +926,16 @@
   function renderProgress() {
     const st = cycleStats(state), logs = state.logs;
     const vol = logs.reduce((s, l) => s + Number(l.volume || 0), 0);
+    const volX = logs.reduce((s, l) => s + Number(l.volumeExtra || 0), 0);
     const avg = logs.length ? logs.reduce((s, l) => s + Number(l.duration || 0), 0) / logs.length : 0;
     const best = {};
     logs.forEach(l => (l.exercises || []).forEach(x => (x.working || []).forEach(w => { if (w.done && w.reps > 0) best[x.id] = Math.max(best[x.id] || 0, w.load * (1 + w.reps / 30)); })));
     const history = logs.slice(0, 40).map(l => {
       const ex = (l.exercises || []).filter(x => EX[x.id]).map(x => `<li><b>${esc(EX[x.id].name)}</b>: ${(x.working || []).map(w => `${kg(w.load)}×${w.reps}${w.done ? ' ✓' : ''}`).join(', ') || '—'}</li>`).join('');
-      const as = (l.assists || []).map(a => `${esc(a.name)} ${a.sets}×${a.reps}${a.done ? ' ✓' : ''}`).join(', ');
-      return `<div class="log"><div class="row between"><div class="grow"><b>${l.workout} · неделя ${l.week}${l.cycle > 1 ? ` · цикл ${l.cycle}` : ''}</b><div class="xs muted">${fmtDate(l.finishedAt)} · ${fmt(l.duration)} · объём ${Math.round(l.volume || 0).toLocaleString('ru-RU')} кг</div></div>
+      const as = (l.assists || []).map(a => Array.isArray(a.setList)
+        ? `${esc(a.name)} ${a.load ? kg(a.load) + ' кг ' : ''}${a.setList.filter(z => z.done).length}/${a.setList.length}×${a.reps}`
+        : `${esc(a.name)} ${a.sets}×${a.reps}${a.done ? ' ✓' : ''}`).join(', ');
+      return `<div class="log"><div class="row between"><div class="grow"><b>${l.workout} · неделя ${l.week}${l.cycle > 1 ? ` · цикл ${l.cycle}` : ''}</b><div class="xs muted">${fmtDate(l.finishedAt)} · ${fmt(l.duration)} · объём ${Math.round(l.volume || 0).toLocaleString('ru-RU')} кг${l.volumeExtra ? ` · доп. ${Math.round(l.volumeExtra).toLocaleString('ru-RU')} кг` : ''}</div></div>
         <button class="btn danger" data-action="delete-log" data-id="${esc(l.id)}" aria-label="Удалить запись">Удалить</button></div>
         <details><summary>Подробности</summary><ul>${ex || '<li>Без штанги</li>'}${as ? `<li>Ассистенс: ${as}</li>` : ''}</ul></details></div>`;
     }).join('');
@@ -816,7 +949,7 @@
         </div></article>
       <article class="card"><h3>Расчётный максимум (e1RM)</h3>
         <div class="metrics">${Object.keys(EX).map(id => `<div class="metric"><span>${esc(EX[id].name)}</span><strong>${best[id] ? kg(round(best[id])) + ' кг' : '—'}</strong><span>TM ${kg(state.tm[id])} кг</span></div>`).join('')}</div>
-        <p class="xs muted">Общий объём рабочих подходов: ${Math.round(vol).toLocaleString('ru-RU')} кг</p></article>
+        <p class="xs muted">Объём: основа ${Math.round(vol).toLocaleString('ru-RU')} кг · доп. работа ${Math.round(volX).toLocaleString('ru-RU')} кг</p></article>
       <article class="card"><h3>История · ${logs.length}</h3>
         ${logs.length ? `<div class="history">${history}</div>` : '<p class="small muted">Пока нет завершённых тренировок.</p>'}</article>`;
   }
@@ -920,15 +1053,24 @@
         const day = state.session ? state.session.workout : state.workout;
         const list = state.selected[day] || [];
         state.selected[day] = list.includes(id) ? list.filter(x => x !== id) : [...list, id];
+        if (state.session && state.session.assistOn) delete state.session.assistOn[id];
         break;
       }
-      case 'assist-done': case 'a-sets': case 'a-reps': {
-        if (!state.session) return;
-        const v = state.session.assists[id] = state.session.assists[id] || {};
-        const kind = ASSISTS[id].kind;
-        if (a === 'assist-done') v.done = !v.done;
-        if (a === 'a-sets') v.sets = clamp((v.sets ?? (kind === 'conditioning' ? 3 : 2)) + d, 1, 10);
-        if (a === 'a-reps') v.reps = clamp((v.reps ?? (kind === 'conditioning' ? 10 : 8)) + d, 1, 100);
+      case 'a-on': {
+        const s = state.session; if (!s) return;
+        s.assistOn = s.assistOn || {};
+        s.assistOn[id] = !assistIncluded(id, s.workout, s.week);
+        break;
+      }
+      case 'a-info': state.ui.assistInfo[id] = !state.ui.assistInfo[id]; break;
+      case 'a-load': { const v = assistEntry(id); if (!v) return; v.load = Math.max(0, round(assistSets(id).load + d * 2.5)); break; }
+      case 'a-auto': { const v = assistEntry(id); if (!v) return; delete v.load; break; }
+      case 'a-sets': { const v = assistEntry(id); if (!v) return; v.n = clamp(assistSets(id).n + d, 1, 10); break; }
+      case 'a-reps': case 'a-done': {
+        const v = assistEntry(id); if (!v) return;
+        const i = Number(el.dataset.i), cur = assistSets(id).list[i]; if (!cur) return;
+        const x = v.set[i] = v.set[i] || {};
+        if (a === 'a-done') x.done = !cur.done; else x.reps = clamp(cur.reps + d, 0, 100);
         break;
       }
       case 'tm': state.tm[id] = Math.max(0, round(num(state.tm[id]) + d * 2.5)); break;
@@ -958,10 +1100,6 @@
   document.addEventListener('change', e => {
     const el = e.target;
     if (el.dataset.action === 'r-shift') { state.readiness.longShift = el.checked; state.readiness.setOn = today(); save(); render(); return; }
-    if (el.dataset.action === 'a-load' && state.session) {
-      const v = state.session.assists[el.dataset.id] = state.session.assists[el.dataset.id] || {};
-      v.load = Math.max(0, num(el.value)); save(); return;
-    }
     if (el.id === 'import-file' && el.files && el.files[0]) {
       const reader = new FileReader();
       reader.onload = () => {
