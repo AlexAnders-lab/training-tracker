@@ -221,7 +221,7 @@
       background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border-top: 1px solid var(--line); padding-bottom: var(--safe-b);
     }
-    .tabbar .inner { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .tabbar .inner { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
     .tab { min-height: var(--tab-h); border: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.8125rem; font-weight: 600; }
     .tab svg { width: 24px; height: 24px; }
     .tab[aria-current="page"] { color: var(--accent-text); }
@@ -235,6 +235,25 @@
     .toast.show { display: flex; }
     .toast button { min-height: 44px; border: 0; border-radius: 10px; padding: 0 14px; background: var(--accent); color: var(--accent-ink); font-weight: 800; }
     .footer { text-align: center; color: var(--muted); font-size: 0.8125rem; margin: 18px 0 8px; }
+    /* ---------- Турник, помощь, отзыв (v6) ---------- */
+    .num-in { width: 4.6em; height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-align: center; font-weight: 750; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+    .chip:disabled { opacity: .5; }
+    .bw-overview { display: grid; gap: 10px; }
+    .bw-week { display: grid; gap: 4px; }
+    .bw-day { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface2); font-size: 0.875rem; }
+    .bw-day b { font-variant-numeric: tabular-nums; text-align: right; }
+    .bw-day.done { opacity: .55; }
+    .bw-day.done span::after { content: " ✓"; color: var(--accent-text); }
+    .bw-day.current { outline: 2px solid var(--accent); background: var(--accent-soft); }
+    .tests { margin: 0; padding-left: 18px; }
+    details.info summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--accent-text); font-weight: 700; }
+    details.info > p { margin-top: 8px; }
+    .stars { display: flex; gap: 4px; }
+    .linkbtn { border: 0; background: transparent; color: var(--danger); font-size: 0.8125rem; min-height: 32px; padding: 0 4px; }
+    .star { width: 48px; height: 48px; border: 0; background: transparent; font-size: 1.75rem; color: var(--line); }
+    .star[aria-pressed="true"] { color: var(--warn); }
+    .ta { display: grid; gap: 4px; font-weight: 600; font-size: 0.9375rem; }
+    .ta textarea { font: inherit; font-weight: 400; color: inherit; background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; resize: vertical; min-height: 72px; }
     [hidden] { display: none !important; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -256,9 +275,10 @@
     <section data-panel="today" id="panel-today"></section>
     <section data-panel="plan" id="panel-plan" hidden></section>
     <section data-panel="progress" id="panel-progress" hidden></section>
-    <section data-panel="settings" id="panel-settings" hidden></section>
+    <section data-panel="bar" id="panel-bar" hidden></section>
+    <section data-panel="more" id="panel-more" hidden></section>
   </main>
-  <div class="footer">Версия 5 · неделя засчитывается после A и B, C — бонус · данные только на этом устройстве</div>
+  <div class="footer">Версия 6 · неделя засчитывается после A и B, C — бонус · данные только на этом устройстве</div>
 </div>
 
 <div class="session-bar" id="session-bar"><div class="inner" id="session-inner"></div></div>
@@ -266,8 +286,9 @@
 <nav class="tabbar" aria-label="Разделы"><div class="inner">
   <button class="tab" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>Сегодня</button>
   <button class="tab" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>План</button>
+  <button class="tab" data-tab="bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 4h18M7 4v5M17 4v5"/><circle cx="12" cy="9" r="2.2"/><path d="M8.5 20l1.5-6.5h4L15.5 20M9 11.5l3 2 3-2"/></svg>Турник</button>
   <button class="tab" data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19h16M7 16v-4M12 16V8M17 16v-7"/></svg>Прогресс</button>
-  <button class="tab" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 6.2l2.1 2.1M17.7 15.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 17.8l2.1-2.1M17.7 8.3l2.1-2.1"/></svg>Настройки</button>
+  <button class="tab" data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 6.2l2.1 2.1M17.7 15.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 17.8l2.1-2.1M17.7 8.3l2.1-2.1"/></svg>Ещё</button>
 </div></nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text" class="grow"></span><button id="toast-action" hidden></button></div>
@@ -349,8 +370,83 @@
   };
   const WAVE_NAMES = { 1: 'Вход · 5/5/5+', 2: 'Работа · 3/3/3+', 3: 'Тяжело · 5/5/5+', 4: 'Разгрузка' };
 
+  /* =====================================================================
+     Турник и брусья (v6): программа строится от введённого максимума.
+     Все коэффициенты — здесь, в одном месте (легко менять).
+     ===================================================================== */
+  const BW_EX = {
+    pullup: { name: 'Подтягивания', short: 'Pull-ups', he: 'מתח' },
+    dips:   { name: 'Брусья', short: 'Dips', he: 'מקבילים' },
+  };
+  const BW_SRC = {
+    ladder: 'Лесенки (ladders): Pavel Tsatsouline, «Enter the Kettlebell!» (2006) — много подходов далеко от отказа; верхняя ступень — примерно от пятой части до половины максимума. Уровень: практика тренера, не исследование.',
+    rfpp: 'Russian Fighter Pullup Program — Pavel Tsatsouline (Dragon Door): 30 дней, 5 подходов «лесенкой вниз», каждый день ещё один подход становится полным; раз в 6 дней отдых. Рассчитана на небольшой максимум. Уровень: практика тренера.',
+    armstrong: 'Armstrong Pull-up Program — майор Charles Lewis Armstrong (USMC), 1990-е: 5 дней в неделю — 5 подходов на максимум, пирамида, 9 подходов с «тренировочным числом» тремя хватами, подходы до срыва, повтор самого тяжёлого дня. Уровень: практика военных и тренеров, РКИ нет.',
+  };
+  const BW_PROGRAMS = {
+    ladder:    { name: 'Лесенка', sub: '3 дня в неделю · 4 недели · тест в конце', ex: ['pullup', 'dips'], src: 'ladder' },
+    rfpp:      { name: 'RFPP · 30 дней', sub: '5 дней из 6 · для максимума до 20', ex: ['pullup', 'dips'], maxLimit: 20, src: 'rfpp' },
+    armstrong: { name: 'Armstrong', sub: '5 дней в неделю · 4 недели · тест в конце', ex: ['pullup'], src: 'armstrong' },
+  };
+  const tri = n => n * (n + 1) / 2;
+  // Верхняя ступень лесенки: при малом максимуме — половина, при большом — ~20% (5–8 повторов)
+  const ladderTop = M => M <= 10 ? Math.max(2, Math.round(M / 2)) : clamp(Math.round(M * 0.2), 5, 8);
+  // Базовое число лесенок: объём ≈ 2 максимума за тренировку, от 2 до 4
+  const ladderBase = M => clamp(Math.round(2 * M / tri(ladderTop(M))), 2, 4);
+  // Armstrong: «тренировочное число» ≈ 35% максимума (9 подходов должны быть выполнимы)
+  const armstrongT = M => Math.max(3, Math.round(M * 0.35));
+
+  /* Возвращает список дней программы: { label, week, kind, plan[], rest, note, retest }
+     kind: fixed — фиксированные подходы; ladder — лесенки 1→top (в plan — верхняя ступень каждой лесенки);
+           max — подходы на максимум (в plan — ориентир); test — проверка максимума. */
+  function bwPlan(prog, M, T) {
+    M = Math.max(1, Math.round(Number(M) || 1));
+    const days = [];
+    const test = (week, label = 'Тест максимума') => days.push({ label, week, kind: 'test', plan: [M], rest: 0, note: 'Разминка, 3–5 минут отдыха, один подход строго: полная амплитуда, без рывков. Запиши результат — программа перестроится.', retest: true });
+    if (prog === 'ladder') {
+      const t = ladderTop(M), n = ladderBase(M);
+      const L = k => clamp(k, 2, 6);
+      for (let w = 1; w <= 3; w++) {
+        [['Тяжёлый', L(n + w - 1)], ['Лёгкий', L(n - 1)], ['Средний', L(n + w - 2)]].forEach(([name, k]) =>
+          days.push({ label: `Нед. ${w} · ${name}`, week: w, kind: 'ladder', plan: Array(k).fill(t), rest: 45, note: `${k} × лесенка 1→${t} (${k * tri(t)} повт.). Между ступенями — короткий отдых, следующий подход должен идти легко. Не до отказа.` }));
+      }
+      days.push({ label: 'Нед. 4 · Разгрузка', week: 4, kind: 'ladder', plan: Array(2).fill(Math.max(2, t - 1)), rest: 45, note: 'Разгрузка: 2 короткие лесенки. Через 1–2 дня — тест.' });
+      test(4);
+    } else if (prog === 'rfpp') {
+      for (let c = 0; c < 5; c++) {
+        const N = M + c;
+        for (let d = 1; d <= 5; d++) {
+          const plan = [0, 1, 2, 3, 4].map(i => Math.max(1, N - Math.max(0, i - (d - 1))));
+          days.push({ label: `День ${c * 6 + d} из 30`, week: c + 1, kind: 'fixed', plan, rest: 120, note: `Отдых между подходами 1–3 мин. ${d === 5 ? 'Завтра — день отдыха.' : ''}`.trim() });
+        }
+      }
+      test(6, 'День 31 · Тест');
+    } else if (prog === 'armstrong') {
+      T = Math.max(1, Math.round(Number(T) || armstrongT(M)));
+      const peak = clamp(Math.round(M * 0.3), 3, 12);
+      for (let w = 1; w <= 4; w++) {
+        days.push({ label: `Нед. ${w} · Пн: 5 на максимум`, week: w, kind: 'max', plan: [.75, .6, .5, .45, .4].map(p => Math.max(1, Math.round(M * p))), rest: 90, note: '5 подходов на максимум, отдых 90 с. Цифры — ориентир, впиши фактические.' });
+        days.push({ label: `Нед. ${w} · Вт: пирамида`, week: w, kind: 'max', plan: [...Array.from({ length: peak }, (_, i) => i + 1), Math.max(1, Math.round(M * 0.5))], rest: 30, open: true, note: '1, 2, 3… до первого срыва (отдых ≈10 с на каждый повтор прошлого подхода), затем один подход на максимум. Невыполненные подходы не отмечай.' });
+        days.push({ label: `Нед. ${w} · Ср: 9 × ${T}`, week: w, kind: 'fixed', plan: Array(9).fill(T), rest: 60, grips: true, note: `9 подходов по ${T}: 3 — обычный хват, 3 — узкий, 3 — широкий. Отдых 60 с. Все 9 выполнены → число вырастет до ${T + 1}.` });
+        days.push({ label: `Нед. ${w} · Чт: подходы по ${T}`, week: w, kind: 'fixed', plan: Array(12).fill(T), rest: 60, open: true, note: `Подходы по ${T} с отдыхом 60 с, пока не сорвёшься. Отмечай только полные.` });
+        if (w < 4) days.push({ label: `Нед. ${w} · Пт: повтор тяжёлого дня`, week: w, kind: 'fixed', plan: Array(9).fill(T), rest: 60, note: 'Повтори день, который на этой неделе был тяжелее всего (по умолчанию показан 9 × T).' });
+      }
+      test(4, 'Нед. 4 · Пт: тест');
+    }
+    return days;
+  }
+
+  const BW_DEFAULT_EX = { max: 0, program: 'ladder', day: 0, block: 1, T: 0, tests: [] };
+  const FEEDBACK = {
+    // Google Form: вставь ссылку вида https://docs.google.com/forms/d/e/<ID>/viewform
+    // и (по желанию) номера полей entry.XXXX для автозаполнения. Пусто → «Поделиться» / «Скопировать».
+    formUrl: '',
+    fields: { rating: '', minus: '', add: '', remove: '', meta: '' },
+  };
+  const APP_VERSION = '6.0';
+
   const DEFAULTS = {
-    version: 5,
+    version: 6,
     tab: 'today', workout: 'A', week: 1, cycle: 1,
     tm: { squat: 90, bench: 90, deadlift: 125, press: 45 },
     readiness: { sleep: 7, fatigue: 3, shoulder: 0, longShift: false, setOn: null },
@@ -358,7 +454,8 @@
     session: null,
     logs: [],
     lastAdvance: null,
-    ui: { warmupOpen: {}, assistEdit: false, readinessOpen: null, assistInfo: {} },
+    ui: { warmupOpen: {}, assistEdit: false, readinessOpen: null, assistInfo: {}, fb: { rating: 0, minus: '', add: '', remove: '' }, bwMaxDraft: {}, bwTest: false },
+    bw: { active: 'pullup', pullup: { ...BW_DEFAULT_EX }, dips: { ...BW_DEFAULT_EX }, session: null, logs: [] },
   };
 
   /* =====================================================================
@@ -445,11 +542,27 @@
     } else if (isObj(rs) && rs.status) {
       s.session = null;
     }
-    if (!['today', 'plan', 'progress', 'settings'].includes(s.tab)) s.tab = 'today';
+    // v6: турник/брусья
+    if (isObj(raw.bw)) {
+      const b = raw.bw;
+      if (BW_EX[b.active]) s.bw.active = b.active;
+      Object.keys(BW_EX).forEach(id => {
+        const x = isObj(b[id]) ? b[id] : {};
+        s.bw[id] = {
+          max: Math.max(0, Math.round(num(x.max))), program: BW_PROGRAMS[x.program] ? x.program : 'ladder',
+          day: Math.max(0, Math.round(num(x.day))), block: Math.max(1, Math.round(num(x.block, 1))), T: Math.max(0, Math.round(num(x.T))),
+          tests: Array.isArray(x.tests) ? x.tests.filter(t => isObj(t) && Number.isFinite(Number(t.max))) : [],
+        };
+      });
+      s.bw.logs = Array.isArray(b.logs) ? b.logs.filter(isObj) : [];
+      s.bw.session = isObj(b.session) && BW_EX[b.session.ex] && Array.isArray(b.session.sets) ? b.session : null;
+    }
+    if (s.tab === 'settings') s.tab = 'more';
+    if (!['today', 'plan', 'bar', 'progress', 'more'].includes(s.tab)) s.tab = 'today';
     if (!['A', 'B', 'C'].includes(s.workout)) s.workout = 'A';
     s.week = clamp(Number(s.week) || 1, 1, TOTAL_WEEKS);
     s.cycle = Number(s.cycle) || 1;
-    s.version = 5;
+    s.version = 6;
     return s;
   }
 
@@ -715,6 +828,60 @@
   }
 
   /* =====================================================================
+     Турник и брусья: логика
+     ===================================================================== */
+  const bwX = (id = state.bw.active) => state.bw[id];
+  const bwDays = (id = state.bw.active) => { const x = bwX(id); return x.max ? bwPlan(x.program, x.max, x.T || armstrongT(x.max)) : []; };
+  const bwSum = (kind, sets) => sets.filter(z => z.done).reduce((t, z) => t + (kind === 'ladder' ? tri(num(z.reps)) : num(z.reps)), 0);
+  const bwAllowed = (prog, id, M) => BW_PROGRAMS[prog].ex.includes(id) && !(BW_PROGRAMS[prog].maxLimit && M > BW_PROGRAMS[prog].maxLimit);
+  let restUntil = 0, restTick = null;
+
+  function bwSetMax(id, M, isTest) {
+    const x = bwX(id); M = Math.max(1, Math.round(num(M)));
+    const had = x.max > 0;
+    x.tests.unshift({ date: today(), at: Date.now(), max: M, prev: had ? x.max : null });
+    x.tests = x.tests.slice(0, 60);
+    x.max = M; x.day = 0; x.T = armstrongT(M);
+    if (isTest && had) x.block += 1;
+    let note = '';
+    if (!bwAllowed(x.program, id, M)) { x.program = 'ladder'; note = ' · программа переключена на «Лесенку»'; }
+    if (state.bw.session && state.bw.session.ex === id) state.bw.session = null;
+    return note;
+  }
+  function bwStart() {
+    const id = state.bw.active, x = bwX(id), d = bwDays(id)[x.day];
+    if (!d || d.kind === 'test' || state.bw.session) return;
+    state.bw.session = { ex: id, day: x.day, program: x.program, startedAt: Date.now(), sets: d.plan.map(r => ({ reps: r, done: false })) };
+    save(); render(); toast(`${BW_EX[id].name}: ${d.label}`);
+  }
+  function bwFinish() {
+    const s = state.bw.session; if (!s) return;
+    const x = bwX(s.ex), d = bwDays(s.ex)[s.day];
+    if (!d) { state.bw.session = null; save(); render(); return; }
+    const done = s.sets.filter(z => z.done);
+    if (!done.length && !confirm('Ни один подход не отмечен. Всё равно засчитать день?')) return;
+    const total = bwSum(d.kind, s.sets);
+    state.bw.logs.unshift({ id: 'bw' + Date.now(), ex: s.ex, program: s.program, block: x.block, day: s.day, label: d.label, kind: d.kind,
+      sets: s.sets.map(z => ({ reps: num(z.reps), done: !!z.done })), total, startedAt: s.startedAt, finishedAt: Date.now() });
+    state.bw.logs = state.bw.logs.slice(0, 400);
+    let msg = `Сохранено · ${total} повт.`;
+    if (d.grips && s.program === 'armstrong' && s.sets.length >= 9 && s.sets.slice(0, 9).every(z => z.done && num(z.reps) >= d.plan[0])) {
+      x.T = (x.T || armstrongT(x.max)) + 1; msg += ` · тренировочное число → ${x.T}`;
+    }
+    x.day = s.day + 1; state.bw.session = null; restUntil = 0;
+    save(); render(); toast(msg);
+  }
+  function startRest(sec) {
+    restUntil = Date.now() + sec * 1000;
+    clearInterval(restTick);
+    restTick = setInterval(() => {
+      const el = $('bw-rest'); const left = Math.ceil((restUntil - Date.now()) / 1000);
+      if (left <= 0) { clearInterval(restTick); restTick = null; if (el) el.textContent = 'Отдых закончен — следующий подход'; return; }
+      if (el) el.textContent = `Отдых ${fmt(left).slice(3)}`;
+    }, 500);
+  }
+
+  /* =====================================================================
      Отрисовка
      ===================================================================== */
   const stepper = (action, value, label, opts = '') =>
@@ -896,6 +1063,13 @@
       html += renderAssists();
       html += '<button class="btn danger block" data-action="cancel">Отменить тренировку без сохранения</button>';
     }
+    const bwIds = Object.keys(BW_EX).filter(k => bwX(k).max);
+    if (bwIds.length) {
+      html += `<article class="card"><div class="row between"><h3>Турник и брусья</h3><button class="btn" data-tab="bar">Открыть</button></div>${bwIds.map(k => {
+        const d = bwDays(k)[bwX(k).day];
+        return `<div class="row between small"><span>${esc(BW_EX[k].name)}</span><span class="muted">${d ? `${esc(d.label)} · ${esc(bwDayText(d))}` : 'пора тест'}</span></div>`;
+      }).join('')}</article>`;
+    }
     $('panel-today').innerHTML = html;
   }
 
@@ -921,6 +1095,22 @@
       </article>
       <article class="card"><h3>Тренировочный максимум (TM)</h3><div class="tm-list">${tm}</div>
         <p class="xs muted">Шаг 2,5 кг. Изменения применяются сразу.</p></article>`;
+  }
+
+  function renderBwProgress() {
+    const ids = Object.keys(BW_EX).filter(k => bwX(k).max || state.bw.logs.some(l => l.ex === k));
+    if (!ids.length) return '';
+    const since = Date.now() - 28 * 864e5;
+    const metrics = ids.map(k => {
+      const x = bwX(k), first = x.tests[x.tests.length - 1], logs = state.bw.logs.filter(l => l.ex === k && l.kind !== 'test');
+      const recent = logs.filter(l => l.finishedAt >= since);
+      const delta = first && x.max ? x.max - first.max : 0;
+      return `<div class="metric"><span>${esc(BW_EX[k].name)} · максимум</span><strong>${x.max || '—'}</strong><span>${delta ? `${delta > 0 ? '+' : ''}${delta} с ${esc(first.date)}` : 'стартовое значение'}</span></div>
+        <div class="metric"><span>За 28 дней</span><strong>${recent.reduce((t, l) => t + num(l.total), 0)}</strong><span>повт. · ${recent.length} трен.</span></div>`;
+    }).join('');
+    const hist = state.bw.logs.slice(0, 12).map(l => `<li>${fmtDate(l.finishedAt)} · <b>${esc(BW_EX[l.ex] ? BW_EX[l.ex].name : l.ex)}</b> · ${esc(l.label)} · ${num(l.total)} повт.
+      <button class="linkbtn" data-action="bw-del-log" data-id="${esc(l.id)}" aria-label="Удалить запись">удалить</button></li>`).join('');
+    return `<article class="card"><h3>Турник и брусья</h3><div class="metrics">${metrics}</div>${hist ? `<ul class="small tests">${hist}</ul>` : ''}</article>`;
   }
 
   function renderProgress() {
@@ -950,21 +1140,166 @@
       <article class="card"><h3>Расчётный максимум (e1RM)</h3>
         <div class="metrics">${Object.keys(EX).map(id => `<div class="metric"><span>${esc(EX[id].name)}</span><strong>${best[id] ? kg(round(best[id])) + ' кг' : '—'}</strong><span>TM ${kg(state.tm[id])} кг</span></div>`).join('')}</div>
         <p class="xs muted">Объём: основа ${Math.round(vol).toLocaleString('ru-RU')} кг · доп. работа ${Math.round(volX).toLocaleString('ru-RU')} кг</p></article>
+      ${renderBwProgress()}
       <article class="card"><h3>История · ${logs.length}</h3>
         ${logs.length ? `<div class="history">${history}</div>` : '<p class="small muted">Пока нет завершённых тренировок.</p>'}</article>`;
   }
 
-  function renderSettings() {
-    $('panel-settings').innerHTML = `
+  /* ---------- Турник ---------- */
+  function bwDayText(d) {
+    if (d.kind === 'ladder') return `${d.plan.length} × 1→${d.plan[0]}`;
+    if (d.kind === 'test') return 'тест максимума';
+    if (d.kind === 'max') return d.plan.map(r => `≈${r}`).join(' · ');
+    const same = d.plan.every(r => r === d.plan[0]);
+    return same ? `${d.plan.length} × ${d.plan[0]}${d.open ? ' (до срыва)' : ''}` : d.plan.join(' · ');
+  }
+  function renderBar() {
+    const id = state.bw.active, x = bwX(id), ex = BW_EX[id], s = state.bw.session;
+    const exChips = `<div class="chips" role="group" aria-label="Упражнение">${Object.keys(BW_EX).map(k => `<button class="chip" data-action="bw-ex" data-id="${k}" aria-pressed="${k === id}">${esc(BW_EX[k].name)}<small>${bwX(k).max ? `максимум ${bwX(k).max}` : 'не задан'}</small></button>`).join('')}</div>`;
+    const shoulderWarn = id === 'dips' && readinessFactor(state.readiness).shoulder ? '<div class="notice warn">Плечо беспокоит (по «Готовности») — брусья сегодня лучше уменьшить или заменить.</div>' : '';
+    const maxInput = (action, label, btn) => `<div class="field"><label for="bw-max">${label}</label><input id="bw-max" class="num-in" type="number" inputmode="numeric" min="1" max="150" value="${esc(state.ui.bwMaxDraft[id] || x.max || '')}" placeholder="0" data-draft="${id}"></div>
+      <button class="btn primary block" data-action="${action}">${btn}</button>`;
+
+    if (!x.max) {
+      $('panel-bar').innerHTML = `<article class="card"><h2>Турник и брусья</h2>${exChips}</article>
+        <article class="card"><h3>${esc(ex.name)}: стартовый максимум</h3>
+          <p class="small muted">Сделай один подход строго (полная амплитуда, без рывков) и впиши результат. Приложение рассчитает программу: лесенку, RFPP или Armstrong.</p>
+          ${maxInput('bw-set-max', 'Максимум, повторов', 'Рассчитать программу')}</article>`;
+      return;
+    }
+
+    const days = bwDays(id), d = days[x.day], prog = BW_PROGRAMS[x.program];
+    const progChips = Object.keys(BW_PROGRAMS).filter(p => BW_PROGRAMS[p].ex.includes(id)).map(p => {
+      const ok = bwAllowed(p, id, x.max);
+      return `<button class="chip" data-action="bw-prog" data-id="${p}" aria-pressed="${p === x.program}" ${ok ? '' : 'disabled'}>${esc(BW_PROGRAMS[p].name)}<small>${ok ? esc(BW_PROGRAMS[p].sub) : `при максимуме > ${BW_PROGRAMS[p].maxLimit} не подходит`}</small></button>`;
+    }).join('');
+
+    let todayCard;
+    if (s && s.ex === id) {
+      const sd = days[s.day] || d;
+      const rows = s.sets.map((z, i) => {
+        const grip = sd.grips ? ` · ${['обычный', 'обычный', 'обычный', 'узкий', 'узкий', 'узкий', 'широкий', 'широкий', 'широкий'][i] || ''} хват` : '';
+        const title = sd.kind === 'ladder' ? `Лесенка ${i + 1}` : `Подход ${i + 1}${grip}`;
+        const hint = sd.kind === 'ladder' ? `верхняя ступень · ${tri(num(z.reps))} повт.` : sd.kind === 'max' ? 'на максимум' : `план ${sd.plan[i] ?? ''}`;
+        return `<div class="set ${z.done ? 'done' : ''}"><div class="set-plan"><b>${title}</b><span>${hint}</span></div>
+          <input class="num-in" type="number" inputmode="numeric" min="0" max="150" value="${esc(z.reps)}" data-action="bw-reps" data-i="${i}" aria-label="${title}: повторов">
+          <button class="check" data-action="bw-done" data-i="${i}" aria-pressed="${!!z.done}" aria-label="${title}: ${z.done ? 'отменить' : 'выполнен'}">✓</button></div>`;
+      }).join('');
+      todayCard = `<article class="card"><div class="ex-head"><div><div class="ex-title">${esc(sd.label)}</div><p class="xs muted">${esc(ex.name)} · ${esc(prog.name)} · блок ${x.block}</p></div><span class="pill good">${bwSum(sd.kind, s.sets)} повт.</span></div>
+        <p class="small muted">${esc(sd.note)}</p>
+        <div class="notice" id="bw-rest" aria-live="polite">${restUntil > Date.now() ? 'Отдых…' : `Отдых между подходами ≈ ${sd.rest} с`}</div>
+        <div class="sets">${rows}</div>
+        ${sd.open || sd.kind === 'max' || sd.kind === 'ladder' ? '<button class="btn block" data-action="bw-add">+ подход</button>' : ''}
+        <button class="btn primary big block" data-action="bw-finish">Завершить и сохранить</button>
+        <button class="btn danger block" data-action="bw-cancel">Отменить без сохранения</button></article>`;
+    } else if (s) {
+      todayCard = `<article class="card"><div class="notice warn">Идёт тренировка: ${esc(BW_EX[s.ex].name)}. Сначала заверши её.</div><button class="btn block" data-action="bw-ex" data-id="${s.ex}">Открыть</button></article>`;
+    } else if (!d) {
+      todayCard = `<article class="card"><h3>Программа пройдена 🎉</h3><p class="small muted">Сделай тест максимума — следующий блок рассчитается от нового результата.</p>${maxInput('bw-test-save', 'Новый максимум', 'Сохранить тест')}</article>`;
+    } else if (d.kind === 'test') {
+      todayCard = `<article class="card"><div class="kicker">Следующее · ${x.day + 1} из ${days.length}</div><h3>${esc(d.label)}</h3><p class="small muted">${esc(d.note)}</p>${maxInput('bw-test-save', 'Результат теста', 'Сохранить тест')}</article>`;
+    } else {
+      todayCard = `<article class="card"><div class="kicker">Следующее · ${x.day + 1} из ${days.length}</div>
+        <div class="row between"><h3>${esc(d.label)}</h3><span class="pill">${esc(bwDayText(d))}</span></div>
+        <p class="small muted">${esc(d.note)}</p>
+        <button class="btn primary big block" data-action="bw-start">Начать</button>
+        <div class="row"><button class="btn grow" data-action="bw-skip">Пропустить день</button>${x.day > 0 ? '<button class="btn grow" data-action="bw-back">Назад на день</button>' : ''}</div></article>`;
+    }
+
+    const weeks = {};
+    days.forEach((dd, i) => { (weeks[dd.week] = weeks[dd.week] || []).push([dd, i]); });
+    const overview = Object.keys(weeks).map(w => `<div class="bw-week"><div class="xs muted">${x.program === 'rfpp' ? `Цикл ${w}` : `Неделя ${w}`}</div>${weeks[w].map(([dd, i]) =>
+      `<div class="bw-day ${i < x.day ? 'done' : ''} ${i === x.day ? 'current' : ''}"><span>${esc(dd.label.replace(/^Нед\. \d+ · /, ''))}</span><b>${esc(bwDayText(dd))}</b></div>`).join('')}</div>`).join('');
+
+    const tests = x.tests.slice(0, 8).map(t => `<li>${esc(t.date)} — <b>${t.max}</b>${t.prev ? ` (${t.max - t.prev >= 0 ? '+' : ''}${t.max - t.prev})` : ''}</li>`).join('');
+
+    $('panel-bar').innerHTML = `
+      <article class="card"><div class="row between"><h2>Турник и брусья</h2><span class="pill good">${esc(ex.name)} · max ${x.max}</span></div>${exChips}${shoulderWarn}</article>
+      ${todayCard}
+      <article class="card"><h3>Программа</h3><div class="chips">${progChips}</div>
+        <details class="info"><summary>Откуда программа</summary><p class="xs muted">${esc(BW_SRC[prog.src])}</p></details>
+        ${x.program === 'armstrong' ? `<p class="xs muted">Тренировочное число сейчас: <b>${x.T || armstrongT(x.max)}</b> (≈35% максимума, растёт после полного дня 9 × T).</p>` : ''}
+        <div class="bw-overview">${overview}</div></article>
+      <article class="card"><h3>Тест максимума</h3>
+        ${state.ui.bwTest ? maxInput('bw-test-save', 'Новый максимум', 'Сохранить и пересчитать') : '<button class="btn block" data-action="bw-test-open">Внести новый максимум сейчас</button>'}
+        ${tests ? `<ul class="small tests">${tests}</ul>` : ''}
+        <p class="xs muted">Тест перезапускает программу с первого дня от нового максимума.</p></article>`;
+  }
+
+  /* ---------- Ещё: הדרכה · הסבר · отзыв · данные ---------- */
+  function feedbackText() {
+    const f = state.ui.fb;
+    return `Отзыв · Силовой контур ${APP_VERSION}\nОценка: ${f.rating ? f.rating + '/5' : '—'}\nНедостатки / что мешает: ${f.minus || '—'}\nЧто добавить: ${f.add || '—'}\nЧто убрать: ${f.remove || '—'}\nУстройство: ${navigator.userAgent.includes('iPhone') ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'другое'}${isStandalone() ? ' · установлено' : ' · в браузере'}`;
+  }
+  const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  function sendFeedback() {
+    const f = state.ui.fb, text = feedbackText();
+    if (!f.rating && !f.minus && !f.add && !f.remove) { toast('Заполни хотя бы одно поле'); return; }
+    if (FEEDBACK.formUrl) {
+      const ids = FEEDBACK.fields, q = new URLSearchParams({ usp: 'pp_url' });
+      const put = (k, v) => { if (ids[k]) q.set(`entry.${ids[k]}`, v); };
+      put('rating', f.rating ? String(f.rating) : ''); put('minus', f.minus); put('add', f.add); put('remove', f.remove); put('meta', `v${APP_VERSION}`);
+      const hasIds = Object.values(ids).some(Boolean);
+      if (!hasIds && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+      window.open(hasIds ? `${FEEDBACK.formUrl}?${q}` : FEEDBACK.formUrl, '_blank', 'noopener');
+      toast(hasIds ? 'Открыта форма — проверь и нажми «Отправить»' : 'Текст скопирован — вставь в форму');
+      return;
+    }
+    if (navigator.share) { navigator.share({ title: 'Отзыв о трекере', text }).catch(() => {}); return; }
+    copyFeedback();
+  }
+  function copyFeedback() {
+    const text = feedbackText();
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Отзыв скопирован'), () => toast('Не удалось скопировать'));
+  }
+  function renderMore() {
+    const f = state.ui.fb;
+    const stars = [1, 2, 3, 4, 5].map(n => `<button class="star" data-action="fb-rate" data-n="${n}" aria-pressed="${f.rating >= n}" aria-label="Оценка ${n} из 5">★</button>`).join('');
+    const ta = (k, label, ph) => `<label class="ta"><span>${label}</span><textarea rows="3" data-fb="${k}" placeholder="${ph}">${esc(f[k])}</textarea></label>`;
+    $('panel-more').innerHTML = `
+      <article class="card"><h2>Помощь</h2>
+        <p class="small muted">${isStandalone() ? 'Приложение установлено на этом устройстве ✓' : 'Сейчас открыто в браузере — установи на экран «Домой», так удобнее и работает без интернета.'}</p>
+        <details class="info" ${isStandalone() ? '' : 'open'}><summary>Установка · הדרכה</summary>
+          <p class="small"><b>iPhone (Safari):</b> открой ссылку → кнопка «Поделиться» □↑ → «На экран „Домой“» → «Добавить».</p>
+          <p class="small"><b>Android (Chrome):</b> открой ссылку → меню ⋮ → «Установить приложение» (или «Добавить на главный экран»).</p>
+          <p class="small"><b>Обновление:</b> открой приложение при интернете, закрой и открой снова — подтянется новая версия. Данные не теряются.</p>
+          <p class="small"><b>Без интернета:</b> после первой установки всё работает офлайн.</p>
+          <p class="small"><b>Данные:</b> хранятся только на этом телефоне, никуда не отправляются. Перед сменой телефона — «Экспорт резервной копии» ниже.</p>
+        </details>
+        <details class="info"><summary>Как пользоваться · הסבר</summary>
+          <p class="small"><b>Сегодня.</b> Отметь готовность (сон, усталость, плечо) — веса подстроятся. «Начать тренировку» → отмечай подходы ✓ → «Завершить».</p>
+          <p class="small"><b>Неделя.</b> Засчитывается после тренировок A и B. C (вне зала) — бонус, не обязателен.</p>
+          <p class="small"><b>5/3/1.</b> Веса считаются от тренировочного максимума (TM ≈ 90% реального). Волны: 5/5/5+, 3/3/3+, 5/3/1+ и разгрузка. «+» — последний подход на максимум повторов, но не до отказа. TM растёт раз в блок: жимы +2,5 кг, присед и становая +5 кг.</p>
+          <p class="small"><b>План.</b> 12 недель, TM по движениям. <b>Прогресс</b> — история, объём, расчётный максимум (e1RM).</p>
+          <p class="small"><b>Турник.</b> Выбери подтягивания или брусья, впиши максимум — приложение построит программу. Во время тренировки впиши фактические повторы и отметь ✓; после «Завершить» откроется следующий день. В конце блока — тест, программа пересчитается.</p>
+        </details>
+        <details class="info"><summary>Программы турника: что выбрать</summary>
+          <p class="small"><b>Лесенка</b> — универсальна, подходит при любом максимуме, 3 дня в неделю. Хорошо сочетается с 5/3/1.</p>
+          <p class="small"><b>RFPP</b> — 30 дней почти ежедневно; для максимума до ~15–20. При большем максимуме объём становится чрезмерным.</p>
+          <p class="small"><b>Armstrong</b> — только подтягивания, 5 дней в неделю. Много объёма: вместе с 5/3/1 следи за локтями и плечами.</p>
+          <p class="xs muted">Это практики тренеров, а не результаты клинических исследований. Боль в суставе — сигнал снизить объём.</p>
+        </details>
+      </article>
+      <article class="card"><h3>Отзыв</h3>
+        <p class="small muted">Что неудобно, чего не хватает, что лишнее — помогает улучшить приложение.</p>
+        <div class="stars" role="group" aria-label="Оценка">${stars}</div>
+        ${ta('minus', 'Недостатки / что мешает', 'например: долго искать кнопку…')}
+        ${ta('add', 'Что добавить', 'упражнение, функция, график…')}
+        ${ta('remove', 'Что убрать или упростить', '')}
+        <button class="btn primary block" data-action="fb-send">${FEEDBACK.formUrl ? 'Отправить отзыв' : 'Поделиться отзывом'}</button>
+        <button class="btn block" data-action="fb-copy">Скопировать текст</button>
+        <p class="xs muted">Без имени и данных тренировок — только то, что ты написал, версия и тип устройства.</p>
+      </article>
       <article class="card"><h2>Данные</h2>
         <p class="small muted">Всё хранится только в этом браузере на этом устройстве. Сделайте резервную копию перед сменой телефона.</p>
         <button class="btn block" data-action="export">Экспорт резервной копии</button>
         <button class="btn block" data-action="import">Импорт из файла</button>
-        <p class="xs muted">Импорт принимает файлы версий 2–5.</p>
+        <p class="xs muted">Импорт принимает файлы версий 2–6.</p>
       </article>
       <article class="card"><h3>Опасная зона</h3>
         <button class="btn danger block" data-action="reset">Удалить всю историю на устройстве</button></article>
-      ${loaded.migratedFrom ? `<p class="xs muted">Данные перенесены из ${esc(loaded.migratedFrom)}; прежняя копия сохранена в браузере.</p>` : ''}`;
+      ${loaded.migratedFrom ? `<p class="xs muted">Данные перенесены из ${esc(loaded.migratedFrom)}; прежняя копия сохранена в браузере.</p>` : ''}
+      <p class="xs muted" style="text-align:center">Версия ${APP_VERSION}</p>`;
   }
 
   function renderSession() {
@@ -993,7 +1328,8 @@
     if (state.tab === 'today') renderToday();
     if (state.tab === 'plan') renderPlan();
     if (state.tab === 'progress') renderProgress();
-    if (state.tab === 'settings') renderSettings();
+    if (state.tab === 'bar') renderBar();
+    if (state.tab === 'more') renderMore();
     renderSession();
   }
 
@@ -1085,6 +1421,43 @@
         if (!confirm('Удалить эту запись из истории?')) return;
         state.logs = state.logs.filter(l => l.id !== id); break;
       }
+      // --- Турник ---
+      case 'bw-ex': state.bw.active = id; state.ui.bwTest = false; break;
+      case 'bw-set-max': case 'bw-test-save': {
+        const bid = state.bw.active, M = num(state.ui.bwMaxDraft[bid] ?? ($('bw-max') || {}).value);
+        if (!(M >= 1 && M <= 150)) { toast('Введи число повторов от 1 до 150'); return; }
+        const isTest = a === 'bw-test-save';
+        const note = bwSetMax(bid, M, isTest);
+        if (isTest) state.bw.logs.unshift({ id: 'bw' + Date.now(), ex: bid, program: bwX(bid).program, block: bwX(bid).block, label: 'Тест максимума', kind: 'test', sets: [{ reps: Math.round(M), done: true }], total: Math.round(M), finishedAt: Date.now() });
+        delete state.ui.bwMaxDraft[bid]; state.ui.bwTest = false;
+        save(); render(); toast(`${BW_EX[bid].name}: максимум ${Math.round(M)} · программа рассчитана${note}`); return;
+      }
+      case 'bw-test-open': state.ui.bwTest = true; break;
+      case 'bw-prog': {
+        const x = bwX();
+        if (id === x.program || !bwAllowed(id, state.bw.active, x.max)) return;
+        if (state.bw.session && state.bw.session.ex === state.bw.active) { toast('Сначала заверши тренировку'); return; }
+        if (x.day > 0 && !confirm(`Сменить программу на «${BW_PROGRAMS[id].name}»? Начнётся с первого дня.`)) return;
+        x.program = id; x.day = 0; break;
+      }
+      case 'bw-start': return bwStart();
+      case 'bw-del-log': if (!confirm('Удалить эту запись?')) return; state.bw.logs = state.bw.logs.filter(l => l.id !== id); break;
+      case 'bw-finish': return bwFinish();
+      case 'bw-cancel': if (!confirm('Отменить тренировку без сохранения?')) return; state.bw.session = null; restUntil = 0; break;
+      case 'bw-skip': { const x = bwX(); x.day = Math.min(bwDays().length, x.day + 1); break; }
+      case 'bw-back': { const x = bwX(); x.day = Math.max(0, x.day - 1); break; }
+      case 'bw-done': {
+        const s = state.bw.session; if (!s) return;
+        const z = s.sets[Number(el.dataset.i)]; if (!z) return;
+        z.done = !z.done;
+        if (z.done) { const d = bwDays(s.ex)[s.day]; if (d && d.rest) startRest(d.rest); }
+        break;
+      }
+      case 'bw-add': { const s = state.bw.session; if (!s) return; const last = s.sets[s.sets.length - 1]; s.sets.push({ reps: last ? last.reps : 1, done: false }); break; }
+      // --- Отзыв ---
+      case 'fb-rate': state.ui.fb.rating = Number(el.dataset.n) === state.ui.fb.rating ? 0 : Number(el.dataset.n); break;
+      case 'fb-send': save(); return sendFeedback();
+      case 'fb-copy': save(); return copyFeedback();
       case 'export': return exportData();
       case 'import': $('import-file').click(); return;
       case 'reset': {
@@ -1097,8 +1470,20 @@
     save(); render();
   });
 
+  // Ввод чисел и текста без перерисовки на каждый символ (чтобы не терять фокус)
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if (el.dataset.draft) { state.ui.bwMaxDraft[el.dataset.draft] = el.value; save(); return; }
+    if (el.dataset.fb) { state.ui.fb[el.dataset.fb] = el.value.slice(0, 1000); save(); return; }
+    if (el.dataset.action === 'bw-reps' && state.bw.session) {
+      const z = state.bw.session.sets[Number(el.dataset.i)];
+      if (z) { z.reps = clamp(Math.round(num(el.value)), 0, 150); save(); }
+    }
+  });
+
   document.addEventListener('change', e => {
     const el = e.target;
+    if (el.dataset.action === 'bw-reps') { render(); return; }
     if (el.dataset.action === 'r-shift') { state.readiness.longShift = el.checked; state.readiness.setOn = today(); save(); render(); return; }
     if (el.id === 'import-file' && el.files && el.files[0]) {
       const reader = new FileReader();
@@ -1132,7 +1517,7 @@
   if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 
   // Для автотестов
-  window.__tracker = { get state() { return state; }, weekComplete: (w) => weekComplete(state, state.cycle, w), cycleStats: () => cycleStats(state) };
+  window.__tracker = { get state() { return state; }, weekComplete: (w) => weekComplete(state, state.cycle, w), cycleStats: () => cycleStats(state), bwPlan, ladderTop, ladderBase, armstrongT };
 })();
 </script>
 </body>
