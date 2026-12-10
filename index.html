@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="description" content="Личный трекер силовой программы 5/3/1 на 12 недель">
-  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="manifest" href="manifest.webmanifest" id="manifest-link">
   <link rel="icon" href="icon-192.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icon-192.svg">
+  <link rel="apple-touch-icon" href="icon-192.svg" id="touch-icon">
   <title>Силовой контур · 5/3/1</title>
   <style>
     /* ---------- Тема: светлая/тёмная по настройке системы ---------- */
@@ -90,6 +90,7 @@
       border: 1px solid var(--line); background: var(--surface2); color: var(--text);
       font-weight: 650; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
+    a.btn { text-decoration: none; }
     .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
     .btn.danger { color: var(--danger); }
     .btn.block { width: 100%; }
@@ -222,6 +223,8 @@
       border-top: 1px solid var(--line); padding-bottom: var(--safe-b);
     }
     .tabbar .inner { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+    .bar-only .tabbar .inner { grid-template-columns: repeat(3, 1fr); }
+    .bar-only .meter { display: none; }
     .tab { min-height: var(--tab-h); border: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.8125rem; font-weight: 600; }
     .tab svg { width: 24px; height: 24px; }
     .tab[aria-current="page"] { color: var(--accent-text); }
@@ -262,10 +265,10 @@
 <body>
 <div class="app">
   <header class="top">
-    <div class="kicker">Силовой контур · 5/3/1</div>
+    <div class="kicker" id="kicker">Силовой контур · 5/3/1</div>
     <h1 id="title">Неделя 1 из 12</h1>
     <p class="status-line" id="status-line"></p>
-    <div class="meter" aria-hidden="true">
+    <div class="meter" id="meter" aria-hidden="true">
       <div class="meter-bar"><span id="meter-fill" style="width:0%"></span></div>
       <div class="meter-legend"><span id="meter-main"></span><span id="meter-bonus"></span></div>
     </div>
@@ -278,7 +281,7 @@
     <section data-panel="bar" id="panel-bar" hidden></section>
     <section data-panel="more" id="panel-more" hidden></section>
   </main>
-  <div class="footer">Версия 6 · неделя засчитывается после A и B, C — бонус · данные только на этом устройстве</div>
+  <div class="footer" id="footer">Версия 6 · неделя засчитывается после A и B, C — бонус · данные только на этом устройстве</div>
 </div>
 
 <div class="session-bar" id="session-bar"><div class="inner" id="session-inner"></div></div>
@@ -301,6 +304,17 @@
   /* =====================================================================
      Справочники программы
      ===================================================================== */
+  /* Отдельное приложение «Турник и брусья»: та же база, адрес ./?app=bar */
+  const BAR_ONLY = new URLSearchParams(location.search).get('app') === 'bar';
+  if (BAR_ONLY) {
+    document.title = 'Турник и брусья';
+    $id('manifest-link').href = 'bar.webmanifest';
+    $id('touch-icon').href = 'icon-bar.svg';
+    document.querySelectorAll('[data-tab="today"], [data-tab="plan"]').forEach(b => b.remove());
+    document.documentElement.classList.add('bar-only');
+  }
+  function $id(x) { return document.getElementById(x); }
+
   const KEY = 'silovoy-kontur-v5';
   const LEGACY_KEYS = ['silovoy-kontur-v3', 'silovoy-kontur-v2'];
   const TOTAL_WEEKS = 12;
@@ -852,7 +866,7 @@
     const id = state.bw.active, x = bwX(id), d = bwDays(id)[x.day];
     if (!d || d.kind === 'test' || state.bw.session) return;
     state.bw.session = { ex: id, day: x.day, program: x.program, startedAt: Date.now(), sets: d.plan.map(r => ({ reps: r, done: false })) };
-    save(); render(); toast(`${BW_EX[id].name}: ${d.label}`);
+    save(); render(); window.scrollTo(0, 0); toast(`${BW_EX[id].name}: ${d.label}`);
   }
   function bwFinish() {
     const s = state.bw.session; if (!s) return;
@@ -869,7 +883,7 @@
       x.T = (x.T || armstrongT(x.max)) + 1; msg += ` · тренировочное число → ${x.T}`;
     }
     x.day = s.day + 1; state.bw.session = null; restUntil = 0;
-    save(); render(); toast(msg);
+    save(); render(); window.scrollTo(0, 0); toast(msg);
   }
   function startRest(sec) {
     restUntil = Date.now() + sec * 1000;
@@ -891,6 +905,14 @@
     `<button type="button" data-action="${action}" data-delta="1" ${opts} aria-label="${esc(label)}: больше">+</button></div>`;
 
   function renderHeader() {
+    if (BAR_ONLY) {
+      const x = bwX(), d = x.max ? bwDays()[x.day] : null, ss = state.bw.session;
+      $('kicker').textContent = 'Турник · брусья';
+      $('title').textContent = x.max ? `${BW_EX[state.bw.active].name} · max ${x.max}` : 'Турник и брусья';
+      $('status-line').textContent = ss ? `Идёт тренировка · ${BW_EX[ss.ex].name}` : x.max ? (d ? `${BW_PROGRAMS[x.program].name} · следующее: ${d.label}` : 'Программа пройдена — пора тест') : 'Введи свой максимум — программа рассчитается';
+      $('footer').textContent = `Турник и брусья · версия ${APP_VERSION} · данные только на этом устройстве`;
+      return;
+    }
     const st = cycleStats(state);
     const wave = waveOf(state.week);
     $('title').textContent = `Неделя ${state.week} из ${TOTAL_WEEKS}`;
@@ -1114,6 +1136,7 @@
   }
 
   function renderProgress() {
+    if (BAR_ONLY) { $('panel-progress').innerHTML = renderBwProgress() || '<article class="card"><p class="small muted">Пока нет тренировок на турнике.</p></article>'; return; }
     const st = cycleStats(state), logs = state.logs;
     const vol = logs.reduce((s, l) => s + Number(l.volume || 0), 0);
     const volX = logs.reduce((s, l) => s + Number(l.volumeExtra || 0), 0);
@@ -1229,7 +1252,7 @@
   /* ---------- Ещё: הדרכה · הסבר · отзыв · данные ---------- */
   function feedbackText() {
     const f = state.ui.fb;
-    return `Отзыв · Силовой контур ${APP_VERSION}\nОценка: ${f.rating ? f.rating + '/5' : '—'}\nНедостатки / что мешает: ${f.minus || '—'}\nЧто добавить: ${f.add || '—'}\nЧто убрать: ${f.remove || '—'}\nУстройство: ${navigator.userAgent.includes('iPhone') ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'другое'}${isStandalone() ? ' · установлено' : ' · в браузере'}`;
+    return `Отзыв · ${BAR_ONLY ? 'Турник и брусья' : 'Силовой контур'} ${APP_VERSION}\nОценка: ${f.rating ? f.rating + '/5' : '—'}\nНедостатки / что мешает: ${f.minus || '—'}\nЧто добавить: ${f.add || '—'}\nЧто убрать: ${f.remove || '—'}\nУстройство: ${navigator.userAgent.includes('iPhone') ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'другое'}${isStandalone() ? ' · установлено' : ' · в браузере'}`;
   }
   const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   function sendFeedback() {
@@ -1267,10 +1290,10 @@
           <p class="small"><b>Данные:</b> хранятся только на этом телефоне, никуда не отправляются. Перед сменой телефона — «Экспорт резервной копии» ниже.</p>
         </details>
         <details class="info"><summary>Как пользоваться · הסבר</summary>
-          <p class="small"><b>Сегодня.</b> Отметь готовность (сон, усталость, плечо) — веса подстроятся. «Начать тренировку» → отмечай подходы ✓ → «Завершить».</p>
+          ${BAR_ONLY ? '' : `<p class="small"><b>Сегодня.</b> Отметь готовность (сон, усталость, плечо) — веса подстроятся. «Начать тренировку» → отмечай подходы ✓ → «Завершить».</p>
           <p class="small"><b>Неделя.</b> Засчитывается после тренировок A и B. C (вне зала) — бонус, не обязателен.</p>
           <p class="small"><b>5/3/1.</b> Веса считаются от тренировочного максимума (TM ≈ 90% реального). Волны: 5/5/5+, 3/3/3+, 5/3/1+ и разгрузка. «+» — последний подход на максимум повторов, но не до отказа. TM растёт раз в блок: жимы +2,5 кг, присед и становая +5 кг.</p>
-          <p class="small"><b>План.</b> 12 недель, TM по движениям. <b>Прогресс</b> — история, объём, расчётный максимум (e1RM).</p>
+          <p class="small"><b>План.</b> 12 недель, TM по движениям. <b>Прогресс</b> — история, объём, расчётный максимум (e1RM).</p>`}
           <p class="small"><b>Турник.</b> Выбери подтягивания или брусья, впиши максимум — приложение построит программу. Во время тренировки впиши фактические повторы и отметь ✓; после «Завершить» откроется следующий день. В конце блока — тест, программа пересчитается.</p>
         </details>
         <details class="info"><summary>Программы турника: что выбрать</summary>
@@ -1279,6 +1302,7 @@
           <p class="small"><b>Armstrong</b> — только подтягивания, 5 дней в неделю. Много объёма: вместе с 5/3/1 следи за локтями и плечами.</p>
           <p class="xs muted">Это практики тренеров, а не результаты клинических исследований. Боль в суставе — сигнал снизить объём.</p>
         </details>
+        ${BAR_ONLY ? '<a class="btn block" href="./">Открыть полный трекер (5/3/1 + турник)</a>' : '<a class="btn block" href="./?app=bar">Отдельное приложение «Турник и брусья»</a><p class="xs muted">Можно поставить на экран «Домой» отдельной иконкой или дать ссылку тем, кому нужна только программа турника. Данные на одном телефоне общие.</p>'}
       </article>
       <article class="card"><h3>Отзыв</h3>
         <p class="small muted">Что неудобно, чего не хватает, что лишнее — помогает улучшить приложение.</p>
@@ -1304,7 +1328,7 @@
 
   function renderSession() {
     const s = state.session, bar = $('session-bar'), inner = $('session-inner');
-    const showBar = !!s || state.tab === 'today';
+    const showBar = !BAR_ONLY && (!!s || state.tab === 'today');
     bar.hidden = !showBar;
     document.body.classList.toggle('no-session-bar', !showBar);
     clearInterval(tick); tick = null;
@@ -1511,6 +1535,7 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderSession(); });
 
   /* Старт */
+  if (BAR_ONLY && !['bar', 'progress', 'more'].includes(state.tab)) state.tab = 'bar';
   if (!state.session) state.workout = state.workout || nextWorkout(state);
   save(); render();
   if (loaded.migratedFrom) toast(`Данные перенесены · закрыто недель: ${cycleStats(state).weeks}`);
