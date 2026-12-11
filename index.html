@@ -125,7 +125,7 @@
     .days { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .day {
       min-height: 76px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface2);
-      padding: 10px; text-align: left; display: flex; flex-direction: column; gap: 2px;
+      padding: 10px; text-align: start; display: flex; flex-direction: column; gap: 2px;
     }
     .day b { font-size: 1.25rem; }
     .day span { font-size: 0.8125rem; color: var(--muted); }
@@ -181,7 +181,7 @@
     .assist-off { border: 1px dashed var(--line); border-radius: 14px; padding: 8px 8px 8px 12px; }
     .btn.icon { min-width: 44px; padding: 0; font-size: 1.125rem; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip { min-height: 44px; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface2); font-weight: 600; text-align: left; }
+    .chip { min-height: 44px; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface2); font-weight: 600; text-align: start; }
     .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
     .chip small { display: block; font-size: 0.8125rem; color: var(--muted); font-weight: 500; }
 
@@ -194,7 +194,7 @@
     .wk.complete { background: var(--accent-soft); }
     .wk.deload span { color: var(--bonus); }
     table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-    th, td { text-align: left; padding: 10px 6px; border-bottom: 1px solid var(--line); }
+    th, td { text-align: start; padding: 10px 6px; border-bottom: 1px solid var(--line); }
     th { font-size: 0.8125rem; color: var(--muted); font-weight: 600; }
     .tm-list { display: grid; gap: 4px; }
 
@@ -206,7 +206,7 @@
     .history { display: grid; gap: 10px; }
     .log { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--surface2); }
     .log summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--accent-text); font-weight: 600; }
-    .log ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.9375rem; }
+    .log ul { margin: 6px 0 0; padding-inline-start: 18px; font-size: 0.9375rem; }
 
     /* ---------- Нижние панели ---------- */
     .session-bar {
@@ -266,7 +266,7 @@
     .bw-day.done { opacity: .55; }
     .bw-day.done span::after { content: " ✓"; color: var(--accent-text); }
     .bw-day.current { outline: 2px solid var(--accent); background: var(--accent-soft); }
-    .tests { margin: 0; padding-left: 18px; }
+    .tests { margin: 0; padding-inline-start: 18px; }
     details.info summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--accent-text); font-weight: 700; }
     details.info > p { margin-top: 8px; }
     .stars { display: flex; gap: 4px; }
@@ -278,12 +278,45 @@
     [hidden] { display: none !important; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    /* ---------- v8: языки, RTL, техника ---------- */
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .lang-bar { display: flex; gap: 4px; flex-shrink: 0; }
+    .lang-bar button { min-width: 40px; min-height: 36px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: .8125rem; font-weight: 700; letter-spacing: .02em; }
+    .lang-bar button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    [dir="rtl"] .switch input::after { left: auto; right: 3px; }
+    [dir="rtl"] .switch input:checked::after { transform: translateX(-20px); }
+    [dir="rtl"] .num-in, [dir="rtl"] .stepper { direction: ltr; }
+    .tech-btn { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; border-radius: 50%; min-width: 36px; min-height: 36px; width: 36px; height: 36px; }
+    .ex-head .tech-btn { margin-inline-start: 8px; }
+    .set.warm { opacity: .85; }
+    .sheet-wrap { position: fixed; inset: 0; z-index: 60; background: #0008; display: flex; align-items: flex-end; justify-content: center; }
+    .sheet-wrap[hidden] { display: none; }
+    .sheet { background: var(--surface); color: var(--text); width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 16px 16px calc(20px + var(--safe-b)); box-shadow: var(--shadow); }
+    .sheet h2 { margin: 0; }
+    .sheet h4 { margin: 14px 0 4px; font-size: .9375rem; }
+    .sheet ul { margin: 0; padding-inline-start: 20px; }
+    .sheet li { margin: 4px 0; font-size: .9375rem; }
+    .fig-box { display: flex; gap: 8px; justify-content: center; background: var(--surface2); border-radius: 14px; padding: 6px; margin-top: 10px; }
+    .fig-box svg { width: 100%; max-width: 200px; height: auto; }
+    .fig-box figure { margin: 0; text-align: center; flex: 1; max-width: 200px; }
+    .fig-box figcaption { font-size: .75rem; color: var(--muted); }
+    .fig line { stroke: var(--accent); stroke-linecap: round; }
+    .fig .head { fill: var(--accent); }
+    .fig-eq { stroke: var(--muted); fill: var(--muted); }
+    .fig-plate { fill: var(--surface); stroke: var(--muted); stroke-width: 3; }
+    .fig-kb { fill: var(--text); }
   </style>
 </head>
 <body>
 <div class="app">
   <header class="top">
-    <div class="kicker" id="kicker">Силовой контур · 5/3/1</div>
+    <div class="top-row"><div class="kicker" id="kicker" data-i18n="Силовой контур · 5/3/1">Силовой контур · 5/3/1</div>
+      <div class="lang-bar" role="group" aria-label="Language · Язык · שפה · اللغة">
+        <button type="button" data-action="lang" data-lang="ru" lang="ru" aria-label="Русский">RU</button>
+        <button type="button" data-action="lang" data-lang="en" lang="en" aria-label="English">EN</button>
+        <button type="button" data-action="lang" data-lang="he" lang="he" aria-label="עברית">HE</button>
+        <button type="button" data-action="lang" data-lang="ar" lang="ar" aria-label="العربية">AR</button>
+      </div></div>
     <h1 id="title">Неделя 1 из 12</h1>
     <p class="status-line" id="status-line"></p>
     <div class="meter" id="meter" aria-hidden="true">
@@ -299,27 +332,80 @@
     <section data-panel="bar" id="panel-bar" hidden></section>
     <section data-panel="more" id="panel-more" hidden></section>
   </main>
-  <div class="footer" id="footer">Версия 7 · неделя засчитывается после A и B, C — бонус · данные только на этом устройстве</div>
+  <div class="footer" id="footer" data-i18n="Версия 8 · неделя засчитывается после A и B, C — бонус · данные только на этом устройстве">Версия 8 · неделя засчитывается после A и B, C — бонус · данные только на этом устройстве</div>
 </div>
 
 <div class="rest-bar" id="rest-bar" role="timer" aria-live="off" hidden></div>
 <div class="session-bar" id="session-bar"><div class="inner" id="session-inner"></div></div>
 
-<nav class="tabbar" aria-label="Разделы"><div class="inner">
-  <button class="tab" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>Сегодня</button>
-  <button class="tab" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>План</button>
-  <button class="tab" data-tab="bar" data-bw="pullup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 4h18M7 4v5M17 4v5"/><circle cx="12" cy="9" r="2.2"/><path d="M8.5 20l1.5-6.5h4L15.5 20M9 11.5l3 2 3-2"/></svg>Подтяг.</button>
-  <button class="tab" data-tab="bar" data-bw="dips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h6M14 9h6M7 9v11M17 9v11"/><circle cx="12" cy="5" r="2"/><path d="M9.5 9.5l2.5 4 2.5-4M12 13.5V18"/></svg>Брусья</button>
-  <button class="tab" data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19h16M7 16v-4M12 16V8M17 16v-7"/></svg>Прогресс</button>
-  <button class="tab" data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 6.2l2.1 2.1M17.7 15.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 17.8l2.1-2.1M17.7 8.3l2.1-2.1"/></svg>Ещё</button>
+<nav class="tabbar" aria-label="Разделы" data-i18n-aria="Разделы"><div class="inner">
+  <button class="tab" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg><span data-i18n="Сегодня">Сегодня</span></button>
+  <button class="tab" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span data-i18n="План">План</span></button>
+  <button class="tab" data-tab="bar" data-bw="pullup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 4h18M7 4v5M17 4v5"/><circle cx="12" cy="9" r="2.2"/><path d="M8.5 20l1.5-6.5h4L15.5 20M9 11.5l3 2 3-2"/></svg><span data-i18n="Подтяг.">Подтяг.</span></button>
+  <button class="tab" data-tab="bar" data-bw="dips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h6M14 9h6M7 9v11M17 9v11"/><circle cx="12" cy="5" r="2"/><path d="M9.5 9.5l2.5 4 2.5-4M12 13.5V18"/></svg><span data-i18n="Брусья">Брусья</span></button>
+  <button class="tab" data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19h16M7 16v-4M12 16V8M17 16v-7"/></svg><span data-i18n="Прогресс">Прогресс</span></button>
+  <button class="tab" data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 6.2l2.1 2.1M17.7 15.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 17.8l2.1-2.1M17.7 8.3l2.1-2.1"/></svg><span data-i18n="Ещё">Ещё</span></button>
 </div></nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text" class="grow"></span><button id="toast-action" hidden></button></div>
 <input type="file" id="import-file" accept="application/json,.json" hidden>
+<div class="sheet-wrap" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" id="sheet-body"></div></div>
 
+<script src="i18n.js?v=8"></script>
 <script>
 (() => {
   'use strict';
+
+  /* =====================================================================
+     Языки (v8): русский — исходный текст и ключ перевода; en / he / ar — в i18n.js.
+     T('Текст {x}', { x }) → перевод (или русский, если перевода нет).
+     ===================================================================== */
+  const I18N = window.TRACKER_I18N || {};
+  const LANGS = {
+    ru: { name: 'Русский', loc: 'ru-RU', dir: 'ltr', dec: ',' },
+    en: { name: 'English', loc: 'en-GB', dir: 'ltr', dec: '.' },
+    he: { name: 'עברית', loc: 'he-IL', dir: 'rtl', dec: '.' },
+    ar: { name: 'العربية', loc: 'ar-u-nu-latn', dir: 'rtl', dec: '.' },
+  };
+  let LANG = 'ru';
+  const MISS = new Set();      // ключи без перевода (для автотестов)
+  const I18N_KEYS = new Set(); // все строки справочников (для автотестов)
+  function T(s, v) {
+    let out = s;
+    if (LANG !== 'ru') {
+      const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), d = I18N[LANG];
+      if (d && d[m[2]] != null) out = m[1] + d[m[2]] + m[3]; else if (m[2] && /[А-Яа-яЁё]/.test(m[2])) MISS.add(m[2]);
+    }
+    return v ? out.replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m)) : out;
+  }
+  // Поля справочников становятся «живыми»: возвращают перевод на текущем языке
+  function loc(obj, fields) {
+    Object.values(obj).forEach(o => fields.forEach(f => {
+      if (typeof o[f] !== 'string') return;
+      const ru = o[f]; I18N_KEYS.add(ru);
+      Object.defineProperty(o, f, { get: () => T(ru), enumerable: true, configurable: true });
+    }));
+  }
+  function locMap(obj) {
+    Object.keys(obj).forEach(k => {
+      if (typeof obj[k] !== 'string') return;
+      const ru = obj[k]; I18N_KEYS.add(ru);
+      Object.defineProperty(obj, k, { get: () => T(ru), enumerable: true, configurable: true });
+    });
+  }
+  function detectLang() {
+    // Ссылка со страницы установки может передать язык: ?lang=he (действует только для нового пользователя).
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q && LANGS[q]) return q;
+    const list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']).map(x => String(x).toLowerCase());
+    for (const x of list) {
+      if (x.startsWith('ru') || x.startsWith('uk')) return 'ru';
+      if (x.startsWith('he') || x.startsWith('iw')) return 'he';
+      if (x.startsWith('ar')) return 'ar';
+      if (x.startsWith('en')) return 'en';
+    }
+    return 'en';
+  }
 
   /* =====================================================================
      Справочники программы
@@ -327,7 +413,6 @@
   /* Отдельное приложение «Турник и брусья»: та же база, адрес ./?app=bar */
   const BAR_ONLY = new URLSearchParams(location.search).get('app') === 'bar';
   if (BAR_ONLY) {
-    document.title = 'Турник и брусья';
     $id('manifest-link').href = 'bar.webmanifest';
     $id('touch-icon').href = 'icon-bar.svg';
     document.querySelectorAll('[data-tab="today"], [data-tab="plan"]').forEach(b => b.remove());
@@ -346,9 +431,9 @@
     press:    { name: 'Жим стоя',   short: 'Overhead press', day: 'B', kind: 'press' },
   };
   const DAYS = {
-    A: { title: 'Тренировка A', place: 'зал', sub: 'Присед + жим лёжа', lifts: ['squat', 'bench'] },
-    B: { title: 'Тренировка B', place: 'зал', sub: 'Становая + жим стоя', lifts: ['deadlift', 'press'] },
-    C: { title: 'Тренировка C', place: 'вне зала', sub: 'Гири, турник, бег — по желанию', lifts: [] },
+    A: { title: 'Тренировка A', place: 'зал', sub: 'Присед + жим лёжа', short: 'Присед + жим лёжа', lifts: ['squat', 'bench'] },
+    B: { title: 'Тренировка B', place: 'зал', sub: 'Становая + жим стоя', short: 'Становая + жим стоя', lifts: ['deadlift', 'press'] },
+    C: { title: 'Тренировка C', place: 'вне зала', sub: 'Гири, турник, бег — по желанию', short: 'Гири, турник, бег', lifts: [] },
   };
   /* Вспомогательная работа. Все проценты — в одной таблице (легко менять).
      base: от TM какого движения считать; pct: % TM по волнам (1–3 рабочие, 4 — deload);
@@ -407,7 +492,7 @@
   const WAVE_NAMES = { 1: 'Вход · 5/5/5+', 2: 'Работа · 3/3/3+', 3: 'Тяжело · 5/5/5+', 4: 'Разгрузка' };
 
   /* =====================================================================
-     Турник и брусья (v6): программа строится от введённого максимума.
+     Турник и брусья: программа строится от введённого максимума.
      Все коэффициенты — здесь, в одном месте (легко менять).
      ===================================================================== */
   const BW_EX = {
@@ -419,19 +504,22 @@
     ladder: 'Лесенки (ladders): Pavel Tsatsouline, «Enter the Kettlebell!» (2006) — много подходов далеко от отказа; верхняя ступень — примерно от пятой части до половины максимума. Уровень: практика тренера, не исследование.',
     rfpp: 'Russian Fighter Pullup Program — Pavel Tsatsouline (Dragon Door): 30 дней, 5 подходов «лесенкой вниз», каждый день ещё один подход становится полным; раз в 6 дней отдых. Рассчитана на небольшой максимум. Уровень: практика тренера.',
     armstrong: 'Armstrong Pull-up Program — майор Charles Lewis Armstrong (USMC), 1990-е: 5 дней в неделю — 5 подходов на максимум, пирамида, 9 подходов с «тренировочным числом» тремя хватами, подходы до срыва, повтор самого тяжёлого дня. Уровень: практика военных и тренеров, РКИ нет.',
+    weighted: 'Почему вес: мета-анализ Refalo и соавт. (2021, J Sports Sci, 36 исследований) — тяжёлые веса (больше 60% 1ПМ, меньше 15 повторов) дают больший прирост максимальной силы, чем лёгкие; у тренированных разница меньше. Подход на максимум, который меняет вес следующей тренировки, — по типу APRE (Mann и соавт., 2010, J Strength Cond Res: за 6 недель жим и присед выросли больше, чем при линейной схеме; 23 спортсмена). Максимум повторов в подтягиваниях тесно связан с силой с весом (Bayonas-Ruiz и соавт., 2024, тезисы Physiological Society: R² = 0,96, 4–32 повторения). Отдых 2–3 минуты и больше между тяжёлыми подходами — позиция ACSM (2009). Проценты и пороги ниже — настройка этого трекера: уровень «практика тренера, опирается на исследования».',
   };
   const BW_PROGRAMS = {
     five:      { name: '5 подходов', sub: '3 дня в неделю в любом порядке · тест в конце недели', ex: ['pullup', 'dips'], src: 'five', weekly: true },
     ladder:    { name: 'Лесенка', sub: '3 дня в неделю · 4 недели · тест в конце', ex: ['pullup', 'dips'], src: 'ladder' },
     rfpp:      { name: 'RFPP · 30 дней', sub: '5 дней из 6 · для максимума до 20', ex: ['pullup', 'dips'], maxLimit: 20, src: 'rfpp' },
     armstrong: { name: 'Armstrong', sub: '5 дней в неделю · 4 недели · тест в конце', ex: ['pullup'], src: 'armstrong' },
+    w33:       { name: 'Сила: 3×3 + максимум', sub: 'с весом · 2 дня в неделю · 4-й подход на максимум меняет вес', ex: ['pullup', 'dips'], src: 'weighted', weighted: 'w33' },
+    w55:       { name: 'Сила: 5×5 с весом', sub: 'с весом · 2 дня в неделю · 5-й подход на максимум меняет вес', ex: ['pullup', 'dips'], src: 'weighted', weighted: 'w55' },
   };
   const tri = n => n * (n + 1) / 2;
   // «5 подходов»: доли недельного максимума по дням (меняются здесь)
   const FIVE_DAYS = [
-    { name: 'Лёгкий',  pct: [.50, .42, .40, .35, .30] },
-    { name: 'Средний', pct: [.55, .47, .43, .40, .35] },
-    { name: 'Тяжёлый', pct: [.60, .52, .48, .43, .40] },
+    { name: 'Лёгкий день',  pct: [.50, .42, .40, .35, .30] },
+    { name: 'Средний день', pct: [.55, .47, .43, .40, .35] },
+    { name: 'Тяжёлый день', pct: [.60, .52, .48, .43, .40] },
   ];
   const fivePlan = (M, pct) => { const out = []; pct.forEach((p, i) => { const r = Math.max(1, Math.round(M * p)); out.push(i ? Math.min(r, out[i - 1]) : r); }); return out; };
   // Верхняя ступень лесенки: при малом максимуме — половина, при большом — ~20% (5–8 повторов)
@@ -441,63 +529,140 @@
   // Armstrong: «тренировочное число» ≈ 35% максимума (9 подходов должны быть выполнимы)
   const armstrongT = M => Math.max(3, Math.round(M * 0.35));
 
-  /* Возвращает список дней программы: { label, week, kind, plan[], rest, note, retest }
+  /* ---------- Сила с весом (v8) ----------
+     Нагрузка в подтягиваниях и брусьях = вес тела + отягощение (пояс с гирей/блином).
+     e1RM (расчётный максимум на 1 повтор, вся нагрузка) по Эпли: масса × (1 + повторы / 30).
+     Старт: e1RM ≈ вес тела × (1 + min(максимум, 15) / 30) — выше 15 повторов формула завышает,
+     поэтому первая тренировка — калибровка: вес пересчитывается по подходу на максимум.
+     Рабочий вес: отягощение = % × e1RM − вес тела, вниз до шага 2,5 кг.
+     После каждой тренировки (APRE): повторы последнего подхода (с 1 повтором в запасе) →
+       ≤ down: −2,5 кг (0–1 повтор: −5 кг) · между: без изменений · ≥ up1: +2,5 кг · ≥ up2: +5 кг.
+     Недобор в фиксированных подходах → −2,5 кг. 4-я неделя — лёгкая: вес × 0,8, без подхода на максимум.
+     Переход на вес предлагается при максимуме ≥ 12 (подтягивания) / ≥ 15 (брусья) или при плато:
+     два теста подряд без нового рекорда. */
+  const BW_W = {
+    w33: { work: 3, reps: 3, pct: .85, down: 2, up1: 5, up2: 7 },
+    w55: { work: 4, reps: 5, pct: .78, down: 4, up1: 8, up2: 11 },
+    estCap: 15, step: 2.5, deload: .8, rir: 1, perWeek: 2, weeks: 4,
+    switchAt: { pullup: 12, dips: 15 },
+  };
+  const epley = (mass, reps) => Number(mass) * (1 + Number(reps) / 30);
+  const floorStep = v => Math.max(0, Math.floor((Number(v) || 0) / BW_W.step + 1e-9) * BW_W.step);
+  const wKey = prog => (BW_PROGRAMS[prog] && BW_PROGRAMS[prog].weighted) || null;
+  // Чистая функция: результат тренировки с весом → новый вес (кг отягощения) и e1RM
+  // ctx: { work: [{reps, done}], load, body, deload, calibrated }
+  function wEvaluate(k, ctx) {
+    const c = BW_W[k], L = Number(ctx.load) || 0, B = Number(ctx.body) || 0;
+    const out = { load: L, e1: 0, outcome: 'hold', note: '', calibrated: !!ctx.calibrated };
+    if (ctx.deload) { out.note = T('лёгкая неделя → вес без изменений'); return out; }
+    const work = ctx.work || [], fixed = work.slice(0, c.work), top = work[c.work];
+    if (fixed.some(z => z.done && num(z.reps) < c.reps)) {
+      out.load = floorStep(L - BW_W.step); out.outcome = 'miss';
+      out.note = T('недобор в рабочих подходах → −{d} кг', { d: kg(L - out.load) });
+      return out;
+    }
+    if (!fixed.every(z => z.done) || !top || !top.done) { out.note = T('не все подходы отмечены → вес без изменений'); return out; }
+    const r = num(top.reps);
+    if (B > 0) out.e1 = Math.round(epley(B + L, r + BW_W.rir) * 10) / 10;
+    if (!ctx.calibrated && out.e1) {
+      out.load = floorStep(c.pct * out.e1 - B); out.calibrated = true; out.outcome = 'calibrated';
+      out.note = T('калибровка по подходу на максимум ({r} повт.) → {l} кг', { r, l: kg(out.load) });
+      return out;
+    }
+    out.calibrated = true;
+    if (r >= c.up2) { out.load = L + 2 * BW_W.step; out.outcome = 'up'; }
+    else if (r >= c.up1) { out.load = L + BW_W.step; out.outcome = 'up'; }
+    else if (r <= c.down) { out.load = floorStep(L - (r <= 1 ? 2 * BW_W.step : BW_W.step)); out.outcome = 'down'; }
+    const d = out.load - L;
+    out.note = d ? T('подход на максимум: {r} повт. → {s}{d} кг', { r, s: d > 0 ? '+' : '−', d: kg(Math.abs(d)) }) : T('подход на максимум: {r} повт. → вес без изменений', { r });
+    return out;
+  }
+
+  /* Возвращает список дней программы: { label, short, week, kind, plan[], rest, note, retest }
      kind: fixed — фиксированные подходы; ladder — лесенки 1→top (в plan — верхняя ступень каждой лесенки);
            max — подходы на максимум (в plan — ориентир); test — проверка максимума. */
-  function bwPlan(prog, M, T) {
+  function bwPlan(prog, M, T0) {
     M = Math.max(1, Math.round(Number(M) || 1));
     const days = [];
-    const test = (week, label = 'Тест максимума') => days.push({ label, week, kind: 'test', plan: [M], rest: 0, note: 'Разминка, 3–5 минут отдыха, один подход строго: полная амплитуда, без рывков. Запиши результат — программа перестроится.', retest: true });
+    const wk = (w, name) => ({ label: T('Нед. {w} · {name}', { w, name }), short: name, week: w });
+    const test = (week, label = T('Тест максимума')) => days.push({ label, week, kind: 'test', plan: [M], rest: 0, note: T('Разминка, 3–5 минут отдыха, один подход строго: полная амплитуда, без рывков. Запиши результат — программа перестроится.'), retest: true });
     if (prog === 'five') {
-      FIVE_DAYS.forEach(fd => days.push({ label: `${fd.name} день`, week: 1, kind: 'fixed', plan: fivePlan(M, fd.pct), rest: 150, five: true, last: true,
-        note: 'Отдых между подходами — по таймеру (по умолчанию 2:30, можно продлить). Последний подход можно больше плана, но не до отказа.' }));
-      test(1, 'Тест в конце недели');
+      FIVE_DAYS.forEach(fd => days.push({ label: fd.name, week: 1, kind: 'fixed', plan: fivePlan(M, fd.pct), rest: 150, five: true, last: true,
+        note: T('Отдых между подходами — по таймеру (по умолчанию 2:30, можно продлить). Последний подход можно больше плана, но не до отказа.') }));
+      test(1, T('Тест в конце недели'));
       return days;
     }
     if (prog === 'ladder') {
       const t = ladderTop(M), n = ladderBase(M);
       const L = k => clamp(k, 2, 6);
       for (let w = 1; w <= 3; w++) {
-        [['Тяжёлый', L(n + w - 1)], ['Лёгкий', L(n - 1)], ['Средний', L(n + w - 2)]].forEach(([name, k]) =>
-          days.push({ label: `Нед. ${w} · ${name}`, week: w, kind: 'ladder', plan: Array(k).fill(t), rest: 45, note: `${k} × лесенка 1→${t} (${k * tri(t)} повт.). Между ступенями — короткий отдых, следующий подход должен идти легко. Не до отказа.` }));
+        [[T('Тяжёлый'), L(n + w - 1)], [T('Лёгкий'), L(n - 1)], [T('Средний'), L(n + w - 2)]].forEach(([name, k]) =>
+          days.push({ ...wk(w, name), kind: 'ladder', plan: Array(k).fill(t), rest: 45, note: T('{k} × лесенка 1→{t} ({n} повт.). Между ступенями — короткий отдых, следующий подход должен идти легко. Не до отказа.', { k, t, n: k * tri(t) }) }));
       }
-      days.push({ label: 'Нед. 4 · Разгрузка', week: 4, kind: 'ladder', plan: Array(2).fill(Math.max(2, t - 1)), rest: 45, note: 'Разгрузка: 2 короткие лесенки. Через 1–2 дня — тест.' });
+      days.push({ ...wk(4, T('Разгрузка')), kind: 'ladder', plan: Array(2).fill(Math.max(2, t - 1)), rest: 45, note: T('Разгрузка: 2 короткие лесенки. Через 1–2 дня — тест.') });
       test(4);
     } else if (prog === 'rfpp') {
       for (let c = 0; c < 5; c++) {
         const N = M + c;
         for (let d = 1; d <= 5; d++) {
           const plan = [0, 1, 2, 3, 4].map(i => Math.max(1, N - Math.max(0, i - (d - 1))));
-          days.push({ label: `День ${c * 6 + d} из 30`, week: c + 1, kind: 'fixed', plan, rest: 120, note: `Отдых между подходами 1–3 мин. ${d === 5 ? 'Завтра — день отдыха.' : ''}`.trim() });
+          days.push({ label: T('День {n} из 30', { n: c * 6 + d }), week: c + 1, kind: 'fixed', plan, rest: 120, note: (T('Отдых между подходами 1–3 мин.') + (d === 5 ? ' ' + T('Завтра — день отдыха.') : '')) });
         }
       }
-      test(6, 'День 31 · Тест');
+      test(6, T('День 31 · Тест'));
     } else if (prog === 'armstrong') {
-      T = Math.max(1, Math.round(Number(T) || armstrongT(M)));
+      const TT = Math.max(1, Math.round(Number(T0) || armstrongT(M)));
       const peak = clamp(Math.round(M * 0.3), 3, 12);
       for (let w = 1; w <= 4; w++) {
-        days.push({ label: `Нед. ${w} · Пн: 5 на максимум`, week: w, kind: 'max', plan: [.75, .6, .5, .45, .4].map(p => Math.max(1, Math.round(M * p))), rest: 90, note: '5 подходов на максимум, отдых 90 с. Цифры — ориентир, впиши фактические.' });
-        days.push({ label: `Нед. ${w} · Вт: пирамида`, week: w, kind: 'max', plan: [...Array.from({ length: peak }, (_, i) => i + 1), Math.max(1, Math.round(M * 0.5))], rest: 30, open: true, note: '1, 2, 3… до первого срыва (отдых ≈10 с на каждый повтор прошлого подхода), затем один подход на максимум. Невыполненные подходы не отмечай.' });
-        days.push({ label: `Нед. ${w} · Ср: 9 × ${T}`, week: w, kind: 'fixed', plan: Array(9).fill(T), rest: 60, grips: true, note: `9 подходов по ${T}: 3 — обычный хват, 3 — узкий, 3 — широкий. Отдых 60 с. Все 9 выполнены → число вырастет до ${T + 1}.` });
-        days.push({ label: `Нед. ${w} · Чт: подходы по ${T}`, week: w, kind: 'fixed', plan: Array(12).fill(T), rest: 60, open: true, note: `Подходы по ${T} с отдыхом 60 с, пока не сорвёшься. Отмечай только полные.` });
-        if (w < 4) days.push({ label: `Нед. ${w} · Пт: повтор тяжёлого дня`, week: w, kind: 'fixed', plan: Array(9).fill(T), rest: 60, note: 'Повтори день, который на этой неделе был тяжелее всего (по умолчанию показан 9 × T).' });
+        days.push({ ...wk(w, T('Пн: 5 на максимум')), kind: 'max', plan: [.75, .6, .5, .45, .4].map(p => Math.max(1, Math.round(M * p))), rest: 90, note: T('5 подходов на максимум, отдых 90 с. Цифры — ориентир, впиши фактические.') });
+        days.push({ ...wk(w, T('Вт: пирамида')), kind: 'max', plan: [...Array.from({ length: peak }, (_, i) => i + 1), Math.max(1, Math.round(M * 0.5))], rest: 30, open: true, note: T('1, 2, 3… до первого срыва (отдых ≈10 с на каждый повтор прошлого подхода), затем один подход на максимум. Невыполненные подходы не отмечай.') });
+        days.push({ ...wk(w, T('Ср: 9 × {t}', { t: TT })), kind: 'fixed', plan: Array(9).fill(TT), rest: 60, grips: true, note: T('9 подходов по {t}: 3 — обычный хват, 3 — узкий, 3 — широкий. Отдых 60 с. Все 9 выполнены → число вырастет до {t1}.', { t: TT, t1: TT + 1 }) });
+        days.push({ ...wk(w, T('Чт: подходы по {t}', { t: TT })), kind: 'fixed', plan: Array(12).fill(TT), rest: 60, open: true, note: T('Подходы по {t} с отдыхом 60 с, пока не сорвёшься. Отмечай только полные.', { t: TT }) });
+        if (w < 4) days.push({ ...wk(w, T('Пт: повтор тяжёлого дня')), kind: 'fixed', plan: Array(9).fill(TT), rest: 60, note: T('Повтори день, который на этой неделе был тяжелее всего (по умолчанию показан 9 × T).') });
       }
-      test(4, 'Нед. 4 · Пт: тест');
+      test(4, T('Нед. {w} · {name}', { w: 4, name: T('Пт: тест') }));
     }
     return days;
   }
+  // Блок с весом: 2 тренировки × 4 недели (4-я лёгкая) + тест с весом (по желанию)
+  function wPlan(k, load) {
+    const c = BW_W[k], days = [];
+    for (let w = 1; w <= BW_W.weeks; w++) for (let n = 1; n <= BW_W.perWeek; n++) {
+      const deload = w === BW_W.weeks;
+      const name = T('тренировка {n}', { n });
+      days.push({ label: T('Нед. {w} · {name}', { w, name }), short: name, week: w, kind: 'weighted', wk: k, deload, amrap: !deload,
+        load: deload ? floorStep(load * BW_W.deload) : load,
+        plan: Array(deload ? Math.max(2, c.work - 1) : c.work + 1).fill(c.reps), rest: 180,
+        note: deload ? T('Лёгкая неделя: вес × 0,8, без подхода на максимум. После неё вес не меняется.')
+          : T('{n} × {r} с весом, затем последний подход с тем же весом на максимум — остановись за 1 повтор до отказа. По нему пересчитается вес.', { n: c.work, r: c.reps }) });
+    }
+    days.push({ label: T('Тест с весом'), short: T('тест по желанию'), week: BW_W.weeks, kind: 'wtest', plan: [], rest: 0,
+      note: T('По желанию: после разминки возьми вес, с которым выйдет 2–6 повторов, и сделай один подход до технического отказа. Впиши вес и повторы — следующий блок рассчитается от нового максимума. Можно пропустить: вес уже подстроен по подходам на максимум.') });
+    return days;
+  }
+  // Разминка перед подходами с весом: свой вес, затем ~50% и ~75% отягощения
+  function wWarmup(load, M) {
+    const w = [{ wf: 0, reps: clamp(Math.round((Number(M) || 10) * 0.3), 3, 6) }];
+    if (load >= 5) w.push({ wf: .5, reps: 3 }, { wf: .75, reps: 2 });
+    return w;
+  }
 
-  const BW_DEFAULT_EX = { max: 0, program: 'five', day: 0, block: 1, T: 0, tests: [], done: [], full: [] };
+  const BW_DEFAULT_EX = { max: 0, program: 'five', day: 0, block: 1, T: 0, tests: [], done: [], full: [], wLoad: null, wCal: false, e1rm: 0 };
   const FEEDBACK = {
     // Google Form: вставь ссылку вида https://docs.google.com/forms/d/e/<ID>/viewform
     // и (по желанию) номера полей entry.XXXX для автозаполнения. Пусто → «Поделиться» / «Скопировать».
     formUrl: '',
     fields: { rating: '', minus: '', add: '', remove: '', meta: '' },
   };
-  const APP_VERSION = '7.0';
+  const APP_VERSION = '8.0';
+
+  // Справочники → живые переводы
+  loc(EX, ['name']); loc(DAYS, ['title', 'place', 'sub', 'short']); locMap(LEVELS); locMap(SRC);
+  loc(ASSISTS, ['name', 'cue', 'prescription', 'unit', 'src']); locMap(WAVE_NAMES); loc(BW_EX, ['name']);
+  locMap(BW_SRC); loc(BW_PROGRAMS, ['name', 'sub']); loc(FIVE_DAYS, ['name']);
 
   const DEFAULTS = {
-    version: 6,
+    version: 8, lang: null,
     tab: 'today', workout: 'A', week: 1, cycle: 1,
     tm: { squat: 90, bench: 90, deadlift: 125, press: 45 },
     readiness: { sleep: 7, fatigue: 3, shoulder: 0, longShift: false, setOn: null },
@@ -507,11 +672,11 @@
     lastAdvance: null,
     autoAssist: true,   // авто-перерасчёт ассистенса по факту выполненного
     assistProg: {},     // id → { offset | load, target, note, at }
-    // Таймер отдыха (секунды): разминка, рабочие жимов, рабочие приседа/становой, ассистенс, турник/брусья «5 подходов»
-    timers: { on: true, sound: true, warmup: 30, press: 120, lower: 150, assist: 90, bw: 150 },
+    // Таймер отдыха (секунды): разминка, рабочие жимов, рабочие приседа/становой, ассистенс, турник/брусья «5 подходов», подходы с весом
+    timers: { on: true, sound: true, warmup: 30, press: 120, lower: 150, assist: 90, bw: 150, bwHeavy: 180 },
     rest: null,         // { until, total, label } — идущий отдых (переживает перезапуск)
-    ui: { warmupOpen: {}, assistEdit: false, readinessOpen: null, assistInfo: {}, fb: { rating: 0, minus: '', add: '', remove: '' }, bwMaxDraft: {}, bwTest: false },
-    bw: { active: 'pullup', pullup: { ...BW_DEFAULT_EX }, dips: { ...BW_DEFAULT_EX }, session: null, logs: [] },
+    ui: { warmupOpen: {}, assistEdit: false, readinessOpen: null, assistInfo: {}, fb: { rating: 0, minus: '', add: '', remove: '' }, bwMaxDraft: {}, bwTest: false, wTest: {} },
+    bw: { active: 'pullup', body: 0, pullup: { ...BW_DEFAULT_EX }, dips: { ...BW_DEFAULT_EX }, session: null, logs: [] },
   };
 
   /* =====================================================================
@@ -528,13 +693,16 @@
   };
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const round = v => Math.max(0, Math.round(Number(v) / 2.5) * 2.5);
-  const kg = v => String(Math.round(Number(v) * 10) / 10).replace('.', ',');
+  const kg = v => String(Math.round(Number(v) * 10) / 10).replace('.', (LANGS[LANG] || LANGS.ru).dec);
   const num = (v, d = 0) => { const n = Number(String(v).replace(',', '.')); return Number.isFinite(n) ? n : d; };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const fmt = sec => { const t = Math.max(0, Math.floor(Number(sec) || 0)); return [Math.floor(t / 3600), Math.floor(t % 3600 / 60), t % 60].map(x => String(x).padStart(2, '0')).join(':'); };
-  const fmtDate = ts => new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(ts));
+  const locale = () => (LANGS[LANG] || LANGS.ru).loc;
+  const fmtDate = ts => new Intl.DateTimeFormat(locale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(ts));
+  const fmtNum = v => Math.round(Number(v) || 0).toLocaleString(locale());
   const today = () => new Date().toISOString().slice(0, 10);
   const $ = id => document.getElementById(id);
+  const KG = () => T('кг');
 
   /* =====================================================================
      Миграция: v2 / v3 / v5 → v5 (без потери данных; старые ключи не трогаем)
@@ -613,8 +781,11 @@
           done: Array.isArray(x.done) ? x.done.map(Number).filter(n => n >= 0 && n < 3) : [], full: Array.isArray(x.full) ? x.full.map(Number).filter(n => n >= 0 && n < 3) : [],
           day: Math.max(0, Math.round(num(x.day))), block: Math.max(1, Math.round(num(x.block, 1))), T: Math.max(0, Math.round(num(x.T))),
           tests: Array.isArray(x.tests) ? x.tests.filter(t => isObj(t) && Number.isFinite(Number(t.max))) : [],
+          wLoad: x.wLoad == null || !Number.isFinite(Number(x.wLoad)) ? null : Math.max(0, Number(x.wLoad)),
+          wCal: !!x.wCal, e1rm: Math.max(0, num(x.e1rm)),
         };
       });
+      s.bw.body = clamp(num(b.body), 0, 300);
       s.bw.logs = Array.isArray(b.logs) ? b.logs.filter(isObj) : [];
       s.bw.session = isObj(b.session) && BW_EX[b.session.ex] && Array.isArray(b.session.sets) ? b.session : null;
     }
@@ -623,7 +794,9 @@
     if (!['A', 'B', 'C'].includes(s.workout)) s.workout = 'A';
     s.week = clamp(Number(s.week) || 1, 1, TOTAL_WEEKS);
     s.cycle = Number(s.cycle) || 1;
-    s.version = 6;
+    // v8: язык. У тех, кто уже пользовался приложением, остаётся русский; новые — по языку телефона
+    s.lang = LANGS[raw.lang] ? raw.lang : (raw.version ? 'ru' : detectLang());
+    s.version = 8;
     return s;
   }
 
@@ -642,7 +815,8 @@
         }
       }
     } catch (e) { /* повреждённые данные — начинаем с чистого состояния, старые ключи остаются */ }
-    return { state: clone(DEFAULTS), migratedFrom: null };
+    const fresh = clone(DEFAULTS); fresh.lang = detectLang();
+    return { state: fresh, migratedFrom: null };
   }
 
   /* =====================================================================
@@ -680,9 +854,9 @@
      ===================================================================== */
   function readinessFactor(r) {
     let f = 1; const reasons = [];
-    if (num(r.sleep) < 6) { f -= .05; reasons.push('сон < 6 ч'); }
-    if (num(r.fatigue) >= 7) { f -= .05; reasons.push('усталость ≥ 7'); }
-    if (r.longShift) { f -= .05; reasons.push('длинная смена'); }
+    if (num(r.sleep) < 6) { f -= .05; reasons.push(`${T('сон < 6 ч')}`); }
+    if (num(r.fatigue) >= 7) { f -= .05; reasons.push(T('усталость ≥ 7')); }
+    if (r.longShift) { f -= .05; reasons.push(T('длинная смена')); }
     return { f, reasons, shoulder: num(r.shoulder) >= 3 };
   }
   const waveOf = week => ((week - 1) % 4) + 1;
@@ -691,11 +865,11 @@
     return WAVES[waveOf(week)].map(x => ({ load: round(state.tm[id] * x.p * f), percent: Math.round(x.p * 100), reps: x.r, amrap: !!x.amrap }));
   }
   const warmupPlan = id => [
-    { load: round(state.tm[id] * .40), reps: 8, label: 'лёгкий' },
-    { load: round(state.tm[id] * .55), reps: 5, label: 'средний' },
-    { load: round(state.tm[id] * .70), reps: 3, label: 'подводящий' },
+    { load: round(state.tm[id] * .40), reps: 8, label: T('лёгкий') },
+    { load: round(state.tm[id] * .55), reps: 5, label: T('средний') },
+    { load: round(state.tm[id] * .70), reps: 3, label: T('подводящий') },
   ];
-  const generalWarmup = () => [0, 1, 2].map(() => ({ load: 0, reps: 1, label: 'разминка' }));
+  const generalWarmup = () => [0, 1, 2].map(() => ({ load: 0, reps: 1, label: T('разминка') }));
 
   function sessionSets(id) {
     const s = state.session, week = s ? s.week : state.week;
@@ -757,16 +931,16 @@
       const big = worst < min * AUTO.bigMissShare;
       const nl = step && normal > 0 ? Math.max(0, round(normal - Math.max(step, normal * (big ? AUTO.bigMiss : AUTO.miss)))) : normal;
       setLoad(nl); next.target = min; next.outcome = 'miss';
-      next.note = `недобор (${worst} < ${min} повт.)` + (nl < normal ? ` → вес −${kg(normal - nl)} кг` : ` → цель ${min} повт.`);
+      next.note = `${T('недобор ({0} < {1} повт.)', [worst, min])}` + (nl < normal ? ` ${T('→ вес −{0} кг', [kg(normal - nl)])}` : ` ${T('→ цель {0} повт.', [min])}`);
     } else if (done.length >= ctx.n && worst >= target) {
       next.outcome = 'success';
-      if (f < 1) { setLoad(normal); next.note = 'всё выполнено в сниженный день → без повышения'; }
-      else if (target < max) { setLoad(normal); next.target = target + 1; next.note = `все подходы ✓ → цель ${target + 1} повт.`; }
-      else if (step && normal > 0) { setLoad(round(normal + step)); next.target = min; next.note = `все подходы ✓ → +${kg(step)} кг` + (max > min ? `, цель ${min} повт.` : ''); }
-      else { setLoad(normal); next.target = max; next.note = 'диапазон выполнен → можно взять тяжелее (вручную)'; }
+      if (f < 1) { setLoad(normal); next.note = T('всё выполнено в сниженный день → без повышения'); }
+      else if (target < max) { setLoad(normal); next.target = target + 1; next.note = `${T('все подходы ✓ → цель {0} повт.', [target + 1])}`; }
+      else if (step && normal > 0) { setLoad(round(normal + step)); next.target = min; next.note = `${T('все подходы ✓ → +{0} кг', [kg(step)])}` + (max > min ? `${T(', цель {0} повт.', [min])}` : ''); }
+      else { setLoad(normal); next.target = max; next.note = T('диапазон выполнен → можно взять тяжелее (вручную)'); }
     } else {
       setLoad(normal); next.target = target; next.outcome = 'hold';
-      next.note = done.length < ctx.n ? `не все подходы (${done.length}/${ctx.n}) → без изменений` : 'повторы в диапазоне → без изменений';
+      next.note = done.length < ctx.n ? `${T('не все подходы ({0}/{1}) → без изменений', [done.length, ctx.n])}` : T('повторы в диапазоне → без изменений');
     }
     return next;
   }
@@ -870,7 +1044,7 @@
     state.session = { status: 'running', workout: state.workout, startedAt: Date.now(), elapsed: 0, week: weekForWorkout(state, state.workout), cycle: state.cycle, loads: {}, warmup: {}, working: {}, assists: {}, assistOn: {} };
     state.tab = 'today'; state.ui.readinessOpen = null; state.ui.assistEdit = false;
     save(); render(); window.scrollTo(0, 0);
-    toast(state.session.week !== state.week ? `Тренировка C начата · засчитается в неделю ${state.session.week}` : 'Тренировка начата');
+    toast(state.session.week !== state.week ? `${T('Тренировка C начата · засчитается в неделю {0}', [state.session.week])}` : T('Тренировка начата'));
   }
   function pauseSession() {
     const s = state.session; if (!s) return;
@@ -880,8 +1054,8 @@
   }
   function cancelSession() {
     if (!state.session) return;
-    if (!confirm('Отменить тренировку без сохранения?')) return;
-    state.session = null; save(); render(); toast('Тренировка отменена');
+    if (!confirm(T('Отменить тренировку без сохранения?'))) return;
+    state.session = null; save(); render(); toast(T('Тренировка отменена'));
   }
   function finishSession() {
     const s = state.session; if (!s) return;
@@ -904,7 +1078,7 @@
     });
     const volumeExtra = assists.reduce((t, a) => t + a.setList.filter(z => z.done).reduce((u, z) => u + z.load * z.reps, 0), 0);
     const assistProgBefore = applyAssistProgression(assists, s);
-    const autoMsg = assistProgBefore ? ' · ассистенс пересчитан' : '';
+    const autoMsg = assistProgBefore ? T(' · ассистенс пересчитан') : '';
     // TM растёт не после тренировки, а после закрытия блока (см. blockProgression).
     const log = { id: String(finishedAt), workout: s.workout, week: s.week, cycle: s.cycle, startedAt: finishedAt - duration * 1000, finishedAt, duration, exercises, assists, volume, volumeExtra, assistProgBefore };
     state.logs.unshift(log);
@@ -912,7 +1086,7 @@
     state.session = null;
 
     // Закрытие недели: A + B выполнены → автопереход, с возможностью отменить
-    let msg = 'Тренировка сохранена' + autoMsg;
+    let msg = T('Тренировка сохранена') + autoMsg;
     if (s.workout !== 'C' && s.week === state.week && weekComplete(state, state.cycle, state.week)) {
       const tmBefore = { ...state.tm }, progBefore = clone(state.assistProg);
       const prog = blockProgression(state.week);
@@ -921,10 +1095,10 @@
         state.week += 1;
         state.workout = nextWorkout(state);
         save(); render();
-        toast(`Неделя ${state.week - 1} закрыта (A+B) → неделя ${state.week}. C — по желанию${prog}${autoMsg}`, 'Отменить', undoAdvance, 7000);
+        toast(`${T('Неделя {0} закрыта (A+B) → неделя {1}. C — по желанию{2}{3}', [state.week - 1, state.week, prog, autoMsg])}`, T('Отменить'), undoAdvance, 7000);
         return;
       }
-      msg = 'Программа 12 недель выполнена 🎉' + prog;
+      msg = T('Программа 12 недель выполнена 🎉') + prog;
     }
     state.workout = nextWorkout(state);
     save(); render(); toast(msg);
@@ -946,39 +1120,56 @@
     // Плюсовые поправки ассистенса от выросших TM снимаем: рост TM их заменяет. Минусовые остаются.
     Object.entries(state.assistProg || {}).forEach(([id, p]) => {
       const a = ASSISTS[id];
-      if (a && a.base && grown.includes(a.base) && Number(p.offset) > 0) { p.offset = 0; p.note = 'новый блок: рост TM заменил надбавку'; }
+      if (a && a.base && grown.includes(a.base) && Number(p.offset) > 0) { p.offset = 0; p.note = T('новый блок: рост TM заменил надбавку'); }
     });
-    return parts.length ? ` · Новый блок, TM: ${parts.join(', ')}` : ' · Новый блок: жимы без роста (плечо)';
+    return parts.length ? ` ${T('· Новый блок, TM: {0}', [parts.join(', ')])}` : T(' · Новый блок: жимы без роста (плечо)');
   }
   function undoAdvance() {
     const a = state.lastAdvance; if (!a || state.week !== a.to) return;
     if (a.tmBefore) state.tm = { ...a.tmBefore };
     if (a.progBefore) state.assistProg = clone(a.progBefore);
     state.week = a.from; state.lastAdvance = null; state.workout = nextWorkout(state);
-    save(); render(); toast(`Остались на неделе ${state.week}`);
+    save(); render(); toast(`${T('Остались на неделе {0}', [state.week])}`);
   }
   function closeWeek() {
-    if (!weekComplete(state, state.cycle, state.week)) { toast('Сначала выполните A и B'); return; }
+    if (!weekComplete(state, state.cycle, state.week)) { toast(T('Сначала выполните A и B')); return; }
     if (state.week >= TOTAL_WEEKS) return;
     const tmBefore = { ...state.tm }, progBefore = clone(state.assistProg);
     const prog = blockProgression(state.week);
     state.lastAdvance = { from: state.week, to: state.week + 1, at: Date.now(), tmBefore, progBefore };
     state.week += 1; state.workout = nextWorkout(state);
     save(); render();
-    toast(`Неделя ${state.week - 1} закрыта без C → неделя ${state.week}${prog}`, 'Отменить', undoAdvance, 7000);
+    toast(`${T('Неделя {0} закрыта без C → неделя {1}{2}', [state.week - 1, state.week, prog])}`, T('Отменить'), undoAdvance, 7000);
   }
   function newCycle() {
-    if (!confirm('Начать новый 12-недельный цикл? История сохранится.')) return;
+    if (!confirm(T('Начать новый 12-недельный цикл? История сохранится.'))) return;
     state.cycle += 1; state.week = 1; state.workout = 'A'; state.lastAdvance = null;
-    save(); render(); toast(`Цикл ${state.cycle}: неделя 1`);
+    save(); render(); toast(`${T('Цикл {0}: неделя 1', [state.cycle])}`);
   }
 
   /* =====================================================================
      Турник и брусья: логика
      ===================================================================== */
   const bwX = (id = state.bw.active) => state.bw[id];
-  const bwDays = (id = state.bw.active) => { const x = bwX(id); return x.max ? bwPlan(x.program, x.max, x.T || armstrongT(x.max)) : []; };
-  const bwSum = (kind, sets) => sets.filter(z => z.done).reduce((t, z) => t + (kind === 'ladder' ? tri(num(z.reps)) : num(z.reps)), 0);
+  // Сила с весом: текущее отягощение (после калибровки — из прошлых тренировок, до неё — оценка по максимуму и весу тела)
+  function wStartLoad(x, k) { const B = num(state.bw.body); if (!B || !x.max) return 0; return floorStep(BW_W[k].pct * epley(B, Math.min(x.max, BW_W.estCap)) - B); }
+  const wCurLoad = (id = state.bw.active) => { const x = bwX(id), k = wKey(x.program); return !k ? 0 : x.wLoad != null ? x.wLoad : wStartLoad(x, k); };
+  const bwDays = (id = state.bw.active) => {
+    const x = bwX(id), k = wKey(x.program);
+    if (k) return x.max || x.wLoad != null ? wPlan(k, wCurLoad(id)) : [];
+    return x.max ? bwPlan(x.program, x.max, x.T || armstrongT(x.max)) : [];
+  };
+  // Подсказка «пора добавить вес»: высокий максимум или плато (два последних теста не выше прежнего рекорда)
+  function wSwitchHint(id) {
+    const x = bwX(id); if (wKey(x.program) || !x.max) return null;
+    const t = x.tests || [];
+    const best = t.length >= 3 ? Math.max(...t.slice(2).map(z => num(z.max))) : Infinity;
+    const plateau = t.length >= 3 && num(t[0].max) <= best && num(t[1].max) <= best;
+    if (plateau) return 'plateau';
+    if (x.max >= BW_W.switchAt[id]) return 'high';
+    return null;
+  }
+  const bwSum = (kind, sets) => sets.filter(z => z.done && !z.warm).reduce((t, z) => t + (kind === 'ladder' ? tri(num(z.reps)) : num(z.reps)), 0);
   const bwAllowed = (prog, id, M) => BW_PROGRAMS[prog].ex.includes(id) && !(BW_PROGRAMS[prog].maxLimit && M > BW_PROGRAMS[prog].maxLimit);
   const isFive = (id = state.bw.active) => bwX(id).program === 'five';
   // «5 подходов»: следующий не сделанный день недели (0–2), после трёх — тест (3)
@@ -990,10 +1181,11 @@
     const had = x.max > 0;
     x.tests.unshift({ date: today(), at: Date.now(), max: M, prev: had ? x.max : null });
     x.tests = x.tests.slice(0, 60);
-    x.max = M; x.day = 0; x.T = armstrongT(M); x.done = []; x.full = [];
+    x.max = M; x.T = armstrongT(M);
+    if (!wKey(x.program)) { x.day = 0; x.done = []; x.full = []; } // блок с весом не сбрасываем
     if (isTest && had) x.block += 1;
     let note = '';
-    if (!bwAllowed(x.program, id, M)) { x.program = 'five'; note = ' · программа переключена на «5 подходов»'; }
+    if (!bwAllowed(x.program, id, M)) { x.program = 'five'; note = T(' · программа переключена на «5 подходов»'); }
     if (state.bw.session && state.bw.session.ex === id) state.bw.session = null;
     return note;
   }
@@ -1001,8 +1193,11 @@
     const id = state.bw.active, x = bwX(id);
     const di = isFive(id) && Number.isInteger(pick) && pick >= 0 && pick < 3 ? pick : x.day;
     const d = bwDays(id)[di];
-    if (!d || d.kind === 'test' || state.bw.session) return;
-    state.bw.session = { ex: id, day: di, program: x.program, startedAt: Date.now(), sets: d.plan.map(r => ({ reps: r, done: false })) };
+    if (!d || d.kind === 'test' || d.kind === 'wtest' || state.bw.session) return;
+    if (d.kind === 'weighted' && !(num(state.bw.body) > 0)) { toast(T('Сначала впиши свой вес тела — от него считается нагрузка')); return; }
+    const warm = d.kind === 'weighted' ? wWarmup(d.load, x.max).map(w => ({ reps: w.reps, done: false, warm: true, wf: w.wf })) : [];
+    state.bw.session = { ex: id, day: di, program: x.program, startedAt: Date.now(), sets: [...warm, ...d.plan.map(r => ({ reps: r, done: false }))] };
+    if (d.kind === 'weighted') state.bw.session.load = d.load;
     save(); render(); window.scrollTo(0, 0); toast(`${BW_EX[id].name}: ${d.label}`);
   }
   function bwFinish() {
@@ -1010,21 +1205,29 @@
     const x = bwX(s.ex), d = bwDays(s.ex)[s.day];
     if (!d) { state.bw.session = null; save(); render(); return; }
     const done = s.sets.filter(z => z.done);
-    if (!done.length && !confirm('Ни один подход не отмечен. Всё равно засчитать день?')) return;
+    if (!done.length && !confirm(T('Ни один подход не отмечен. Всё равно засчитать день?'))) return;
     const total = bwSum(d.kind, s.sets);
     state.bw.logs.unshift({ id: 'bw' + Date.now(), ex: s.ex, program: s.program, block: x.block, day: s.day, label: d.label, kind: d.kind,
       sets: s.sets.map(z => ({ reps: num(z.reps), done: !!z.done })), total, startedAt: s.startedAt, finishedAt: Date.now() });
     state.bw.logs = state.bw.logs.slice(0, 400);
-    let msg = `Сохранено · ${total} повт.`;
+    let msg = `${T('Сохранено · {0} повт.', [total])}`;
+    if (d.kind === 'weighted') {
+      const r = wEvaluate(d.wk, { work: s.sets.filter(z => !z.warm), load: s.load, body: state.bw.body, deload: d.deload, calibrated: x.wCal });
+      const lg = state.bw.logs[0];
+      lg.load = num(s.load); lg.body = num(state.bw.body); lg.e1 = r.e1 || null; lg.note = r.note;
+      lg.sets = s.sets.filter(z => !z.warm).map(z => ({ reps: num(z.reps), done: !!z.done }));
+      x.wLoad = r.load; x.wCal = r.calibrated; if (r.e1) x.e1rm = r.e1;
+      msg += ' · ' + r.note;
+    }
     if (d.grips && s.program === 'armstrong' && s.sets.length >= 9 && s.sets.slice(0, 9).every(z => z.done && num(z.reps) >= d.plan[0])) {
-      x.T = (x.T || armstrongT(x.max)) + 1; msg += ` · тренировочное число → ${x.T}`;
+      x.T = (x.T || armstrongT(x.max)) + 1; msg += ` ${T('· тренировочное число → {0}', [x.T])}`;
     }
     if (s.program === 'five' && d.five) {
       x.done = [...new Set([...(x.done || []), s.day])];
       const full = s.sets.length >= d.plan.length && d.plan.every((r, i) => s.sets[i] && s.sets[i].done && num(s.sets[i].reps) >= r);
       if (full) x.full = [...new Set([...(x.full || []), s.day])];
       x.day = fiveNext(x);
-      msg += x.day === 3 ? ' · все 3 дня недели сделаны — дальше тест' : ` · дней на этой неделе: ${x.done.length} из 3`;
+      msg += x.day === 3 ? T(' · все 3 дня недели сделаны — дальше тест') : ` ${T('· дней на этой неделе: {0} из 3', [x.done.length])}`;
     } else x.day = s.day + 1;
     state.bw.session = null; stopRest();
     save(); render(); window.scrollTo(0, 0); toast(msg);
@@ -1047,7 +1250,7 @@
       });
     } catch (e) {}
   }
-  function startRest(sec, label = 'Отдых') {
+  function startRest(sec, label = T('Отдых')) {
     if (!state.timers.on || !(sec > 0)) return;
     state.rest = { until: Date.now() + sec * 1000, total: sec, label };
     restBeeped = false; save(); drawRest();
@@ -1067,8 +1270,8 @@
     if (!r) { el.hidden = true; return; }
     el.hidden = false;
     el.innerHTML = `<div class="rest-time" id="rest-time"></div><div class="grow"></div>
-      <button class="btn" data-action="rest-add" data-delta="30" aria-label="Продлить отдых на 30 секунд">+30 с</button>
-      <button class="btn" data-action="rest-stop" aria-label="Закрыть таймер">Готов</button>
+      <button class="btn" data-action="rest-add" data-delta="30" aria-label="${T('Продлить отдых на 30 секунд')}">${T('+30 с')}</button>
+      <button class="btn" data-action="rest-stop" aria-label="${T('Закрыть таймер')}">${T('Готов')}</button>
       <div class="rest-meter" aria-hidden="true"><span id="rest-meter"></span></div>`;
     const upd = () => {
       const cur = state.rest; if (!cur) return stopRest();
@@ -1081,7 +1284,7 @@
       } else {
         el.classList.add('over');
         if (!restBeeped) { restBeeped = true; beep(); }
-        if (t) t.innerHTML = `+${fmt(-left).slice(3)}<small>Пора: следующий подход</small>`;
+        if (t) t.innerHTML = `+${fmt(-left).slice(3)}<small>${T('Пора: следующий подход')}</small>`;
         if (m) m.style.width = '100%';
         if (-left > 300) stopRest(); // через 5 минут после конца — убрать
       }
@@ -1095,27 +1298,27 @@
      ===================================================================== */
   const stepper = (action, value, label, opts = '') =>
     `<div class="stepper" role="group" aria-label="${esc(label)}">` +
-    `<button type="button" data-action="${action}" data-delta="-1" ${opts} aria-label="${esc(label)}: меньше">−</button>` +
+    `<button type="button" data-action="${action}" data-delta="-1" ${opts} aria-label="${T('{0}: меньше', [esc(label)])}">−</button>` +
     `<output aria-live="polite">${esc(value)}</output>` +
-    `<button type="button" data-action="${action}" data-delta="1" ${opts} aria-label="${esc(label)}: больше">+</button></div>`;
+    `<button type="button" data-action="${action}" data-delta="1" ${opts} aria-label="${T('{0}: больше', [esc(label)])}">+</button></div>`;
 
   function renderHeader() {
     if (BAR_ONLY) {
       const x = bwX(), d = x.max ? bwDays()[x.day] : null, ss = state.bw.session;
-      $('kicker').textContent = 'Турник · брусья';
-      $('title').textContent = x.max ? `${BW_EX[state.bw.active].name} · max ${x.max}` : 'Турник и брусья';
-      $('status-line').textContent = ss ? `Идёт тренировка · ${BW_EX[ss.ex].name}` : x.max ? (d ? `${BW_PROGRAMS[x.program].name} · следующее: ${d.label}` : 'Программа пройдена — пора тест') : 'Введи свой максимум — программа рассчитается';
-      $('footer').textContent = `Турник и брусья · версия ${APP_VERSION} · данные только на этом устройстве`;
+      $('kicker').textContent = T('Турник · брусья');
+      $('title').textContent = x.max ? `${BW_EX[state.bw.active].name} · max ${x.max}` : T('Турник и брусья');
+      $('status-line').textContent = ss ? `${T('Идёт тренировка · {0}', [BW_EX[ss.ex].name])}` : x.max ? (d ? `${T('{0} · следующее: {1}', [BW_PROGRAMS[x.program].name, d.label])}` : T('Программа пройдена — пора тест')) : T('Введи свой максимум — программа рассчитается');
+      $('footer').textContent = `${T('Турник и брусья · версия {0} · данные только на этом устройстве', [APP_VERSION])}`;
       return;
     }
     const st = cycleStats(state);
     const wave = waveOf(state.week);
-    $('title').textContent = `Неделя ${state.week} из ${TOTAL_WEEKS}`;
+    $('title').textContent = `${T('Неделя {0} из {1}', [state.week, TOTAL_WEEKS])}`;
     const s = state.session;
-    $('status-line').textContent = (s ? (s.status === 'running' ? `Идёт тренировка ${s.workout}` : `Пауза · тренировка ${s.workout}`) : `${WAVE_NAMES[wave]} · следующая: ${nextWorkout(state)}`) + (state.cycle > 1 ? ` · цикл ${state.cycle}` : '');
+    $('status-line').textContent = (s ? (s.status === 'running' ? `${T('Идёт тренировка {0}', [s.workout])}` : `${T('Пауза · тренировка {0}', [s.workout])}`) : `${T('{0} · следующая: {1}', [WAVE_NAMES[wave], nextWorkout(state)])}`) + (state.cycle > 1 ? ` ${T('· цикл {0}', [state.cycle])}` : '');
     $('meter-fill').style.width = Math.min(100, st.main / st.required * 100) + '%';
-    $('meter-main').textContent = `Обязательные A+B: ${st.main} из ${st.required}`;
-    $('meter-bonus').textContent = `Бонус C: ${st.bonus}`;
+    $('meter-main').textContent = `${T('Обязательные A+B: {0} из {1}', [st.main, st.required])}`;
+    $('meter-bonus').textContent = `${T('Бонус C: {0}', [st.bonus])}`;
   }
 
   function renderReadinessCard() {
@@ -1126,24 +1329,24 @@
     const open = state.ui.readinessOpen === true || (!state.session && r.setOn !== today());
     const pct = Math.round((1 - x.f) * 100);
     const badge = x.shoulder && x.f === 1 ? '!' : pct ? `−${pct}%` : '100%';
-    const title = x.shoulder ? 'Жимы без прогрессии' : pct ? `Нагрузка снижена на ${pct}%` : 'Готов к плану';
+    const title = x.shoulder ? T('Жимы без прогрессии') : pct ? `${T('Нагрузка снижена на {0}%', [pct])}` : T('Готов к плану');
     const why = x.shoulder
-      ? 'Плечо ≥ 3: безболезненная амплитуда или замена. TM жимов не растёт.' + (pct ? ` Также: ${x.reasons.join(', ')}.` : '')
-      : pct ? `Причина: ${x.reasons.join(', ')}. TM не меняется.` : 'Оставьте 3–4 повтора в запасе (RIR), кроме последнего подхода.';
-    const summary = `Сон ${kg(r.sleep)} ч · усталость ${r.fatigue} · плечо ${r.shoulder}${r.longShift ? ' · длинная смена' : ''}`;
+      ? T('Плечо ≥ 3: безболезненная амплитуда или замена. TM жимов не растёт.') + (pct ? ` ${T('Также: {0}.', [x.reasons.join(', ')])}` : '')
+      : pct ? `${T('Причина: {0}. TM не меняется.', [x.reasons.join(', ')])}` : T('Оставьте 3–4 повтора в запасе (RIR), кроме последнего подхода.');
+    const summary = `${T('Сон {0} ч · усталость {1} · плечо {2}{3}', [kg(r.sleep), r.fatigue, r.shoulder, r.longShift ? T(' · длинная смена') : ''])}`;
     return `<article class="card readiness ${low ? 'state-low' : 'state-ok'}" aria-labelledby="ready-title">
       <div class="ready-head">
         <div class="ready-badge" aria-hidden="true">${badge}</div>
         <div class="grow"><div class="ready-title" id="ready-title">${esc(title)}</div><p class="small muted">${esc(why)}</p></div>
       </div>
       ${open ? `<div class="fields">
-          <div class="field"><label>Сон, часов</label>${stepper('r-sleep', kg(r.sleep), 'Сон')}</div>
-          <div class="field"><label>Усталость 0–10</label>${stepper('r-fatigue', r.fatigue, 'Усталость')}</div>
-          <div class="field"><label>Боль в плече 0–10</label>${stepper('r-shoulder', r.shoulder, 'Боль в плече')}</div>
-          <label class="switch"><span>Длинная смена / мало восстановления</span><input type="checkbox" data-action="r-shift" ${r.longShift ? 'checked' : ''}></label>
-          <button class="btn primary block" data-action="r-done">Готово</button>
+          <div class="field"><label>${T('Сон, часов')}</label>${stepper('r-sleep', kg(r.sleep), T('Сон'))}</div>
+          <div class="field"><label>${T('Усталость 0–10')}</label>${stepper('r-fatigue', r.fatigue, T('Усталость'))}</div>
+          <div class="field"><label>${T('Боль в плече 0–10')}</label>${stepper('r-shoulder', r.shoulder, T('Боль в плече'))}</div>
+          <label class="switch"><span>${T('Длинная смена / мало восстановления')}</span><input type="checkbox" data-action="r-shift" ${r.longShift ? 'checked' : ''}></label>
+          <button class="btn primary block" data-action="r-done">${T('Готово')}</button>
         </div>`
-      : `<div class="row between"><span class="small muted">${esc(summary)}</span><button class="btn" data-action="r-open">Изменить</button></div>`}
+      : `<div class="row between"><span class="small muted">${esc(summary)}</span><button class="btn" data-action="r-open">${T('Изменить')}</button></div>`}
     </article>`;
   }
 
@@ -1152,27 +1355,27 @@
     if (state.session) {
       const s = state.session;
       const mark = d => `${d}${hasDay(state, c, s.week, d) ? ' ✓' : ''}`;
-      return `<article class="card"><div class="row between"><h2>${esc(DAYS[s.workout].title)}${s.week !== w ? ` · за неделю ${s.week}` : ''}</h2><span class="pill ${waveOf(s.week) === 4 ? 'bonus' : ''}">${esc(WAVE_NAMES[waveOf(s.week)])}</span></div>
-        <p class="small muted">Неделя ${s.week}: ${['A', 'B'].map(mark).join(' · ')} · C — бонус${hasDay(state, c, s.week, 'C') ? ' ✓' : ''}</p></article>`;
+      return `<article class="card"><div class="row between"><h2>${esc(DAYS[s.workout].title)}${s.week !== w ? ` ${T('· за неделю {0}', [s.week])}` : ''}</h2><span class="pill ${waveOf(s.week) === 4 ? 'bonus' : ''}">${esc(WAVE_NAMES[waveOf(s.week)])}</span></div>
+        <p class="small muted">${T('Неделя {0}: {1} · C — бонус{2}', [s.week, ['A', 'B'].map(mark).join(' · '), hasDay(state, c, s.week, 'C') ? ' ✓' : ''])}</p></article>`;
     }
     const day = d => {
       const done = hasDay(state, c, w, d);
       const active = (state.session ? state.session.workout : state.workout) === d;
-      const label = d === 'C' ? (done ? 'бонус ✓' : 'бонус') : (done ? 'сделано' : DAYS[d].place);
+      const label = d === 'C' ? (done ? T('бонус ✓') : T('бонус')) : (done ? T('сделано') : DAYS[d].place);
       return `<button class="day ${done ? 'done' : ''} ${active ? 'active' : ''} ${d === 'C' ? 'optional' : ''}" data-action="pick-day" data-day="${d}" aria-pressed="${active}">
         <b>${d}</b><span>${esc(DAYS[d].sub.split(' — ')[0])}</span><span>${label}</span></button>`;
     };
     let extra = '';
     const prev = w - 1;
     if (prev >= 1 && logsOf(state, c, w).length === 0 && weekComplete(state, c, prev) && !hasDay(state, c, prev, 'C')) {
-      extra = `<div class="notice bonus">Неделя ${prev} закрыта по A+B. Если сделаете C до первой тренировки этой недели, он засчитается бонусом в неделю ${prev}.</div>`;
+      extra = `<div class="notice bonus">${T('Неделя {0} закрыта по A+B. Если сделаете C до первой тренировки этой недели, он засчитается бонусом в неделю {1}.', [prev, prev])}</div>`;
     }
     if (weekComplete(state, c, w)) {
       extra += programComplete(state)
-        ? `<div class="notice">Все 12 недель закрыты. <button class="btn primary block" style="margin-top:10px" data-action="new-cycle">Начать новый цикл</button></div>`
-        : `<div class="notice">A и B на этой неделе сделаны. C — по желанию. <button class="btn block" style="margin-top:10px" data-action="close-week">Закрыть неделю без C</button></div>`;
+        ? `<div class="notice">${T('Все 12 недель закрыты.')} <button class="btn primary block" style="margin-top:10px" data-action="new-cycle">${T('Начать новый цикл')}</button></div>`
+        : `<div class="notice">${T('A и B на этой неделе сделаны. C — по желанию.')} <button class="btn block" style="margin-top:10px" data-action="close-week">${T('Закрыть неделю без C')}</button></div>`;
     }
-    return `<article class="card" aria-label="Неделя">
+    return `<article class="card" aria-label="${T('Неделя')}">
       <div class="row between"><h2>${esc(DAYS[state.session ? state.session.workout : state.workout].title)}</h2><span class="pill ${waveOf(w) === 4 ? 'bonus' : ''}">${esc(WAVE_NAMES[waveOf(w)])}</span></div>
       <div class="days">${['A', 'B', 'C'].map(day).join('')}</div>
       ${extra}
@@ -1182,13 +1385,13 @@
   function setRow(part, id, i, x) {
     const k = `${part}:${id}:${i}`;
     const plan = part === 'warmup'
-      ? `<span>${esc(x.label)}</span><b>${id === 'general' ? `сет ${i + 1}` : `${kg(x.load)} кг × ${x.reps}`}</b>`
-      : `<span>${x.percent}% · план ${x.reps}${x.amrap ? '+' : ''}</span><b>${kg(x.load)} кг</b>${x.amrap ? '<span class="amrap">можно больше</span>' : ''}`;
-    const reps = part === 'working' ? `<div>${stepper('reps', x.reps, `Повторы, подход ${i + 1}`, `data-key="${k}"`)}</div>` : '<div></div>';
+      ? `<span>${esc(x.label)}</span><b>${id === 'general' ? `${T('сет {0}', [i + 1])}` : `${T('{0} кг × {1}', [kg(x.load), x.reps])}`}</b>`
+      : `<span>${T('{0}% · план {1}{2}', [x.percent, x.reps, x.amrap ? '+' : ''])}</span><b>${T('{0} кг', [kg(x.load)])}</b>${x.amrap ? `<span class="amrap">${T('можно больше')}</span>` : ''}`;
+    const reps = part === 'working' ? `<div>${stepper('reps', x.reps, `${T('Повторы, подход {0}', [i + 1])}`, `data-key="${k}"`)}</div>` : '<div></div>';
     return `<div class="set ${x.done ? 'done' : ''}">
       <div class="set-plan">${plan}</div>
       ${reps}
-      <button class="check" data-action="toggle-set" data-key="${k}" aria-pressed="${x.done}" aria-label="${part === 'warmup' ? 'Разминка' : 'Рабочий'} подход ${i + 1}: ${x.done ? 'выполнен' : 'не выполнен'}">${x.done ? '✓' : ''}</button>
+      <button class="check" data-action="toggle-set" data-key="${k}" aria-pressed="${x.done}" aria-label="${T('{0} подход {1}: {2}', [part === 'warmup' ? T('Разминка') : T('Рабочий'), i + 1, x.done ? T('выполнен') : T('не выполнен')])}">${x.done ? '✓' : ''}</button>
     </div>`;
   }
 
@@ -1199,24 +1402,24 @@
     const workDone = sets.working.filter(x => x.done).length;
     const press = EX[id] && EX[id].kind === 'press' && readinessFactor(state.readiness).shoulder;
     const head = id === 'general'
-      ? `<div class="ex-head"><div><div class="ex-title">Общая разминка</div><p class="small muted">Прыжки, суставная разминка, лёгкая ходьба</p></div></div>`
-      : `<div class="ex-head"><div class="grow"><div class="ex-title">${esc(EX[id].name)}</div><p class="small muted">TM ${kg(state.tm[id])} кг · верхний подход по плану ${kg(sets.planTop)} кг</p></div></div>
-         <div class="row between"><span class="small">Верхний вес</span>${stepper('top', kg(sets.top), `Верхний вес ${EX[id].name}`, `data-id="${id}"`)}</div>
-         ${state.session && state.session.loads[id] != null ? `<button class="btn block" data-action="auto" data-id="${id}">Вернуть вес по плану</button>` : ''}
-         ${press ? '<div class="notice warn">Плечо: безболезненная амплитуда или замена движения.</div>' : ''}`;
+      ? `<div class="ex-head"><div><div class="ex-title">${T('Общая разминка')}</div><p class="small muted">${T('Прыжки, суставная разминка, лёгкая ходьба')}</p></div></div>`
+      : `<div class="ex-head"><div class="grow"><div class="ex-title">${esc(EX[id].name)}</div><p class="small muted">${T('TM {0} кг · верхний подход по плану {1} кг', [kg(state.tm[id]), kg(sets.planTop)])}</p></div><button class="btn icon tech-btn" data-action="tech" data-id="${id}" aria-label="${T('Техника: {0}', [esc(EX[id].name)])}">i</button></div>
+         <div class="row between"><span class="small">${T('Верхний вес')}</span>${stepper('top', kg(sets.top), `${T('Верхний вес {0}', [EX[id].name])}`, `data-id="${id}"`)}</div>
+         ${state.session && state.session.loads[id] != null ? `<button class="btn block" data-action="auto" data-id="${id}">${T('Вернуть вес по плану')}</button>` : ''}
+         ${press ? `<div class="notice warn">${T('Плечо: безболезненная амплитуда или замена движения.')}</div>` : ''}`;
     return `<article class="card">
       ${head}
-      <div class="group-title"><span>Разминка · ${sets.warmup.filter(x => x.done).length}/3${warmDone ? ' ✓' : ''}</span><button data-action="warm-toggle" data-id="${id}" aria-expanded="${warmOpen}">${warmOpen ? 'Свернуть' : 'Показать'}</button></div>
+      <div class="group-title"><span>${T('Разминка · {0}/3{1}', [sets.warmup.filter(x => x.done).length, warmDone ? ' ✓' : ''])}</span><button data-action="warm-toggle" data-id="${id}" aria-expanded="${warmOpen}">${warmOpen ? T('Свернуть') : T('Показать')}</button></div>
       ${warmOpen ? `<div class="sets">${sets.warmup.map((x, i) => setRow('warmup', id, i, x)).join('')}</div>` : ''}
-      ${id === 'general' ? '' : `<div class="group-title"><span>Рабочие подходы · ${workDone}/3</span></div>
+      ${id === 'general' ? '' : `<div class="group-title"><span>${T('Рабочие подходы · {0}/3', [workDone])}</span></div>
       <div class="sets">${sets.working.map((x, i) => setRow('working', id, i, x)).join('')}</div>
-      <p class="xs muted">TM растёт раз в блок: после закрытия разгрузочной недели (4, 8, 12) — жимы +2,5 кг, присед и становая +5 кг.</p>`}
+      <p class="xs muted">${T('TM растёт раз в блок: после закрытия разгрузочной недели (4, 8, 12) — жимы +2,5 кг, присед и становая +5 кг.')}</p>`}
     </article>`;
   }
 
   function assistPlanText(id, week) {
     const a = ASSISTS[id];
-    if (!a.base) return `${esc(a.prescription || '')}${a.noProg ? '' : ` · цель ${assistTarget(id)}`} · вес ${progOf(id).load ? 'авто' : 'вручную'}`;
+    if (!a.base) return `${esc(a.prescription || '')}${a.noProg ? '' : ` ${T('· цель {0}', [assistTarget(id)])}`} ${T('· вес {0}', [progOf(id).load ? T('авто') : T('вручную')])}`;
     const p = assistPct(a, week);
     return `${Math.round(p * 100)}% TM ${esc(EX[a.base].name.toLowerCase())}${a.ratio ? ` × ${Math.round(a.ratio * 100)}%` : ''} · ${a.sets}×${assistTarget(id)}`;
   }
@@ -1224,10 +1427,10 @@
     const a = ASSISTS[id], p = progOf(id);
     if (!state.autoAssist || a.noProg) return '';
     const off = a.base ? x.plan.offset : 0;
-    const parts = [`цель ${assistTarget(id)} повт.`];
-    if (off) parts.push(`поправка ${off > 0 ? '+' : '−'}${kg(round(Math.abs(off)))} кг`);
-    if (p.note) parts.push(`прошлый раз: ${esc(p.note)}`);
-    return `<div class="xs muted">Авто: ${parts.join(' · ')}</div>`;
+    const parts = [`${T('цель {0} повт.', [assistTarget(id)])}`];
+    if (off) parts.push(`${T('поправка {0}{1} кг', [off > 0 ? '+' : '−', kg(round(Math.abs(off)))])}`);
+    if (p.note) parts.push(`${T('прошлый раз: {0}', [esc(p.note)])}`);
+    return `<div class="xs muted">${T('Авто: {0}', [parts.join(' · ')])}</div>`;
   }
   function renderAssists() {
     const s = state.session, day = s.workout, week = s.week;
@@ -1236,38 +1439,38 @@
     const on = cands.filter(id => assistIncluded(id, day, week)), off = cands.filter(id => !on.includes(id));
     const card = id => {
       const a = ASSISTS[id], x = assistSets(id), info = state.ui.assistInfo[id];
-      const unit = a.unit || 'кг';
+      const unit = a.unit || T('кг');
       const doneN = x.list.filter(z => z.done).length;
       return `<div class="assist">
         <div class="row between"><div class="grow"><b>${esc(a.name)}</b><div class="xs muted">${a.cue ? esc(a.cue) + ' · ' : ''}${assistPlanText(id, week)}</div></div>
-          ${a.src ? `<button class="btn icon" data-action="a-info" data-id="${id}" aria-expanded="${!!info}" aria-label="Источник: ${esc(a.name)}">ⓘ</button>` : ''}
-          <button class="btn" data-action="a-on" data-id="${id}" aria-label="Убрать ${esc(a.name)} из тренировки">Убрать</button></div>
+          ${a.src ? `<button class="btn icon" data-action="a-info" data-id="${id}" aria-expanded="${!!info}" aria-label="${T('Источник: {0}', [esc(a.name)])}">ⓘ</button>` : ''}
+          <button class="btn" data-action="a-on" data-id="${id}" aria-label="${T('Убрать {0} из тренировки', [esc(a.name)])}">${T('Убрать')}</button></div>
         ${autoLine(id, x)}
-        ${info ? `<div class="notice xs"><b>Источник.</b> ${esc(a.src)}<br><b>Уровень:</b> ${esc(LEVELS[a.level])}</div>` : ''}
-        ${sh && isPressAssist(a) ? '<div class="notice warn">Плечо ≥ 3: не рекомендуется сегодня. Только безболезненная амплитуда.</div>' : ''}
-        <div class="row between"><span class="small">${a.base ? `Вес · план ${kg(x.plan.load)} кг` : `Вес / ${unit}`}</span>${stepper('a-load', kg(x.load), `${a.name}: вес`, `data-id="${id}"`)}</div>
-        ${x.manualLoad && a.base ? `<button class="btn block" data-action="a-auto" data-id="${id}">Вернуть вес по плану</button>` : ''}
-        <div class="group-title"><span>Подходы · ${doneN}/${x.n}</span></div>
+        ${info ? `<div class="notice xs"><b>${T('Источник.')}</b> ${esc(a.src)}<br><b>${T('Уровень:')}</b> ${esc(LEVELS[a.level])}</div>` : ''}
+        ${sh && isPressAssist(a) ? `<div class="notice warn">${T('Плечо ≥ 3: не рекомендуется сегодня. Только безболезненная амплитуда.')}</div>` : ''}
+        <div class="row between"><span class="small">${a.base ? `${T('Вес · план {0} кг', [kg(x.plan.load)])}` : `${T('Вес / {0}', [unit])}`}</span>${stepper('a-load', kg(x.load), `${T('{0}: вес', [a.name])}`, `data-id="${id}"`)}</div>
+        ${x.manualLoad && a.base ? `<button class="btn block" data-action="a-auto" data-id="${id}">${T('Вернуть вес по плану')}</button>` : ''}
+        <div class="group-title"><span>${T('Подходы · {0}/{1}', [doneN, x.n])}</span></div>
         <div class="sets">${x.list.map((z, i) => `<div class="set ${z.done ? 'done' : ''}">
-            <div class="set-plan"><span>подход ${i + 1}</span><b>${a.base || x.load ? `${kg(z.load)} ${unit}` : '—'}</b></div>
-            <div>${stepper('a-reps', z.reps, `${a.name}: повторы, подход ${i + 1}`, `data-id="${id}" data-i="${i}"`)}</div>
-            <button class="check" data-action="a-done" data-id="${id}" data-i="${i}" aria-pressed="${z.done}" aria-label="${esc(a.name)}, подход ${i + 1}: ${z.done ? 'выполнен' : 'не выполнен'}">${z.done ? '✓' : ''}</button></div>`).join('')}</div>
-        <div class="row" style="gap:8px"><button class="btn grow" data-action="a-sets" data-delta="-1" data-id="${id}" ${x.n <= 1 ? 'disabled' : ''}>− подход</button><button class="btn grow" data-action="a-sets" data-delta="1" data-id="${id}" ${x.n >= 10 ? 'disabled' : ''}>+ подход</button></div>
+            <div class="set-plan"><span>${T('подход {0}', [i + 1])}</span><b>${a.base || x.load ? `${kg(z.load)} ${unit}` : '—'}</b></div>
+            <div>${stepper('a-reps', z.reps, `${T('{0}: повторы, подход {1}', [a.name, i + 1])}`, `data-id="${id}" data-i="${i}"`)}</div>
+            <button class="check" data-action="a-done" data-id="${id}" data-i="${i}" aria-pressed="${z.done}" aria-label="${T('{0}, подход {1}: {2}', [esc(a.name), i + 1, z.done ? T('выполнен') : T('не выполнен')])}">${z.done ? '✓' : ''}</button></div>`).join('')}</div>
+        <div class="row" style="gap:8px"><button class="btn grow" data-action="a-sets" data-delta="-1" data-id="${id}" ${x.n <= 1 ? 'disabled' : ''}>${T('− подход')}</button><button class="btn grow" data-action="a-sets" data-delta="1" data-id="${id}" ${x.n >= 10 ? 'disabled' : ''}>${T('+ подход')}</button></div>
       </div>`;
     };
     const why = id => {
       const a = ASSISTS[id];
-      if (waveOf(week) === 4 && a.base) return 'разгрузка';
-      if (sh && isPressAssist(a)) return 'плечо — не рекомендуется';
-      return 'выключено';
+      if (waveOf(week) === 4 && a.base) return T('разгрузка');
+      if (sh && isPressAssist(a)) return T('плечо — не рекомендуется');
+      return T('выключено');
     };
     const options = Object.entries(ASSISTS).filter(([, a]) => a.day === day || (day === 'C' ? false : !a.base && a.day !== 'C'));
     return `<article class="card">
-      <div class="row between"><h3>Ассистенс</h3><button class="btn" data-action="assist-edit" aria-expanded="${editing}">${editing ? 'Готово' : 'Каталог'}</button></div>
-      ${waveOf(week) === 4 ? '<div class="notice bonus">Разгрузка: дополнительная работа не предлагается (Wendler). Можно включить вручную.</div>' : ''}
-      ${editing ? `<p class="xs muted">Отмеченные предлагаются в каждой тренировке этого дня.</p><div class="chips">${options.map(([id, a]) => `<button class="chip" data-action="assist-pick" data-id="${id}" aria-pressed="${(state.selected[day] || []).includes(id)}">${esc(a.name)}<small>${a.base ? `${a.sets}×${a.reps} · ${a.fsl ? 'FSL' : (a.waves || []).length ? 'волна ' + a.waves.join(', ') : 'по выбору'}` : esc(a.prescription || '')}</small></button>`).join('')}</div>` : ''}
-      ${on.length ? `<div class="assists" style="display:grid;gap:10px">${on.map(card).join('')}</div>` : '<p class="small muted">Сегодня без дополнительной работы.</p>'}
-      ${off.length ? `<div style="display:grid;gap:8px;margin-top:10px">${off.map(id => `<div class="row between assist-off"><div class="grow"><b>${esc(ASSISTS[id].name)}</b><div class="xs muted">${why(id)} · ${assistPlanText(id, week)}</div></div><button class="btn" data-action="a-on" data-id="${id}" aria-label="Включить ${esc(ASSISTS[id].name)}">Включить</button></div>`).join('')}</div>` : ''}
+      <div class="row between"><h3>${T('Ассистенс')}</h3><button class="btn" data-action="assist-edit" aria-expanded="${editing}">${editing ? T('Готово') : T('Каталог')}</button></div>
+      ${waveOf(week) === 4 ? `<div class="notice bonus">${T('Разгрузка: дополнительная работа не предлагается (Wendler). Можно включить вручную.')}</div>` : ''}
+      ${editing ? `<p class="xs muted">${T('Отмеченные предлагаются в каждой тренировке этого дня.')}</p><div class="chips">${options.map(([id, a]) => `<button class="chip" data-action="assist-pick" data-id="${id}" aria-pressed="${(state.selected[day] || []).includes(id)}">${esc(a.name)}<small>${a.base ? `${a.sets}×${a.reps} · ${a.fsl ? 'FSL' : (a.waves || []).length ? T('волна ') + a.waves.join(', ') : T('по выбору')}` : esc(a.prescription || '')}</small></button>`).join('')}</div>` : ''}
+      ${on.length ? `<div class="assists" style="display:grid;gap:10px">${on.map(card).join('')}</div>` : `<p class="small muted">${T('Сегодня без дополнительной работы.')}</p>`}
+      ${off.length ? `<div style="display:grid;gap:8px;margin-top:10px">${off.map(id => `<div class="row between assist-off"><div class="grow"><b>${esc(ASSISTS[id].name)}</b><div class="xs muted">${why(id)} · ${assistPlanText(id, week)}</div></div><button class="btn" data-action="a-on" data-id="${id}" aria-label="${T('Включить {0}', [esc(ASSISTS[id].name)])}">${T('Включить')}</button></div>`).join('')}</div>` : ''}
     </article>`;
   }
 
@@ -1275,26 +1478,26 @@
     const day = state.session ? state.session.workout : state.workout;
     let html = renderReadinessCard() + renderWeekCard();
     if (!state.session) {
-      html += `<article class="card"><p class="small muted">${day === 'C' ? 'День C — восстановление и ОФП. Он не обязателен для закрытия недели.' : `План: ${esc(DAYS[day].sub)}. Нажмите «Начать», чтобы отмечать подходы.`}</p>
+      html += `<article class="card"><p class="small muted">${day === 'C' ? T('День C — восстановление и ОФП. Он не обязателен для закрытия недели.') : `${T('План: {0}. Нажмите «Начать», чтобы отмечать подходы.', [esc(DAYS[day].sub)])}`}</p>
         ${DAYS[day].lifts.map(id => { const p = plannedSets(id, weekForWorkout(state, day)); return `<div class="row between"><b>${esc(EX[id].name)}</b><span class="small">${p.map(x => `${kg(x.load)}×${x.reps}${x.amrap ? '+' : ''}`).join(' · ')}</span></div>`; }).join('')}
         ${(() => {
           const wk = weekForWorkout(state, day);
           const ids = assistCandidates(day, wk).filter(id => assistIncluded(id, day, wk));
-          if (waveOf(wk) === 4 && day !== 'C') return '<p class="xs muted">Разгрузка: без дополнительной работы (можно включить в тренировке).</p>';
-          return ids.length ? `<div class="xs muted" style="margin-top:6px">Доп. работа: ${ids.map(id => { const a = ASSISTS[id], pl = assistPlan(id, wk); return `${esc(a.name)} ${a.sets}×${assistTarget(id)}${pl.load ? ` · ${kg(pl.load)} ${esc(a.unit || 'кг')}` : ''}`; }).join('; ')}</div>` : '';
+          if (waveOf(wk) === 4 && day !== 'C') return `<p class="xs muted">${T('Разгрузка: без дополнительной работы (можно включить в тренировке).')}</p>`;
+          return ids.length ? `<div class="xs muted" style="margin-top:6px">${T('Доп. работа:')} ${ids.map(id => { const a = ASSISTS[id], pl = assistPlan(id, wk); return `${esc(a.name)} ${a.sets}×${assistTarget(id)}${pl.load ? ` · ${kg(pl.load)} ${esc(a.unit || T('кг'))}` : ''}`; }).join('; ')}</div>` : '';
         })()}
       </article>`;
     } else {
       html += DAYS[day].lifts.map(renderLift).join('');
       if (day === 'C') html += renderLift('general');
       html += renderAssists();
-      html += '<button class="btn danger block" data-action="cancel">Отменить тренировку без сохранения</button>';
+      html += `<button class="btn danger block" data-action="cancel">${T('Отменить тренировку без сохранения')}</button>`;
     }
     const bwIds = Object.keys(BW_EX).filter(k => bwX(k).max);
     if (bwIds.length) {
-      html += `<article class="card"><div class="row between"><h3>Турник и брусья</h3><button class="btn" data-tab="bar">Открыть</button></div>${bwIds.map(k => {
+      html += `<article class="card"><div class="row between"><h3>${T('Турник и брусья')}</h3><button class="btn" data-tab="bar">${T('Открыть')}</button></div>${bwIds.map(k => {
         const d = bwDays(k)[bwX(k).day];
-        return `<div class="row between small"><span>${esc(BW_EX[k].name)}</span><span class="muted">${d ? `${esc(d.label)} · ${esc(bwDayText(d))}` : 'пора тест'}</span></div>`;
+        return `<div class="row between small"><span>${esc(BW_EX[k].name)}</span><span class="muted">${d ? `${esc(d.label)} · ${esc(bwDayText(d))}` : T('пора тест')}</span></div>`;
       }).join('')}</article>`;
     }
     $('panel-today').innerHTML = html;
@@ -1305,23 +1508,23 @@
     const weeks = Array.from({ length: TOTAL_WEEKS }, (_, i) => {
       const w = i + 1, done = weekComplete(state, c, w), C = hasDay(state, c, w, 'C');
       const marks = `${hasDay(state, c, w, 'A') ? 'A' : '–'} ${hasDay(state, c, w, 'B') ? 'B' : '–'}${C ? ' ★' : ''}`;
-      return `<button class="wk ${w === state.week ? 'current' : ''} ${done ? 'complete' : ''} ${waveOf(w) === 4 ? 'deload' : ''}" data-action="go-week" data-week="${w}" aria-label="Неделя ${w}${done ? ', закрыта' : ''}"><b>${w}</b><span>${waveOf(w) === 4 ? 'deload' : marks}</span></button>`;
+      return `<button class="wk ${w === state.week ? 'current' : ''} ${done ? 'complete' : ''} ${waveOf(w) === 4 ? 'deload' : ''}" data-action="go-week" data-week="${w}" aria-label="${T('Неделя {0}{1}', [w, done ? T(', закрыта') : ''])}"><b>${w}</b><span>${waveOf(w) === 4 ? 'deload' : marks}</span></button>`;
     }).join('');
     const rows = Object.keys(EX).map(id => `<tr><td>${esc(EX[id].name)}</td>${plannedSets(id, state.week).map(x => `<td>${kg(x.load)}×${x.reps}${x.amrap ? '+' : ''}</td>`).join('')}</tr>`).join('');
-    const tm = Object.keys(EX).map(id => `<div class="field"><label>${esc(EX[id].name)}</label>${stepper('tm', kg(state.tm[id]) + ' кг', `TM ${EX[id].name}`, `data-id="${id}"`)}</div>`).join('');
+    const tm = Object.keys(EX).map(id => `<div class="field"><label>${esc(EX[id].name)}</label>${stepper('tm', kg(state.tm[id]) + T(' кг'), `TM ${EX[id].name}`, `data-id="${id}"`)}</div>`).join('');
     $('panel-plan').innerHTML = `
-      <article class="card"><div class="row between"><h2>12 недель · цикл ${c}</h2></div>
-        <p class="small muted">Неделя закрывается после A и B. ★ — сделан бонусный C. Нажмите на неделю, чтобы перейти к ней.</p>
+      <article class="card"><div class="row between"><h2>${T('12 недель · цикл {0}', [c])}</h2></div>
+        <p class="small muted">${T('Неделя закрывается после A и B. ★ — сделан бонусный C. Нажмите на неделю, чтобы перейти к ней.')}</p>
         <div class="weeks">${weeks}</div>
-        ${weekComplete(state, c, state.week) && state.week < TOTAL_WEEKS ? '<button class="btn block" data-action="close-week">Закрыть неделю без C</button>' : ''}
-        ${programComplete(state) ? '<button class="btn primary block" data-action="new-cycle">Начать новый цикл</button>' : ''}
+        ${weekComplete(state, c, state.week) && state.week < TOTAL_WEEKS ? `<button class="btn block" data-action="close-week">${T('Закрыть неделю без C')}</button>` : ''}
+        ${programComplete(state) ? `<button class="btn primary block" data-action="new-cycle">${T('Начать новый цикл')}</button>` : ''}
       </article>
-      <article class="card"><h3>Неделя ${state.week}: ${esc(WAVE_NAMES[waveOf(state.week)])}</h3>
-        <div style="overflow-x:auto"><table><thead><tr><th>Движение</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody>${rows}</tbody></table></div>
-        <p class="xs muted">С учётом сегодняшней готовности. «+» — последний подход на максимум повторов, но не до отказа.</p>
+      <article class="card"><h3>${T('Неделя {0}: {1}', [state.week, esc(WAVE_NAMES[waveOf(state.week)])])}</h3>
+        <div style="overflow-x:auto"><table><thead><tr><th>${T('Движение')}</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <p class="xs muted">${T('С учётом сегодняшней готовности. «+» — последний подход на максимум повторов, но не до отказа.')}</p>
       </article>
-      <article class="card"><h3>Тренировочный максимум (TM)</h3><div class="tm-list">${tm}</div>
-        <p class="xs muted">Шаг 2,5 кг. Изменения применяются сразу.</p></article>`;
+      <article class="card"><h3>${T('Тренировочный максимум (TM)')}</h3><div class="tm-list">${tm}</div>
+        <p class="xs muted">${T('Шаг 2,5 кг. Изменения применяются сразу.')}</p></article>`;
   }
 
   function renderBwProgress() {
@@ -1329,19 +1532,20 @@
     if (!ids.length) return '';
     const since = Date.now() - 28 * 864e5;
     const metrics = ids.map(k => {
-      const x = bwX(k), first = x.tests[x.tests.length - 1], logs = state.bw.logs.filter(l => l.ex === k && l.kind !== 'test');
+      const x = bwX(k), first = x.tests[x.tests.length - 1], logs = state.bw.logs.filter(l => l.ex === k && l.kind !== 'test' && l.kind !== 'wtest');
       const recent = logs.filter(l => l.finishedAt >= since);
       const delta = first && x.max ? x.max - first.max : 0;
-      return `<div class="metric"><span>${esc(BW_EX[k].name)} · максимум</span><strong>${x.max || '—'}</strong><span>${delta ? `${delta > 0 ? '+' : ''}${delta} с ${esc(first.date)}` : 'стартовое значение'}</span></div>
-        <div class="metric"><span>За 28 дней</span><strong>${recent.reduce((t, l) => t + num(l.total), 0)}</strong><span>повт. · ${recent.length} трен.</span></div>`;
+      return `<div class="metric"><span>${T('{0} · максимум', [esc(BW_EX[k].name)])}</span><strong>${x.max || '—'}</strong><span>${delta ? `${T('{0}{1} с {2}', [delta > 0 ? '+' : '', delta, esc(first.date)])}` : T('стартовое значение')}</span></div>
+        <div class="metric"><span>${T('За 28 дней')}</span><strong>${recent.reduce((t, l) => t + num(l.total), 0)}</strong><span>${T('повт. · {0} трен.', [recent.length])}</span></div>`
+        + (x.e1rm && num(state.bw.body) > 0 ? `<div class="metric"><span>${T('{0} · 1ПМ с весом (расчёт)', [esc(BW_EX[k].name)])}</span><strong>+${kg(Math.max(0, round(x.e1rm - num(state.bw.body))))} ${T('кг')}</strong><span>${T('по формуле Эпли, ориентир')}</span></div>` : '');
     }).join('');
-    const hist = state.bw.logs.slice(0, 12).map(l => `<li>${fmtDate(l.finishedAt)} · <b>${esc(BW_EX[l.ex] ? BW_EX[l.ex].name : l.ex)}</b> · ${esc(l.label)} · ${num(l.total)} повт.
-      <button class="linkbtn" data-action="bw-del-log" data-id="${esc(l.id)}" aria-label="Удалить запись">удалить</button></li>`).join('');
-    return `<article class="card"><h3>Турник и брусья</h3><div class="metrics">${metrics}</div>${hist ? `<ul class="small tests">${hist}</ul>` : ''}</article>`;
+    const hist = state.bw.logs.slice(0, 12).map(l => `<li>${fmtDate(l.finishedAt)} · <b>${esc(BW_EX[l.ex] ? BW_EX[l.ex].name : l.ex)}</b> ${T('· {0} · {1} повт.', [esc(l.label), num(l.total)])}${l.load != null ? ` · ${esc(wLoadText(l.load))}` : ''}
+      <button class="linkbtn" data-action="bw-del-log" data-id="${esc(l.id)}" aria-label="${T('Удалить запись')}">${T('удалить')}</button></li>`).join('');
+    return `<article class="card"><h3>${T('Турник и брусья')}</h3><div class="metrics">${metrics}</div>${hist ? `<ul class="small tests">${hist}</ul>` : ''}</article>`;
   }
 
   function renderProgress() {
-    if (BAR_ONLY) { $('panel-progress').innerHTML = renderBwProgress() || '<article class="card"><p class="small muted">Пока нет тренировок на турнике.</p></article>'; return; }
+    if (BAR_ONLY) { $('panel-progress').innerHTML = renderBwProgress() || `<article class="card"><p class="small muted">${T('Пока нет тренировок на турнике.')}</p></article>`; return; }
     const st = cycleStats(state), logs = state.logs;
     const vol = logs.reduce((s, l) => s + Number(l.volume || 0), 0);
     const volX = logs.reduce((s, l) => s + Number(l.volumeExtra || 0), 0);
@@ -1351,132 +1555,182 @@
     const history = logs.slice(0, 40).map(l => {
       const ex = (l.exercises || []).filter(x => EX[x.id]).map(x => `<li><b>${esc(EX[x.id].name)}</b>: ${(x.working || []).map(w => `${kg(w.load)}×${w.reps}${w.done ? ' ✓' : ''}`).join(', ') || '—'}</li>`).join('');
       const as = (l.assists || []).map(a => Array.isArray(a.setList)
-        ? `${esc(a.name)} ${a.load ? kg(a.load) + ' кг ' : ''}${a.setList.filter(z => z.done).length}/${a.setList.length}×${a.reps}${a.auto ? ` (${esc(a.auto)})` : ''}`
+        ? `${esc(a.name)} ${a.load ? kg(a.load) + T(' кг ') : ''}${a.setList.filter(z => z.done).length}/${a.setList.length}×${a.reps}${a.auto ? ` (${esc(a.auto)})` : ''}`
         : `${esc(a.name)} ${a.sets}×${a.reps}${a.done ? ' ✓' : ''}`).join(', ');
-      return `<div class="log"><div class="row between"><div class="grow"><b>${l.workout} · неделя ${l.week}${l.cycle > 1 ? ` · цикл ${l.cycle}` : ''}</b><div class="xs muted">${fmtDate(l.finishedAt)} · ${fmt(l.duration)} · объём ${Math.round(l.volume || 0).toLocaleString('ru-RU')} кг${l.volumeExtra ? ` · доп. ${Math.round(l.volumeExtra).toLocaleString('ru-RU')} кг` : ''}</div></div>
-        <button class="btn danger" data-action="delete-log" data-id="${esc(l.id)}" aria-label="Удалить запись">Удалить</button></div>
-        <details><summary>Подробности</summary><ul>${ex || '<li>Без штанги</li>'}${as ? `<li>Ассистенс: ${as}</li>` : ''}</ul></details></div>`;
+      return `<div class="log"><div class="row between"><div class="grow"><b>${T('{0} · неделя {1}', [l.workout, l.week])}${l.cycle > 1 ? ` ${T('· цикл {0}', [l.cycle])}` : ''}</b><div class="xs muted">${T('{0} · {1} · объём {2} кг', [fmtDate(l.finishedAt), fmt(l.duration), Math.round(l.volume || 0).toLocaleString(locale())])}${l.volumeExtra ? ` ${T('· доп. {0} кг', [Math.round(l.volumeExtra).toLocaleString(locale())])}` : ''}</div></div>
+        <button class="btn danger" data-action="delete-log" data-id="${esc(l.id)}" aria-label="${T('Удалить запись')}">${T('Удалить')}</button></div>
+        <details><summary>${T('Подробности')}</summary><ul>${ex || `<li>${T('Без штанги')}</li>`}${as ? `<li>${T('Ассистенс: {0}', [as])}</li>` : ''}</ul></details></div>`;
     }).join('');
     $('panel-progress').innerHTML = `
-      <article class="card"><h2>Цикл ${state.cycle}</h2>
+      <article class="card"><h2>${T('Цикл {0}', [state.cycle])}</h2>
         <div class="metrics">
-          <div class="metric"><span>Недели закрыты</span><strong>${st.weeks} / ${TOTAL_WEEKS}</strong></div>
-          <div class="metric"><span>Обязательные A+B</span><strong>${st.main} / ${st.required}</strong></div>
-          <div class="metric"><span>Бонус C</span><strong>${st.bonus}</strong></div>
-          <div class="metric"><span>Средняя длительность</span><strong>${logs.length ? fmt(avg) : '—'}</strong></div>
+          <div class="metric"><span>${T('Недели закрыты')}</span><strong>${st.weeks} / ${TOTAL_WEEKS}</strong></div>
+          <div class="metric"><span>${T('Обязательные A+B')}</span><strong>${st.main} / ${st.required}</strong></div>
+          <div class="metric"><span>${T('Бонус C')}</span><strong>${st.bonus}</strong></div>
+          <div class="metric"><span>${T('Средняя длительность')}</span><strong>${logs.length ? fmt(avg) : '—'}</strong></div>
         </div></article>
-      <article class="card"><h3>Расчётный максимум (e1RM)</h3>
-        <div class="metrics">${Object.keys(EX).map(id => `<div class="metric"><span>${esc(EX[id].name)}</span><strong>${best[id] ? kg(round(best[id])) + ' кг' : '—'}</strong><span>TM ${kg(state.tm[id])} кг</span></div>`).join('')}</div>
-        <p class="xs muted">Объём: основа ${Math.round(vol).toLocaleString('ru-RU')} кг · доп. работа ${Math.round(volX).toLocaleString('ru-RU')} кг</p></article>
+      <article class="card"><h3>${T('Расчётный максимум (e1RM)')}</h3>
+        <div class="metrics">${Object.keys(EX).map(id => `<div class="metric"><span>${esc(EX[id].name)}</span><strong>${best[id] ? kg(round(best[id])) + T(' кг') : '—'}</strong><span>${T('TM {0} кг', [kg(state.tm[id])])}</span></div>`).join('')}</div>
+        <p class="xs muted">${T('Объём: основа {0} кг · доп. работа {1} кг', [Math.round(vol).toLocaleString(locale()), Math.round(volX).toLocaleString(locale())])}</p></article>
       ${renderBwProgress()}
-      <article class="card"><h3>История · ${logs.length}</h3>
-        ${logs.length ? `<div class="history">${history}</div>` : '<p class="small muted">Пока нет завершённых тренировок.</p>'}</article>`;
+      <article class="card"><h3>${T('История · {0}', [logs.length])}</h3>
+        ${logs.length ? `<div class="history">${history}</div>` : `<p class="small muted">${T('Пока нет завершённых тренировок.')}</p>`}</article>`;
   }
 
   /* ---------- Турник ---------- */
   function bwDayText(d) {
     if (d.kind === 'ladder') return `${d.plan.length} × 1→${d.plan[0]}`;
-    if (d.kind === 'test') return 'тест максимума';
+    if (d.kind === 'test') return T('тест максимума');
+    if (d.kind === 'wtest') return T('по желанию');
+    if (d.kind === 'weighted') {
+      const n = d.plan.length, r = d.plan[0];
+      return `${d.amrap ? `${n - 1} × ${r} + ${T('макс.')}` : `${n} × ${r}`} · ${wLoadText(d.load)}`;
+    }
     if (d.kind === 'max') return d.plan.map(r => `≈${r}`).join(' · ');
     const same = d.plan.every(r => r === d.plan[0]);
-    return same ? `${d.plan.length} × ${d.plan[0]}${d.open ? ' (до срыва)' : ''}` : d.plan.join(' · ');
+    return same ? `${d.plan.length} × ${d.plan[0]}${d.open ? T(' (до срыва)') : ''}` : d.plan.join(' · ');
   }
+  const wLoadText = L => num(L) > 0 ? `+${kg(L)} ${T('кг')}` : T('свой вес');
+  const bodyField = () => `<div class="field"><label for="bw-body">${T('Вес тела, кг')}</label><input id="bw-body" class="num-in" type="number" inputmode="decimal" min="30" max="300" step="0.5" value="${num(state.bw.body) || ''}" placeholder="80" data-action="bw-body"></div>`;
   function renderBar() {
     const id = state.bw.active, x = bwX(id), ex = BW_EX[id], s = state.bw.session;
+    const techBtn = `<button class="btn icon tech-btn" data-action="tech" data-id="${id}" aria-label="${T('Техника: {0}', [esc(ex.name)])}">i</button>`;
     const exChips = '';
-    const shoulderWarn = id === 'dips' && readinessFactor(state.readiness).shoulder ? '<div class="notice warn">Плечо беспокоит (по «Готовности») — брусья сегодня лучше уменьшить или заменить.</div>' : '';
+    const shoulderWarn = id === 'dips' && readinessFactor(state.readiness).shoulder ? `<div class="notice warn">${T('Плечо беспокоит (по «Готовности») — брусья сегодня лучше уменьшить или заменить.')}</div>` : '';
     const maxInput = (action, label, btn) => `<div class="field"><label for="bw-max">${label}</label><input id="bw-max" class="num-in" type="number" inputmode="numeric" min="1" max="150" value="${esc(state.ui.bwMaxDraft[id] || x.max || '')}" placeholder="0" data-draft="${id}"></div>
       <button class="btn primary block" data-action="${action}">${btn}</button>`;
 
     if (!x.max) {
-      $('panel-bar').innerHTML = `<article class="card"><h2>${esc(ex.name)}</h2><p class="small muted">Отдельная программа, свой прогресс. Отдых между подходами — по таймеру.</p></article>
-        <article class="card"><h3>${esc(ex.name)}: стартовый максимум</h3>
-          <p class="small muted">Сделай один подход строго (полная амплитуда, без рывков) и впиши результат. По умолчанию — «5 подходов»: 3 тренировки в неделю в любом порядке и тест в конце недели. Другие программы можно выбрать ниже после расчёта.</p>
-          ${maxInput('bw-set-max', 'Максимум, повторов', 'Рассчитать программу')}</article>`;
+      $('panel-bar').innerHTML = `<article class="card"><div class="row between"><h2>${esc(ex.name)}</h2>${techBtn}</div><p class="small muted">${T('Отдельная программа, свой прогресс. Отдых между подходами — по таймеру.')}</p></article>
+        <article class="card"><h3>${T('{0}: стартовый максимум', [esc(ex.name)])}</h3>
+          <p class="small muted">${T('Сделай один подход строго (полная амплитуда, без рывков) и впиши результат. По умолчанию — «5 подходов»: 3 тренировки в неделю в любом порядке и тест в конце недели. Другие программы можно выбрать ниже после расчёта.')}</p>
+          ${maxInput('bw-set-max', T('Максимум, повторов'), T('Рассчитать программу'))}</article>`;
       return;
     }
 
     const days = bwDays(id), d = days[x.day], prog = BW_PROGRAMS[x.program];
     const progChips = Object.keys(BW_PROGRAMS).filter(p => BW_PROGRAMS[p].ex.includes(id)).map(p => {
       const ok = bwAllowed(p, id, x.max);
-      return `<button class="chip" data-action="bw-prog" data-id="${p}" aria-pressed="${p === x.program}" ${ok ? '' : 'disabled'}>${esc(BW_PROGRAMS[p].name)}<small>${ok ? esc(BW_PROGRAMS[p].sub) : `при максимуме > ${BW_PROGRAMS[p].maxLimit} не подходит`}</small></button>`;
+      return `<button class="chip" data-action="bw-prog" data-id="${p}" aria-pressed="${p === x.program}" ${ok ? '' : 'disabled'}>${esc(BW_PROGRAMS[p].name)}<small>${ok ? esc(BW_PROGRAMS[p].sub) : `${T('при максимуме > {0} не подходит', [BW_PROGRAMS[p].maxLimit])}`}</small></button>`;
     }).join('');
 
     let todayCard;
     if (s && s.ex === id) {
       const sd = days[s.day] || d;
-      const rows = s.sets.map((z, i) => {
-        const grip = sd.grips ? ` · ${['обычный', 'обычный', 'обычный', 'узкий', 'узкий', 'узкий', 'широкий', 'широкий', 'широкий'][i] || ''} хват` : '';
-        const title = sd.kind === 'ladder' ? `Лесенка ${i + 1}` : `Подход ${i + 1}${grip}`;
-        const hint = sd.kind === 'ladder' ? `верхняя ступень · ${tri(num(z.reps))} повт.` : sd.kind === 'max' ? 'на максимум' : `план ${sd.plan[i] ?? ''}`;
+      const W = sd.kind === 'weighted';
+      let wi = 0, wn = 0;
+      const rows = W ? s.sets.map((z, i) => {
+        let title, hint;
+        if (z.warm) { wi += 1; title = T('Разминка {0}', [wi]); hint = z.wf ? `+${kg(round(num(s.load) * z.wf))} ${T('кг')} × ${z.reps}` : `${T('свой вес')} × ${z.reps}`; }
+        else {
+          wn += 1; title = T('Подход {0}', [wn]);
+          const top = sd.amrap && wn === sd.plan.length;
+          hint = top ? T('{0} · на максимум, 1 повтор в запасе', [wLoadText(s.load)]) : T('{0} · план {1}', [wLoadText(s.load), sd.plan[wn - 1] ?? '']);
+        }
+        return `<div class="set ${z.done ? 'done' : ''} ${z.warm ? 'warm' : ''}"><div class="set-plan"><b>${title}</b><span>${hint}</span></div>
+          <input class="num-in" type="number" inputmode="numeric" min="0" max="150" value="${esc(z.reps)}" data-action="bw-reps" data-i="${i}" aria-label="${T('{0}: повторов', [title])}">
+          <button class="check" data-action="bw-done" data-i="${i}" aria-pressed="${!!z.done}" aria-label="${title}: ${z.done ? T('отменить') : T('выполнен')}">✓</button></div>`;
+      }).join('') : s.sets.map((z, i) => {
+        const grip = sd.grips ? ` ${T('· {0} хват', [[T('обычный'), T('обычный'), T('обычный'), T('узкий'), T('узкий'), T('узкий'), T('широкий'), T('широкий'), T('широкий')][i] || ''])}` : '';
+        const title = sd.kind === 'ladder' ? `${T('Лесенка {0}', [i + 1])}` : `${T('Подход {0}{1}', [i + 1, grip])}`;
+        const hint = sd.kind === 'ladder' ? `${T('верхняя ступень · {0} повт.', [tri(num(z.reps))])}` : sd.kind === 'max' ? T('на максимум') : `${T('план {0}', [sd.plan[i] ?? ''])}`;
         return `<div class="set ${z.done ? 'done' : ''}"><div class="set-plan"><b>${title}</b><span>${hint}</span></div>
-          <input class="num-in" type="number" inputmode="numeric" min="0" max="150" value="${esc(z.reps)}" data-action="bw-reps" data-i="${i}" aria-label="${title}: повторов">
-          <button class="check" data-action="bw-done" data-i="${i}" aria-pressed="${!!z.done}" aria-label="${title}: ${z.done ? 'отменить' : 'выполнен'}">✓</button></div>`;
+          <input class="num-in" type="number" inputmode="numeric" min="0" max="150" value="${esc(z.reps)}" data-action="bw-reps" data-i="${i}" aria-label="${T('{0}: повторов', [title])}">
+          <button class="check" data-action="bw-done" data-i="${i}" aria-pressed="${!!z.done}" aria-label="${title}: ${z.done ? T('отменить') : T('выполнен')}">✓</button></div>`;
       }).join('');
-      todayCard = `<article class="card"><div class="ex-head"><div><div class="ex-title">${esc(sd.label)}</div><p class="xs muted">${esc(ex.name)} · ${esc(prog.name)} · блок ${x.block}</p></div><span class="pill good">${bwSum(sd.kind, s.sets)} повт.</span></div>
+      todayCard = `<article class="card"><div class="ex-head"><div><div class="ex-title">${esc(sd.label)}</div><p class="xs muted">${T('{0} · {1} · блок {2}', [esc(ex.name), esc(prog.name), x.block])}</p></div><span class="pill good">${T('{0} повт.', [bwSum(sd.kind, s.sets)])}</span></div>
         <p class="small muted">${esc(sd.note)}</p>
-        <div class="notice">Отметь подход ✓ — запустится таймер отдыха (${sd.five ? fmt(state.timers.bw).slice(3) : fmt(sd.rest).slice(3)}), его можно продлить.</div>
+        ${W ? `<div class="row between"><span class="small">${T('Отягощение (пояс, гиря, блин)')}</span>${stepper('w-load', kg(s.load), T('Отягощение'))}</div>
+          <p class="xs muted">${T('Вес тела {0} кг · общая нагрузка {1} кг. Если вес слишком лёгкий или тяжёлый — поменяй здесь, пересчёт пойдёт от фактического.', [kg(state.bw.body), kg(num(state.bw.body) + num(s.load))])}</p>` : ''}
+        <div class="notice">${T('Отметь подход ✓ — запустится таймер отдыха ({0}), его можно продлить.', [W ? fmt(state.timers.bwHeavy).slice(3) : sd.five ? fmt(state.timers.bw).slice(3) : fmt(sd.rest).slice(3)])}</div>
         <div class="sets">${rows}</div>
-        ${sd.open || sd.kind === 'max' || sd.kind === 'ladder' ? '<button class="btn block" data-action="bw-add">+ подход</button>' : ''}
-        <button class="btn primary big block" data-action="bw-finish">Завершить и сохранить</button>
-        <button class="btn danger block" data-action="bw-cancel">Отменить без сохранения</button></article>`;
+        ${!W && (sd.open || sd.kind === 'max' || sd.kind === 'ladder') ? `<button class="btn block" data-action="bw-add">${T('+ подход')}</button>` : ''}
+        <button class="btn primary big block" data-action="bw-finish">${T('Завершить и сохранить')}</button>
+        <button class="btn danger block" data-action="bw-cancel">${T('Отменить без сохранения')}</button></article>`;
     } else if (s) {
-      todayCard = `<article class="card"><div class="notice warn">Идёт тренировка: ${esc(BW_EX[s.ex].name)}. Сначала заверши её.</div><button class="btn block" data-action="bw-ex" data-id="${s.ex}">Открыть</button></article>`;
+      todayCard = `<article class="card"><div class="notice warn">${T('Идёт тренировка: {0}. Сначала заверши её.', [esc(BW_EX[s.ex].name)])}</div><button class="btn block" data-action="bw-ex" data-id="${s.ex}">${T('Открыть')}</button></article>`;
     } else if (x.program === 'five') {
       const doneSet = x.done || [], fullSet = x.full || [];
       const rows = days.slice(0, 3).map((dd, i) => {
         const isDone = doneSet.includes(i);
-        return `<div class="five-day ${isDone ? 'done' : ''}"><div><div class="xs muted">${esc(dd.label)}${isDone ? (fullSet.includes(i) ? ' · сделан полностью' : ' · сделан') : ''}</div>
-          <div class="reps">${dd.plan.join(' · ')}</div><div class="xs muted">всего ${dd.plan.reduce((a, b) => a + b, 0)}</div></div>
-          ${isDone ? '<span class="pill good">✓</span>' : `<button class="btn ${i === x.day ? 'primary' : ''}" data-action="bw-start" data-day="${i}">Начать</button>`}</div>`;
+        return `<div class="five-day ${isDone ? 'done' : ''}"><div><div class="xs muted">${esc(dd.label)}${isDone ? (fullSet.includes(i) ? T(' · сделан полностью') : T(' · сделан')) : ''}</div>
+          <div class="reps">${dd.plan.join(' · ')}</div><div class="xs muted">${T('всего {0}', [dd.plan.reduce((a, b) => a + b, 0)])}</div></div>
+          ${isDone ? '<span class="pill good">✓</span>' : `<button class="btn ${i === x.day ? 'primary' : ''}" data-action="bw-start" data-day="${i}">${T('Начать')}</button>`}</div>`;
       }).join('');
       const t = days[3];
-      todayCard = `<article class="card"><div class="row between"><h3>Неделя ${x.block}</h3><span class="pill">${doneSet.length} из 3</span></div>
-          <p class="small muted">Три тренировки в любом порядке, между ними день отдыха. Отдых между подходами — ${fmt(state.timers.bw).slice(3)} по таймеру.</p>
+      todayCard = `<article class="card"><div class="row between"><h3>${T('Неделя {0}', [x.block])}</h3><span class="pill">${T('{0} из 3', [doneSet.length])}</span></div>
+          <p class="small muted">${T('Три тренировки в любом порядке, между ними день отдыха. Отдых между подходами — {0} по таймеру.', [fmt(state.timers.bw).slice(3)])}</p>
           ${rows}</article>
-        ${x.day === 3 ? `<article class="card"><div class="kicker">Конец недели</div><h3>${esc(t.label)}</h3><p class="small muted">${esc(t.note)}</p>${maxInput('bw-test-save', 'Результат теста', 'Сохранить и пересчитать неделю')}
-          <button class="btn block" data-action="bw-skip-test">Без теста: ${[0, 1, 2].every(i => fullSet.includes(i)) ? `следующая неделя от ${x.max + 1}` : `повторить неделю от ${x.max}`}</button></article>` : ''}`;
+        ${x.day === 3 ? `<article class="card"><div class="kicker">${T('Конец недели')}</div><h3>${esc(t.label)}</h3><p class="small muted">${esc(t.note)}</p>${maxInput('bw-test-save', T('Результат теста'), T('Сохранить и пересчитать неделю'))}
+          <button class="btn block" data-action="bw-skip-test">${T('Без теста:')} ${[0, 1, 2].every(i => fullSet.includes(i)) ? `${T('следующая неделя от {0}', [x.max + 1])}` : `${T('повторить неделю от {0}', [x.max])}`}</button></article>` : ''}`;
     } else if (!d) {
-      todayCard = `<article class="card"><h3>Программа пройдена 🎉</h3><p class="small muted">Сделай тест максимума — следующий блок рассчитается от нового результата.</p>${maxInput('bw-test-save', 'Новый максимум', 'Сохранить тест')}</article>`;
-    } else if (d.kind === 'test') {
-      todayCard = `<article class="card"><div class="kicker">Следующее · ${x.day + 1} из ${days.length}</div><h3>${esc(d.label)}</h3><p class="small muted">${esc(d.note)}</p>${maxInput('bw-test-save', 'Результат теста', 'Сохранить тест')}</article>`;
-    } else {
-      todayCard = `<article class="card"><div class="kicker">Следующее · ${x.day + 1} из ${days.length}</div>
+      todayCard = `<article class="card"><h3>${T('Программа пройдена 🎉')}</h3><p class="small muted">${T('Сделай тест максимума — следующий блок рассчитается от нового результата.')}</p>${maxInput('bw-test-save', T('Новый максимум'), T('Сохранить тест'))}</article>`;
+    } else if (d.kind === 'wtest') {
+      const f = state.ui.wTest[id] || {};
+      todayCard = `<article class="card"><div class="kicker">${T('Следующее · {0} из {1}', [x.day + 1, days.length])}</div><h3>${esc(d.label)}</h3><p class="small muted">${esc(d.note)}</p>
+        <div class="tm-list"><div class="field"><label for="wt-load">${T('Отягощение, кг')}</label><input id="wt-load" class="num-in" type="number" inputmode="decimal" min="0" max="200" step="0.5" value="${esc(f.load ?? '')}" placeholder="${kg(wCurLoad(id))}" data-wtest="load"></div>
+        <div class="field"><label for="wt-reps">${T('Повторы (1–12)')}</label><input id="wt-reps" class="num-in" type="number" inputmode="numeric" min="1" max="12" value="${esc(f.reps ?? '')}" placeholder="3" data-wtest="reps"></div></div>
+        ${num(state.bw.body) > 0 ? '' : bodyField()}
+        <button class="btn primary block" data-action="w-test-save">${T('Сохранить тест и начать новый блок')}</button>
+        <button class="btn block" data-action="w-test-skip">${T('Без теста: новый блок с весом {0}', [wLoadText(wCurLoad(id))])}</button></article>`;
+    } else if (d.kind === 'weighted') {
+      const noBody = !(num(state.bw.body) > 0);
+      todayCard = `<article class="card"><div class="kicker">${T('Следующее · {0} из {1}', [x.day + 1, days.length])}</div>
         <div class="row between"><h3>${esc(d.label)}</h3><span class="pill">${esc(bwDayText(d))}</span></div>
         <p class="small muted">${esc(d.note)}</p>
-        <button class="btn primary big block" data-action="bw-start">Начать</button>
-        <div class="row"><button class="btn grow" data-action="bw-skip">Пропустить день</button>${x.day > 0 ? '<button class="btn grow" data-action="bw-back">Назад на день</button>' : ''}</div></article>`;
+        ${noBody ? `<div class="notice warn">${T('Впиши вес тела: отягощение считается от общей нагрузки (тело + вес).')}</div>` : ''}
+        <div class="tm-list">${bodyField()}<div class="metric"><span>${T('Рабочий вес')}</span><strong>${noBody ? '—' : esc(wLoadText(d.load))}</strong><span>${x.wCal ? T('по прошлым тренировкам') : T('оценка; уточнится после 1-й тренировки')}</span></div></div>
+        <button class="btn primary big block" data-action="bw-start" ${noBody ? 'disabled' : ''}>${T('Начать')}</button>
+        <div class="row"><button class="btn grow" data-action="bw-skip">${T('Пропустить день')}</button>${x.day > 0 ? `<button class="btn grow" data-action="bw-back">${T('Назад на день')}</button>` : ''}</div></article>`;
+    } else if (d.kind === 'test') {
+      todayCard = `<article class="card"><div class="kicker">${T('Следующее · {0} из {1}', [x.day + 1, days.length])}</div><h3>${esc(d.label)}</h3><p class="small muted">${esc(d.note)}</p>${maxInput('bw-test-save', T('Результат теста'), T('Сохранить тест'))}</article>`;
+    } else {
+      todayCard = `<article class="card"><div class="kicker">${T('Следующее · {0} из {1}', [x.day + 1, days.length])}</div>
+        <div class="row between"><h3>${esc(d.label)}</h3><span class="pill">${esc(bwDayText(d))}</span></div>
+        <p class="small muted">${esc(d.note)}</p>
+        <button class="btn primary big block" data-action="bw-start">${T('Начать')}</button>
+        <div class="row"><button class="btn grow" data-action="bw-skip">${T('Пропустить день')}</button>${x.day > 0 ? `<button class="btn grow" data-action="bw-back">${T('Назад на день')}</button>` : ''}</div></article>`;
     }
 
     const weeks = {};
     if (x.program !== 'five') days.forEach((dd, i) => { (weeks[dd.week] = weeks[dd.week] || []).push([dd, i]); });
-    const overview = Object.keys(weeks).map(w => `<div class="bw-week"><div class="xs muted">${x.program === 'rfpp' ? `Цикл ${w}` : `Неделя ${w}`}</div>${weeks[w].map(([dd, i]) =>
-      `<div class="bw-day ${i < x.day ? 'done' : ''} ${i === x.day ? 'current' : ''}"><span>${esc(dd.label.replace(/^Нед\. \d+ · /, ''))}</span><b>${esc(bwDayText(dd))}</b></div>`).join('')}</div>`).join('');
+    const overview = Object.keys(weeks).map(w => `<div class="bw-week"><div class="xs muted">${x.program === 'rfpp' ? `${T('Цикл {0}', [w])}` : `${T('Неделя {0}', [w])}`}</div>${weeks[w].map(([dd, i]) =>
+      `<div class="bw-day ${i < x.day ? 'done' : ''} ${i === x.day ? 'current' : ''}"><span>${esc(dd.short || dd.label)}</span><b>${esc(bwDayText(dd))}</b></div>`).join('')}</div>`).join('');
 
     const tests = x.tests.slice(0, 8).map(t => `<li>${esc(t.date)} — <b>${t.max}</b>${t.prev ? ` (${t.max - t.prev >= 0 ? '+' : ''}${t.max - t.prev})` : ''}</li>`).join('');
 
     $('panel-bar').innerHTML = `
-      <article class="card"><div class="row between"><h2>${esc(ex.name)}</h2><span class="pill good">максимум ${x.max}</span></div>${shoulderWarn}</article>
+      <article class="card"><div class="row between"><h2>${esc(ex.name)}</h2><div class="row"><span class="pill good">${T('максимум {0}', [x.max])}</span>${techBtn}</div></div>${shoulderWarn}</article>
       ${todayCard}
-      <article class="card"><h3>Программа</h3><div class="chips">${progChips}</div>
-        <details class="info"><summary>Откуда программа</summary><p class="xs muted">${esc(BW_SRC[prog.src])}</p></details>
-        ${x.program === 'armstrong' ? `<p class="xs muted">Тренировочное число сейчас: <b>${x.T || armstrongT(x.max)}</b> (≈35% максимума, растёт после полного дня 9 × T).</p>` : ''}
+      ${wHintCard(id)}
+      <article class="card"><h3>${T('Программа')}</h3><div class="chips">${progChips}</div>
+        <details class="info"><summary>${T('Откуда программа')}</summary><p class="xs muted">${esc(BW_SRC[prog.src])}</p></details>
+        ${x.program === 'armstrong' ? `<p class="xs muted">${T('Тренировочное число сейчас:')} <b>${x.T || armstrongT(x.max)}</b> ${T('(≈35% максимума, растёт после полного дня 9 × T).')}</p>` : ''}
         <div class="bw-overview">${overview}</div></article>
-      <article class="card"><h3>Тест максимума</h3>
-        ${state.ui.bwTest ? maxInput('bw-test-save', 'Новый максимум', 'Сохранить и пересчитать') : '<button class="btn block" data-action="bw-test-open">Внести новый максимум сейчас</button>'}
+      <article class="card"><h3>${T('Тест максимума')}</h3>
+        ${state.ui.bwTest ? maxInput('bw-test-save', T('Новый максимум'), T('Сохранить и пересчитать')) : `<button class="btn block" data-action="bw-test-open">${T('Внести новый максимум сейчас')}</button>`}
         ${tests ? `<ul class="small tests">${tests}</ul>` : ''}
-        <p class="xs muted">${x.program === 'five' ? 'Тест пересчитывает следующую неделю от нового максимума.' : 'Тест перезапускает программу с первого дня от нового максимума.'}</p></article>`;
+        <p class="xs muted">${x.program === 'five' ? T('Тест пересчитывает следующую неделю от нового максимума.') : wKey(x.program) ? T('Тест без веса обновляет максимум; блок с весом продолжается.') : T('Тест перезапускает программу с первого дня от нового максимума.')}</p></article>`;
+  }
+  function wHintCard(id) {
+    const why = wSwitchHint(id); if (!why || state.bw.session) return '';
+    const x = bwX(id);
+    const text = why === 'plateau' ? T('Два последних теста не выше прежнего рекорда — похоже на плато. Добавь вес: сила растёт, и повторы без веса обычно идут вверх следом.')
+      : T('Максимум {0}+ — повторы без веса уже дают в основном выносливость. Для силы лучше перейти на подходы с весом.', [BW_W.switchAt[id]]);
+    return `<article class="card"><div class="notice bonus"><b>${T('Пора добавить вес?')}</b> ${text}</div>
+      <div class="row" style="gap:8px;margin-top:10px"><button class="btn grow" data-action="bw-prog" data-id="w33">${esc(BW_PROGRAMS.w33.name)}</button><button class="btn grow" data-action="bw-prog" data-id="w55">${esc(BW_PROGRAMS.w55.name)}</button></div>
+      <p class="xs muted">${T('Нужны пояс для отягощения и гиря или блин. Текущая программа сохранится в истории.')}</p></article>`;
   }
 
   /* ---------- Ещё: הדרכה · הסבר · отзыв · данные ---------- */
   function feedbackText() {
     const f = state.ui.fb;
-    return `Отзыв · ${BAR_ONLY ? 'Турник и брусья' : 'Силовой контур'} ${APP_VERSION}\nОценка: ${f.rating ? f.rating + '/5' : '—'}\nНедостатки / что мешает: ${f.minus || '—'}\nЧто добавить: ${f.add || '—'}\nЧто убрать: ${f.remove || '—'}\nУстройство: ${navigator.userAgent.includes('iPhone') ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'другое'}${isStandalone() ? ' · установлено' : ' · в браузере'}`;
+    return `${T('Отзыв · {0} {1}\nОценка: {2}\nНедостатки / что мешает: {3}\nЧто добавить: {4}\nЧто убрать: {5}\nУстройство: {6}{7}', [BAR_ONLY ? T('Турник и брусья') : T('Силовой контур'), APP_VERSION, f.rating ? f.rating + '/5' : '—', f.minus || '—', f.add || '—', f.remove || '—', navigator.userAgent.includes('iPhone') ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : T('другое'), isStandalone() ? T(' · установлено') : T(' · в браузере')])}`;
   }
   const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   function sendFeedback() {
     const f = state.ui.fb, text = feedbackText();
-    if (!f.rating && !f.minus && !f.add && !f.remove) { toast('Заполни хотя бы одно поле'); return; }
+    if (!f.rating && !f.minus && !f.add && !f.remove) { toast(T('Заполни хотя бы одно поле')); return; }
     if (FEEDBACK.formUrl) {
       const ids = FEEDBACK.fields, q = new URLSearchParams({ usp: 'pp_url' });
       const put = (k, v) => { if (ids[k]) q.set(`entry.${ids[k]}`, v); };
@@ -1484,92 +1738,110 @@
       const hasIds = Object.values(ids).some(Boolean);
       if (!hasIds && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
       window.open(hasIds ? `${FEEDBACK.formUrl}?${q}` : FEEDBACK.formUrl, '_blank', 'noopener');
-      toast(hasIds ? 'Открыта форма — проверь и нажми «Отправить»' : 'Текст скопирован — вставь в форму');
+      toast(hasIds ? T('Открыта форма — проверь и нажми «Отправить»') : T('Текст скопирован — вставь в форму'));
       return;
     }
-    if (navigator.share) { navigator.share({ title: 'Отзыв о трекере', text }).catch(() => {}); return; }
+    if (navigator.share) { navigator.share({ title: T('Отзыв о трекере'), text }).catch(() => {}); return; }
     copyFeedback();
   }
   function copyFeedback() {
     const text = feedbackText();
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Отзыв скопирован'), () => toast('Не удалось скопировать'));
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast(T('Отзыв скопирован')), () => toast(T('Не удалось скопировать')));
+  }
+  const shareUrl = () => new URL(`install.html?lang=${LANG}${BAR_ONLY ? '&app=bar' : ''}`, location.href.split('#')[0]).href;
+  async function copyShare() {
+    const url = shareUrl();
+    try {
+      if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) { await navigator.share({ title: T('Силовой контур · 5/3/1'), url }); return; }
+      await navigator.clipboard.writeText(url); toast(T('Ссылка скопирована'));
+    } catch (e) { if (e && e.name === 'AbortError') return; window.prompt(T('Скопируй ссылку:'), url); }
   }
   function renderMore() {
     const f = state.ui.fb;
-    const stars = [1, 2, 3, 4, 5].map(n => `<button class="star" data-action="fb-rate" data-n="${n}" aria-pressed="${f.rating >= n}" aria-label="Оценка ${n} из 5">★</button>`).join('');
+    const stars = [1, 2, 3, 4, 5].map(n => `<button class="star" data-action="fb-rate" data-n="${n}" aria-pressed="${f.rating >= n}" aria-label="${T('Оценка {0} из 5', [n])}">★</button>`).join('');
     const ta = (k, label, ph) => `<label class="ta"><span>${label}</span><textarea rows="3" data-fb="${k}" placeholder="${ph}">${esc(f[k])}</textarea></label>`;
     $('panel-more').innerHTML = `
-      <article class="card"><h2>Помощь</h2>
-        <p class="small muted">${isStandalone() ? 'Приложение установлено на этом устройстве ✓' : 'Сейчас открыто в браузере — установи на экран «Домой», так удобнее и работает без интернета.'}</p>
-        <details class="info" ${isStandalone() ? '' : 'open'}><summary>Установка · הדרכה</summary>
-          <p class="small"><b>iPhone (Safari):</b> открой ссылку → кнопка «Поделиться» □↑ → «На экран „Домой“» → «Добавить».</p>
-          <p class="small"><b>Android (Chrome):</b> открой ссылку → меню ⋮ → «Установить приложение» (или «Добавить на главный экран»).</p>
-          <p class="small"><b>Обновление:</b> открой приложение при интернете, закрой и открой снова — подтянется новая версия. Данные не теряются.</p>
-          <p class="small"><b>Без интернета:</b> после первой установки всё работает офлайн.</p>
-          <p class="small"><b>Данные:</b> хранятся только на этом телефоне, никуда не отправляются. Перед сменой телефона — «Экспорт резервной копии» ниже.</p>
+      <article class="card"><h2>${T('Помощь')}</h2>
+        <p class="small muted">${isStandalone() ? T('Приложение установлено на этом устройстве ✓') : T('Сейчас открыто в браузере — установи на экран «Домой», так удобнее и работает без интернета.')}</p>
+        <details class="info" ${isStandalone() ? '' : 'open'}><summary>${T('Установка · הדרכה')}</summary>
+          <p class="small"><b>iPhone (Safari):</b> ${T('открой ссылку → кнопка «Поделиться» □↑ → «На экран „Домой“» → «Добавить».')}</p>
+          <p class="small"><b>Android (Chrome):</b> ${T('открой ссылку → меню ⋮ → «Установить приложение» (или «Добавить на главный экран»).')}</p>
+          <p class="small"><b>${T('Обновление:')}</b> ${T('открой приложение при интернете, закрой и открой снова — подтянется новая версия. Данные не теряются.')}</p>
+          <p class="small"><b>${T('Без интернета:')}</b> ${T('после первой установки всё работает офлайн.')}</p>
+          <p class="small"><b>${T('Данные:')}</b> ${T('хранятся только на этом телефоне, никуда не отправляются. Перед сменой телефона — «Экспорт резервной копии» ниже.')}</p>
         </details>
-        <details class="info"><summary>Как пользоваться · הסבר</summary>
-          ${BAR_ONLY ? '' : `<p class="small"><b>Сегодня.</b> Отметь готовность (сон, усталость, плечо) — веса подстроятся. «Начать тренировку» → отмечай подходы ✓ → «Завершить».</p>
-          <p class="small"><b>Неделя.</b> Засчитывается после тренировок A и B. C (вне зала) — бонус, не обязателен.</p>
-          <p class="small"><b>5/3/1.</b> Веса считаются от тренировочного максимума (TM ≈ 90% реального). Волны: 5/5/5+, 3/3/3+, 5/3/1+ и разгрузка. «+» — последний подход на максимум повторов, но не до отказа. TM растёт раз в блок: жимы +2,5 кг, присед и становая +5 кг.</p>
-          <p class="small"><b>План.</b> 12 недель, TM по движениям. <b>Прогресс</b> — история, объём, расчётный максимум (e1RM).</p>`}
-          <p class="small"><b>Турник.</b> Выбери подтягивания или брусья, впиши максимум — приложение построит программу. Во время тренировки впиши фактические повторы и отметь ✓; после «Завершить» откроется следующий день. В конце блока — тест, программа пересчитается.</p>
+        <details class="info"><summary>${T('Как пользоваться · הסבר')}</summary>
+          ${BAR_ONLY ? '' : `<p class="small"><b>${T('Сегодня.')}</b> ${T('Отметь готовность (сон, усталость, плечо) — веса подстроятся. «Начать тренировку» → отмечай подходы ✓ → «Завершить».')}</p>
+          <p class="small"><b>${T('Неделя.')}</b> ${T('Засчитывается после тренировок A и B. C (вне зала) — бонус, не обязателен.')}</p>
+          <p class="small"><b>5/3/1.</b> ${T('Веса считаются от тренировочного максимума (TM ≈ 90% реального). Волны: 5/5/5+, 3/3/3+, 5/3/1+ и разгрузка. «+» — последний подход на максимум повторов, но не до отказа. TM растёт раз в блок: жимы +2,5 кг, присед и становая +5 кг.')}</p>
+          <p class="small"><b>${T('План.')}</b> ${T('12 недель, TM по движениям.')} <b>${T('Прогресс')}</b> ${T('— история, объём, расчётный максимум (e1RM).')}</p>`}
+          <p class="small"><b>${T('Турник.')}</b> ${T('Выбери подтягивания или брусья, впиши максимум — приложение построит программу. Во время тренировки впиши фактические повторы и отметь ✓; после «Завершить» откроется следующий день. В конце блока — тест, программа пересчитается.')}</p>
+          <p class="small"><b>${T('С весом.')}</b> ${T('Программы «Сила» считают отягощение от веса тела и максимума. Последний подход — на максимум с 1 повтором в запасе: по нему вес на следующей тренировке растёт, остаётся или снижается.')}</p>
+          <p class="small"><b>${T('Кнопка i.')}</b> ${T('Рядом с упражнением: анимация движения, главные подсказки по технике и частые ошибки.')}</p>
+          <p class="small"><b>${T('Язык.')}</b> ${T('Кнопки RU · EN · HE · AR вверху экрана. Иврит и арабский — справа налево.')}</p>
         </details>
-        <details class="info"><summary>Программы турника: что выбрать</summary>
-          <p class="small"><b>Лесенка</b> — универсальна, подходит при любом максимуме, 3 дня в неделю. Хорошо сочетается с 5/3/1.</p>
-          <p class="small"><b>RFPP</b> — 30 дней почти ежедневно; для максимума до ~15–20. При большем максимуме объём становится чрезмерным.</p>
-          <p class="small"><b>Armstrong</b> — только подтягивания, 5 дней в неделю. Много объёма: вместе с 5/3/1 следи за локтями и плечами.</p>
-          <p class="xs muted">Это практики тренеров, а не результаты клинических исследований. Боль в суставе — сигнал снизить объём.</p>
+        <details class="info"><summary>${T('Программы турника: что выбрать')}</summary>
+          <p class="small"><b>${T('Лесенка')}</b> ${T('— универсальна, подходит при любом максимуме, 3 дня в неделю. Хорошо сочетается с 5/3/1.')}</p>
+          <p class="small"><b>RFPP</b> ${T('— 30 дней почти ежедневно; для максимума до ~15–20. При большем максимуме объём становится чрезмерным.')}</p>
+          <p class="small"><b>Armstrong</b> ${T('— только подтягивания, 5 дней в неделю. Много объёма: вместе с 5/3/1 следи за локтями и плечами.')}</p>
+          <p class="small"><b>${T('Сила: 3×3 + максимум')}</b> ${T('— когда без веса выходит 12+ подтягиваний (15+ на брусьях) или максимум перестал расти. Тяжелее, меньше повторов.')}</p>
+          <p class="small"><b>${T('Сила: 5×5 с весом')}</b> ${T('— тот же принцип, вес легче и больше объёма. Хороший первый шаг в работу с весом.')}</p>
+          <p class="xs muted">${T('Это практики тренеров, а не результаты клинических исследований. Боль в суставе — сигнал снизить объём.')}</p>
         </details>
-        ${BAR_ONLY ? '<a class="btn block" href="./">Открыть полный трекер (5/3/1 + турник)</a>' : '<a class="btn block" href="./?app=bar">Отдельное приложение «Турник и брусья»</a><p class="xs muted">Можно поставить на экран «Домой» отдельной иконкой или дать ссылку тем, кому нужна только программа турника. Данные на одном телефоне общие.</p>'}
+        ${BAR_ONLY ? `<a class="btn block" href="./">${T('Открыть полный трекер (5/3/1 + турник)')}</a>` : `<a class="btn block" href="./?app=bar">${T('Отдельное приложение «Турник и брусья»')}</a><p class="xs muted">${T('Можно поставить на экран «Домой» отдельной иконкой или дать ссылку тем, кому нужна только программа турника. Данные на одном телефоне общие.')}</p>`}
       </article>
-      <article class="card"><h3>Отзыв</h3>
-        <p class="small muted">Что неудобно, чего не хватает, что лишнее — помогает улучшить приложение.</p>
-        <div class="stars" role="group" aria-label="Оценка">${stars}</div>
-        ${ta('minus', 'Недостатки / что мешает', 'например: долго искать кнопку…')}
-        ${ta('add', 'Что добавить', 'упражнение, функция, график…')}
-        ${ta('remove', 'Что убрать или упростить', '')}
-        <button class="btn primary block" data-action="fb-send">${FEEDBACK.formUrl ? 'Отправить отзыв' : 'Поделиться отзывом'}</button>
-        <button class="btn block" data-action="fb-copy">Скопировать текст</button>
-        <p class="xs muted">Без имени и данных тренировок — только то, что ты написал, версия и тип устройства.</p>
+      <article class="card"><h3>${T('Поделиться приложением')}</h3>
+        <p class="small muted">${T('Ссылка на страницу: что это за приложение, как установить на iPhone и Android и как пользоваться. Данные у каждого свои, на его телефоне.')}</p>
+        <a class="btn block" href="${esc(shareUrl())}" target="_blank" rel="noopener">${T('Открыть страницу')}</a>
+        <button class="btn primary block" data-action="share-copy">${T('Скопировать ссылку')}</button>
       </article>
-      <article class="card"><h2>Данные</h2>
-        <p class="small muted">Всё хранится только в этом браузере на этом устройстве. Сделайте резервную копию перед сменой телефона.</p>
-        <button class="btn block" data-action="export">Экспорт резервной копии</button>
-        <button class="btn block" data-action="import">Импорт из файла</button>
-        <p class="xs muted">Импорт принимает файлы версий 2–6.</p>
+      <article class="card"><h3>${T('Отзыв')}</h3>
+        <p class="small muted">${T('Что неудобно, чего не хватает, что лишнее — помогает улучшить приложение.')}</p>
+        <div class="stars" role="group" aria-label="${T('Оценка')}">${stars}</div>
+        ${ta('minus', T('Недостатки / что мешает'), T('например: долго искать кнопку…'))}
+        ${ta('add', T('Что добавить'), T('упражнение, функция, график…'))}
+        ${ta('remove', T('Что убрать или упростить'), '')}
+        <button class="btn primary block" data-action="fb-send">${FEEDBACK.formUrl ? T('Отправить отзыв') : T('Поделиться отзывом')}</button>
+        <button class="btn block" data-action="fb-copy">${T('Скопировать текст')}</button>
+        <p class="xs muted">${T('Без имени и данных тренировок — только то, что ты написал, версия и тип устройства.')}</p>
       </article>
-      <article class="card"><h3>Таймеры отдыха</h3>
-        <label class="switch"><span>Запускать таймер, когда отмечаю подход ✓</span><input type="checkbox" data-action="t-on" ${state.timers.on ? 'checked' : ''}></label>
-        <label class="switch"><span>Сигнал и вибрация в конце</span><input type="checkbox" data-action="t-sound" ${state.timers.sound ? 'checked' : ''}></label>
-        ${[['warmup', 'Разминочные подходы'], ['press', 'Рабочие: жим лёжа и стоя'], ['lower', 'Рабочие: присед и становая'], ['assist', 'Ассистенс'], ['bw', 'Подтягивания и брусья']].map(([k, label]) =>
+      <article class="card"><h2>${T('Данные')}</h2>
+        <p class="small muted">${T('Всё хранится только в этом браузере на этом устройстве. Сделайте резервную копию перед сменой телефона.')}</p>
+        <button class="btn block" data-action="export">${T('Экспорт резервной копии')}</button>
+        <button class="btn block" data-action="import">${T('Импорт из файла')}</button>
+        <p class="xs muted">${T('Импорт принимает файлы версий 2–8.')}</p>
+      </article>
+      <article class="card"><h3>${T('Таймеры отдыха')}</h3>
+        <label class="switch"><span>${T('Запускать таймер, когда отмечаю подход ✓')}</span><input type="checkbox" data-action="t-on" ${state.timers.on ? 'checked' : ''}></label>
+        <label class="switch"><span>${T('Сигнал и вибрация в конце')}</span><input type="checkbox" data-action="t-sound" ${state.timers.sound ? 'checked' : ''}></label>
+        ${[['warmup', T('Разминочные подходы')], ['press', T('Рабочие: жим лёжа и стоя')], ['lower', T('Рабочие: присед и становая')], ['assist', T('Ассистенс')], ['bw', T('Подтягивания и брусья')], ['bwHeavy', T('Подтягивания и брусья с весом')]].map(([k, label]) =>
           `<div class="row between" style="margin:6px 0"><span class="small">${label}</span>${stepper('t-adj', fmt(state.timers[k]).slice(3), label, `data-id="${k}"`)}</div>`).join('')}
-        <p class="xs muted">Шаг 15 с. Во время отдыха «+30 с» продлевает, «Готов» закрывает таймер. На iPhone звук может не играть в беззвучном режиме — тогда остаётся вибрация (где поддерживается) и экран.</p>
+        <p class="xs muted">${T('Шаг 15 с. Во время отдыха «+30 с» продлевает, «Готов» закрывает таймер. На iPhone звук может не играть в беззвучном режиме — тогда остаётся вибрация (где поддерживается) и экран.')}</p>
       </article>
-      <article class="card"><h3>Авто-перерасчёт ассистенса</h3>
-        <label class="switch"><span>Пересчитывать вес и повторы после каждой тренировки</span><input type="checkbox" data-action="auto-assist" ${state.autoAssist ? 'checked' : ''}></label>
-        <ul class="xs muted" style="padding-left:18px;margin:8px 0">
-          <li>Все подходы отмечены, повторов ≥ цели → цель +1 повтор; на верху диапазона — вес +2,5 кг.</li>
-          <li>Подход ниже минимума повторов → вес −5% (не меньше 2,5 кг); если меньше 70% минимума → −10%.</li>
-          <li>Не все подходы отмечены или повторы между минимумом и целью → без изменений.</li>
-          <li>Deload не оценивается и не прибавляет; в сниженный день (готовность &lt; 100%) вес не растёт.</li>
-          <li>Новый блок (рост TM) снимает плюсовые поправки: их заменяет рост TM.</li>
-          <li>Изменили вес вручную в тренировке — пересчёт идёт от него. Удаление последней записи откатывает пересчёт.</li>
+      <article class="card"><h3>${T('Авто-перерасчёт ассистенса')}</h3>
+        <label class="switch"><span>${T('Пересчитывать вес и повторы после каждой тренировки')}</span><input type="checkbox" data-action="auto-assist" ${state.autoAssist ? 'checked' : ''}></label>
+        <ul class="xs muted" style="padding-inline-start:18px;margin:8px 0">
+          <li>${T('Все подходы отмечены, повторов ≥ цели → цель +1 повтор; на верху диапазона — вес +2,5 кг.')}</li>
+          <li>${T('Подход ниже минимума повторов → вес −5% (не меньше 2,5 кг); если меньше 70% минимума → −10%.')}</li>
+          <li>${T('Не все подходы отмечены или повторы между минимумом и целью → без изменений.')}</li>
+          <li>${T('Deload не оценивается и не прибавляет; в сниженный день (готовность &lt; 100%) вес не растёт.')}</li>
+          <li>${T('Новый блок (рост TM) снимает плюсовые поправки: их заменяет рост TM.')}</li>
+          <li>${T('Изменили вес вручную в тренировке — пересчёт идёт от него. Удаление последней записи откатывает пересчёт.')}</li>
         </ul>
         ${(() => {
           const rows = Object.entries(state.assistProg || {}).filter(([id]) => ASSISTS[id]).map(([id, p]) => {
             const a = ASSISTS[id];
-            const w = a.base ? (Number(p.offset) ? `${p.offset > 0 ? '+' : '−'}${kg(round(Math.abs(p.offset)))} кг к расчёту` : 'по расчёту TM') : (p.load ? `${kg(p.load)} ${esc(a.unit || 'кг')}` : 'вес не задан');
-            return `<li><b>${esc(a.name)}</b>: ${w}, цель ${assistTarget(id)} повт.</li>`;
+            const w = a.base ? (Number(p.offset) ? `${T('{0}{1} кг к расчёту', [p.offset > 0 ? '+' : '−', kg(round(Math.abs(p.offset)))])}` : T('по расчёту TM')) : (p.load ? `${kg(p.load)} ${esc(a.unit || T('кг'))}` : T('вес не задан'));
+            return `<li><b>${esc(a.name)}</b>${T(': {0}, цель {1} повт.', [w, assistTarget(id)])}</li>`;
           });
-          return rows.length ? `<ul class="small" style="padding-left:18px">${rows.join('')}</ul>` : '<p class="small muted">Пока нет пересчётов — появятся после первой тренировки с ассистенсом.</p>';
+          return rows.length ? `<ul class="small" style="padding-inline-start:18px">${rows.join('')}</ul>` : `<p class="small muted">${T('Пока нет пересчётов — появятся после первой тренировки с ассистенсом.')}</p>`;
         })()}
-        <button class="btn block" data-action="auto-reset">Сбросить поправки</button>
+        <button class="btn block" data-action="auto-reset">${T('Сбросить поправки')}</button>
       </article>
-      <article class="card"><h3>Опасная зона</h3>
-        <button class="btn danger block" data-action="reset">Удалить всю историю на устройстве</button></article>
-      ${loaded.migratedFrom ? `<p class="xs muted">Данные перенесены из ${esc(loaded.migratedFrom)}; прежняя копия сохранена в браузере.</p>` : ''}
-      <p class="xs muted" style="text-align:center">Версия ${APP_VERSION}</p>`;
+      <article class="card"><h3>${T('Опасная зона')}</h3>
+        <button class="btn danger block" data-action="reset">${T('Удалить всю историю на устройстве')}</button></article>
+      ${loaded.migratedFrom ? `<p class="xs muted">${T('Данные перенесены из {0}; прежняя копия сохранена в браузере.', [esc(loaded.migratedFrom)])}</p>` : ''}
+      <p class="xs muted" style="text-align:center">${T('Версия {0}', [APP_VERSION])}</p>`;
   }
 
   function renderSession() {
@@ -1579,12 +1851,12 @@
     document.body.classList.toggle('no-session-bar', !showBar);
     clearInterval(tick); tick = null;
     if (!s) {
-      inner.innerHTML = `<button class="btn primary big block" data-action="start">Начать тренировку ${state.workout}${state.workout === 'C' ? ' (бонус)' : ''}</button>`;
+      inner.innerHTML = `<button class="btn primary big block" data-action="start">${T('Начать тренировку {0}{1}', [state.workout, state.workout === 'C' ? T(' (бонус)') : ''])}</button>`;
       return;
     }
-    inner.innerHTML = `<div class="timer" id="timer">${fmt(elapsed())}<small>${s.status === 'running' ? `Идёт · ${s.workout}` : `Пауза · ${s.workout}`}</small></div>
-      <button class="btn" data-action="pause">${s.status === 'running' ? 'Пауза' : 'Дальше'}</button>
-      <button class="btn primary grow" data-action="finish">Завершить</button>`;
+    inner.innerHTML = `<div class="timer" id="timer">${fmt(elapsed())}<small>${s.status === 'running' ? `${T('Идёт · {0}', [s.workout])}` : `${T('Пауза · {0}', [s.workout])}`}</small></div>
+      <button class="btn" data-action="pause">${s.status === 'running' ? T('Пауза') : T('Дальше')}</button>
+      <button class="btn primary grow" data-action="finish">${T('Завершить')}</button>`;
     if (s.status === 'running') tick = setInterval(() => { const t = $('timer'); if (t) t.firstChild.nodeValue = fmt(elapsed()); }, 1000);
   }
 
@@ -1593,7 +1865,147 @@
     document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === state.tab && (!b.dataset.bw || b.dataset.bw === state.bw.active) ? 'page' : 'false'));
   }
 
+  /* =====================================================================
+     Техника (кнопка «i»): схематичная анимация + подсказки.
+     Фигурка рисуется здесь же (прямая кинематика по углам сегментов: 0° — вправо, 90° — вниз);
+     картинки не загружаются и не берутся из чужих источников.
+     ===================================================================== */
+  const SEG = { fa: 25, ua: 28, tr: 52, th: 42, sh: 42, nk: 17, ft: 13 };
+  const RIGS = {
+    hang:  [['H', null], ['E', 'H', 'fa'], ['S', 'E', 'ua'], ['P', 'S', 'tr'], ['K', 'P', 'th'], ['A', 'K', 'sh'], ['N', 'S', 'nk']],
+    stand: [['A', null], ['T', 'A', 'ft'], ['K', 'A', 'sh'], ['P', 'K', 'th'], ['S', 'P', 'tr'], ['N', 'S', 'nk'], ['E', 'S', 'ua'], ['H', 'E', 'fa']],
+    bench: [['S', null], ['E', 'S', 'ua'], ['H', 'E', 'fa'], ['P', 'S', 'tr'], ['K', 'P', 'th'], ['A', 'K', 'sh'], ['N', 'S', 'nk']],
+  };
+  const FIG = {
+    pullup:   { rig: 'hang', root: [100, 30], a: { fa: 90, ua: 90, tr: 94, th: 98, sh: 112, nk: -82 }, b: { fa: 100, ua: -112, tr: 100, th: 98, sh: 114, nk: -75 }, eq: 'bar' },
+    dips:     { rig: 'hang', root: [100, 104], a: { fa: -90, ua: -90, tr: 96, th: 100, sh: 168, nk: -84 }, b: { fa: -112, ua: -6, tr: 124, th: 104, sh: 172, nk: -55 }, eq: 'dipbar' },
+    squat:    { rig: 'stand', root: [96, 222], a: { ft: 0, sh: -90, th: -90, tr: -88, nk: -84, ua: 125, fa: -105 }, b: { ft: 0, sh: -58, th: 180, tr: -52, nk: -40, ua: 150, fa: -78 }, eq: 'backbar' },
+    deadlift: { rig: 'stand', root: [96, 222], a: { ft: 0, sh: -90, th: -90, tr: -90, nk: -86, ua: 92, fa: 90 }, b: { ft: 0, sh: -72, th: -160, tr: -22, nk: -10, ua: 106, fa: 106 }, eq: 'floorbar' },
+    press:    { rig: 'stand', root: [96, 228], a: { ft: 0, sh: -90, th: -90, tr: -90, nk: -84, ua: 62, fa: -96 }, b: { ft: 0, sh: -90, th: -90, tr: -92, nk: -84, ua: -86, fa: -90 }, eq: 'handbar' },
+    bench:    { rig: 'bench', root: [78, 134], a: { ua: -82, fa: -90, tr: 0, th: 10, sh: 90, nk: 180 }, b: { ua: 27, fa: -86, tr: 0, th: 10, sh: 90, nk: 180 }, eq: 'benchbar' },
+  };
+  // Какое положение — «старт», какое — «конец» движения (a / b в FIG)
+  const FIG_START = { pullup: 'a', dips: 'a', squat: 'a', deadlift: 'b', press: 'a', bench: 'a' };
+  function figPose(kind, e) {
+    const f = FIG[kind], P = {};
+    RIGS[f.rig].forEach(([j, from, seg]) => {
+      if (!from) { P[j] = f.root; return; }
+      let d = f.b[seg] - f.a[seg]; d = ((d + 540) % 360) - 180;
+      const ang = (f.a[seg] + d * e) * Math.PI / 180;
+      P[j] = [P[from][0] + SEG[seg] * Math.cos(ang), P[from][1] + SEG[seg] * Math.sin(ang)];
+    });
+    return P;
+  }
+  const r1 = v => Math.round(v * 10) / 10;
+  function figSvg(kind, e, load) {
+    const P = figPose(kind, e), f = FIG[kind], H = P.H;
+    const L = (a, b, w = 7) => `<line x1="${r1(P[a][0])}" y1="${r1(P[a][1])}" x2="${r1(P[b][0])}" y2="${r1(P[b][1])}" stroke-width="${w}"/>`;
+    let eq = '', back = '';
+    if (f.eq === 'bar') eq = `<line class="fig-eq" x1="40" y1="${f.root[1]}" x2="160" y2="${f.root[1]}" stroke-width="5"/>`;
+    if (f.eq === 'dipbar') eq = `<line class="fig-eq" x1="62" y1="${f.root[1] + 3}" x2="150" y2="${f.root[1] + 3}" stroke-width="6"/><line class="fig-eq" x1="140" y1="${f.root[1] + 3}" x2="140" y2="232" stroke-width="5"/>`;
+    if (f.eq === 'backbar') back = `<circle class="fig-plate" cx="${r1(P.S[0] - 6)}" cy="${r1(P.S[1] - 3)}" r="16"/>`;
+    if (f.eq === 'floorbar' || f.eq === 'handbar') back = `<circle class="fig-plate" cx="${r1(H[0])}" cy="${r1(H[1])}" r="${f.eq === 'floorbar' ? 21 : 15}"/>`;
+    if (f.eq === 'benchbar') back = `<rect class="fig-eq" x="44" y="140" width="96" height="9" rx="3"/><line class="fig-eq" x1="56" y1="149" x2="56" y2="186" stroke-width="5"/><line class="fig-eq" x1="128" y1="149" x2="128" y2="186" stroke-width="5"/><circle class="fig-plate" cx="${r1(H[0])}" cy="${r1(H[1])}" r="16"/>`;
+    const fy = f.rig === 'bench' ? 186 : f.root[1] + 3;
+    const floor = f.rig !== 'hang' ? `<line class="fig-eq" x1="20" y1="${fy}" x2="180" y2="${fy}" stroke-width="2"/>` : '';
+    let kb = '';
+    if (load && f.rig === 'hang') { const x = P.P[0] + 2, y = P.P[1] + 34; kb = `<line class="fig-eq" x1="${r1(P.P[0])}" y1="${r1(P.P[1])}" x2="${r1(x)}" y2="${r1(y)}" stroke-width="2"/><circle class="fig-kb" cx="${r1(x)}" cy="${r1(y + 9)}" r="9"/>`; }
+    const body = [L('A', 'K'), L('K', 'P'), L('P', 'S', 9), L('S', 'E'), L('E', 'H', 6)].join('') + (P.T ? L('A', 'T', 5) : '');
+    return `<svg viewBox="0 0 200 240" role="img" aria-hidden="true">${floor}${back}${eq}<g class="fig">${body}<circle class="head" cx="${r1(P.N[0])}" cy="${r1(P.N[1])}" r="10"/></g>${kb}${f.eq === 'bar' ? `<circle class="fig-eq" cx="${f.root[0]}" cy="${f.root[1]}" r="3.5"/>` : ''}</svg>`;
+  }
+  // Подсказки: общепринятая техника тренеров (кратко); для брусьев — данные McKenzie и соавт. (2022)
+  const TECH = {
+    pullup: {
+      cues: ['Хват чуть шире плеч, большой палец обхватывает перекладину снизу.', 'Старт — полный вис, плечи слегка опущены от ушей.', 'Тяни локти вниз к рёбрам, грудь к перекладине; подбородок выше перекладины.', 'Вниз — под контролем, 1–2 секунды, до прямых рук.'],
+      errors: ['Рывки ногами и раскачка — это уже другое упражнение.', 'Неполная амплитуда: недовис внизу или подбородок не доходит до перекладины.', 'Плечи поднимаются к ушам в нижней точке.'],
+      weighted: ['Пояс с цепью, гиря висит между ног; ноги вместе, чтобы груз не раскачивался.', 'Шаг — 2,5 кг. Без веса техника должна быть чистой.', 'Повтор без полной амплитуды не засчитывай.'],
+      safety: 'Боль в локте или плече — уменьши вес или объём, попробуй нейтральный хват.',
+    },
+    dips: {
+      cues: ['Брусья примерно на ширине плеч, руки прямые, плечи опущены.', 'Корпус слегка наклонён вперёд, локти идут назад, а не в стороны.', 'Опускайся, пока плечо не станет примерно параллельно полу, без боли.', 'Выжми вверх до прямых рук, не проваливаясь в плечах внизу.'],
+      errors: ['Слишком глубоко: плечо уходит намного ниже локтя.', 'Широкие брусья и разведённые локти.', 'Падение вниз без контроля и отбив.'],
+      weighted: ['Тот же пояс с цепью. Добавляй вес только при полной контролируемой амплитуде.', 'Если с весом глубина уменьшается — вес слишком большой.'],
+      safety: 'Брусья нагружают плечо почти до предела его разгибания (McKenzie и соавт., 2022). Риск растёт с весом, усталостью и широким хватом — держи глубину в безболезненной зоне.',
+    },
+    squat: {
+      cues: ['Стопы на ширине плеч, носки слегка наружу.', 'Вдох, напряги корпус; гриф на верхней части спины.', 'Таз назад и вниз, колени идут по линии носков.', 'Глубина — пока спина нейтральная; вверх — грудь и таз одновременно.'],
+      errors: ['Колени заваливаются внутрь.', 'Пятки отрываются от пола.', 'Таз поднимается быстрее груди.'],
+      safety: 'Тяжёлые подходы — в силовой раме со страховочными упорами.',
+    },
+    bench: {
+      cues: ['Лопатки сведены и опущены, стопы упираются в пол.', 'Хват чуть шире плеч, запястья над локтями.', 'Опускай гриф к нижней части груди, локти примерно под 45–70° к корпусу.', 'Касание груди без отбива, затем выжми вверх.'],
+      errors: ['Локти разведены под 90°.', 'Таз отрывается от скамьи.', 'Отбив грифа от груди.'],
+      safety: 'Тяжёлый жим — со страхующим или с упорами.',
+    },
+    deadlift: {
+      cues: ['Гриф над серединой стопы, голени почти касаются грифа.', 'Хват сразу за коленями, спина нейтральная; натяни гриф до старта.', 'Толкай пол ногами, гриф скользит по ногам.', 'Наверху выпрямись без отклонения назад; вниз — тем же путём.'],
+      errors: ['Круглая поясница.', 'Гриф уходит вперёд от ног.', 'Рывок с пола без натяжения.'],
+      safety: 'Если поясница округляется — вес слишком большой для сегодняшнего дня.',
+    },
+    press: {
+      cues: ['Хват чуть шире плеч, гриф лежит на передней части плеч.', 'Ягодицы и пресс напряжены, без прогиба в пояснице.', 'Выжимай вертикально: голову чуть назад, потом под гриф.', 'Наверху руки прямые, гриф над серединой стопы.'],
+      errors: ['Прогиб в пояснице.', 'Гриф уходит вперёд.', 'Подсед и толчок ногами.'],
+      safety: 'Боль в плече — безболезненная амплитуда или замена движения.',
+    },
+  };
+  Object.values(TECH).forEach(o => ['cues', 'errors', 'weighted'].forEach(k => (o[k] || []).forEach(s => I18N_KEYS.add(s))) || I18N_KEYS.add(o.safety));
+  const techName = id => (BW_EX[id] || EX[id] || {}).name || id;
+  let techOpen = null, techRaf = 0, techLast = null;
+  const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function openTech(id) {
+    const tc = TECH[id]; if (!tc || !FIG[id]) return;
+    techOpen = id; techLast = document.activeElement;
+    const weighted = !!(BW_EX[id] && wKey(bwX(id).program));
+    const li = arr => `<ul>${arr.map(s => `<li>${esc(T(s))}</li>`).join('')}</ul>`;
+    const start = FIG_START[id] === 'a' ? 0 : 1;
+    const figs = reduceMotion()
+      ? `<figure>${figSvg(id, start, weighted)}<figcaption>${T('старт')}</figcaption></figure><figure>${figSvg(id, 1 - start, weighted)}<figcaption>${T('конец')}</figcaption></figure>`
+      : `<figure id="tech-anim">${figSvg(id, start, weighted)}</figure>`;
+    $('sheet-body').innerHTML = `<div class="row between"><h2 id="sheet-title">${esc(techName(id))}</h2><button class="btn icon" data-action="tech-close" aria-label="${T('Закрыть')}">✕</button></div>
+      <div class="fig-box">${figs}</div>
+      <p class="xs muted">${T('Схема движения, сбоку. Рисунок упрощённый.')}</p>
+      <h4>${T('Главное')}</h4>${li(tc.cues)}
+      <h4>${T('Частые ошибки')}</h4>${li(tc.errors)}
+      ${tc.weighted ? `<h4>${T('С весом')}</h4>${li(tc.weighted)}` : ''}
+      <div class="notice warn" style="margin-top:12px">${esc(T(tc.safety))}</div>
+      <p class="xs muted">${T('Подсказки — общепринятая техника тренеров, не медицинская рекомендация. При боли — к врачу или физиотерапевту.')}</p>`;
+    $('sheet').hidden = false;
+    const btn = $('sheet-body').querySelector('[data-action="tech-close"]'); if (btn) btn.focus();
+    cancelAnimationFrame(techRaf);
+    if (!reduceMotion()) {
+      const t0 = performance.now(); let lastDraw = 0;
+      const step = now => {
+        if (techOpen !== id) return;
+        if (now - lastDraw > 33) {
+          lastDraw = now;
+          const ph = ((now - t0) / 2600) % 1, e0 = (1 - Math.cos(ph * 2 * Math.PI)) / 2;
+          const box = $('tech-anim'); if (box) box.innerHTML = figSvg(id, start ? 1 - e0 : e0, weighted);
+        }
+        techRaf = requestAnimationFrame(step);
+      };
+      techRaf = requestAnimationFrame(step);
+    }
+  }
+  function closeTech() {
+    techOpen = null; cancelAnimationFrame(techRaf);
+    $('sheet').hidden = true; $('sheet-body').innerHTML = '';
+    if (techLast && techLast.focus) techLast.focus();
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && techOpen) closeTech(); });
+  document.addEventListener('click', e => { if (techOpen && e.target.id === 'sheet') closeTech(); });
+
+  function applyLang() {
+    LANG = LANGS[state.lang] ? state.lang : 'ru';
+    const h = document.documentElement;
+    if (h.lang !== LANG) h.lang = LANG;
+    h.dir = LANGS[LANG].dir;
+    document.title = BAR_ONLY ? T('Турник и брусья') : T('Силовой контур · 5/3/1');
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', T(el.dataset.i18nAria)));
+    document.querySelectorAll('[data-action="lang"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
+  }
   function render() {
+    applyLang();
     renderHeader(); renderTabs();
     if (state.tab === 'today') renderToday();
     if (state.tab === 'plan') renderPlan();
@@ -1632,7 +2044,7 @@
       case 'close-week': return closeWeek();
       case 'new-cycle': return newCycle();
       case 'pick-day':
-        if (state.session) { toast('Сначала завершите текущую тренировку'); return; }
+        if (state.session) { toast(T('Сначала завершите текущую тренировку')); return; }
         state.workout = el.dataset.day; break;
       case 'r-sleep': r.sleep = clamp(num(r.sleep) + d * 0.5, 0, 14); r.setOn = today(); break;
       case 'r-fatigue': r.fatigue = clamp(num(r.fatigue) + d, 0, 10); r.setOn = today(); break;
@@ -1645,9 +2057,9 @@
         const was = part === 'working' ? sessionSets(lift).working[Number(i)].done : sessionSets(lift).warmup[Number(i)].done;
         v.done = !was;
         if (v.done) {
-          const nm = EX[lift] ? EX[lift].name : 'Разминка';
-          if (part === 'warmup') startRest(state.timers.warmup, `Разминка · ${nm}`);
-          else startRest(EX[lift] && EX[lift].kind === 'lower' ? state.timers.lower : state.timers.press, `${nm} · подход ${Number(i) + 1}`);
+          const nm = EX[lift] ? EX[lift].name : T('Разминка');
+          if (part === 'warmup') startRest(state.timers.warmup, `${T('Разминка · {0}', [nm])}`);
+          else startRest(EX[lift] && EX[lift].kind === 'lower' ? state.timers.lower : state.timers.press, `${T('{0} · подход {1}', [nm, Number(i) + 1])}`);
         } else stopRest();
         break;
       }
@@ -1691,25 +2103,25 @@
         const x = v.set[i] = v.set[i] || {};
         if (a === 'a-done') {
           x.done = !cur.done;
-          if (x.done) { const A = ASSISTS[id]; startRest(A.base && (A.reps || 8) <= 5 ? state.timers.press : state.timers.assist, `${A.name} · подход ${i + 1}`); }
+          if (x.done) { const A = ASSISTS[id]; startRest(A.base && (A.reps || 8) <= 5 ? state.timers.press : state.timers.assist, `${T('{0} · подход {1}', [A.name, i + 1])}`); }
           else stopRest();
         } else x.reps = clamp(cur.reps + d, 0, 100);
         break;
       }
       case 'tm': state.tm[id] = Math.max(0, round(num(state.tm[id]) + d * 2.5)); break;
       case 'auto-reset': {
-        if (!confirm('Сбросить все авто-поправки ассистенса? Веса вернутся к расчёту от TM.')) return;
-        state.assistProg = {}; save(); render(); toast('Поправки сброшены'); return;
+        if (!confirm(T('Сбросить все авто-поправки ассистенса? Веса вернутся к расчёту от TM.'))) return;
+        state.assistProg = {}; save(); render(); toast(T('Поправки сброшены')); return;
       }
       case 'go-week': {
         const w = Number(el.dataset.week);
-        if (state.session) { toast('Сначала завершите текущую тренировку'); return; }
+        if (state.session) { toast(T('Сначала завершите текущую тренировку')); return; }
         if (w === state.week) return;
         state.lastAdvance = null; state.week = w; state.workout = nextWorkout(state);
-        save(); render(); toast(`Неделя ${w}`); return;
+        save(); render(); toast(`${T('Неделя {0}', [w])}`); return;
       }
       case 'delete-log': {
-        if (!confirm('Удалить эту запись из истории?')) return;
+        if (!confirm(T('Удалить эту запись из истории?'))) return;
         const latest = state.logs[0];
         if (latest && latest.id === id && isObj(latest.assistProgBefore)) {
           Object.entries(latest.assistProgBefore).forEach(([k, v]) => { if (v) state.assistProg[k] = v; else delete state.assistProg[k]; });
@@ -1718,22 +2130,27 @@
       }
       // --- Турник ---
       case 'bw-ex': state.bw.active = id; state.ui.bwTest = false; break;
+      case 'lang': if (!LANGS[el.dataset.lang]) return; state.lang = el.dataset.lang; save(); render(); if (techOpen) openTech(techOpen); return;
+      case 'tech': return openTech(id);
+      case 'tech-close': return closeTech();
       case 'bw-set-max': case 'bw-test-save': {
         const bid = state.bw.active, M = num(state.ui.bwMaxDraft[bid] ?? ($('bw-max') || {}).value);
-        if (!(M >= 1 && M <= 150)) { toast('Введи число повторов от 1 до 150'); return; }
+        if (!(M >= 1 && M <= 150)) { toast(T('Введи число повторов от 1 до 150')); return; }
         const isTest = a === 'bw-test-save';
         const note = bwSetMax(bid, M, isTest);
-        if (isTest) state.bw.logs.unshift({ id: 'bw' + Date.now(), ex: bid, program: bwX(bid).program, block: bwX(bid).block, label: 'Тест максимума', kind: 'test', sets: [{ reps: Math.round(M), done: true }], total: Math.round(M), finishedAt: Date.now() });
+        if (isTest) state.bw.logs.unshift({ id: 'bw' + Date.now(), ex: bid, program: bwX(bid).program, block: bwX(bid).block, label: T('Тест максимума'), kind: 'test', sets: [{ reps: Math.round(M), done: true }], total: Math.round(M), finishedAt: Date.now() });
         delete state.ui.bwMaxDraft[bid]; state.ui.bwTest = false;
-        save(); render(); toast(`${BW_EX[bid].name}: максимум ${Math.round(M)} · программа рассчитана${note}`); return;
+        save(); render(); toast(`${T('{0}: максимум {1} · программа рассчитана{2}', [BW_EX[bid].name, Math.round(M), note])}`); return;
       }
       case 'bw-test-open': state.ui.bwTest = true; break;
       case 'bw-prog': {
         const x = bwX();
         if (id === x.program || !bwAllowed(id, state.bw.active, x.max)) return;
-        if (state.bw.session && state.bw.session.ex === state.bw.active) { toast('Сначала заверши тренировку'); return; }
-        if ((x.day > 0 || (x.done || []).length) && !confirm(`Сменить программу на «${BW_PROGRAMS[id].name}»? Начнётся с первого дня.`)) return;
-        x.program = id; x.day = 0; x.done = []; x.full = []; break;
+        if (state.bw.session && state.bw.session.ex === state.bw.active) { toast(T('Сначала заверши тренировку')); return; }
+        if ((x.day > 0 || (x.done || []).length) && !confirm(`${T('Сменить программу на «{0}»? Начнётся с первого дня.', [BW_PROGRAMS[id].name])}`)) return;
+        x.program = id; x.day = 0; x.done = []; x.full = [];
+        if (wKey(id)) { x.wLoad = null; x.wCal = false; }
+        break;
       }
       case 'bw-start': return bwStart(el.dataset.day != null ? Number(el.dataset.day) : undefined);
       case 'bw-skip-test': {
@@ -1741,35 +2158,51 @@
         const all = [0, 1, 2].every(i => (x.full || []).includes(i));
         const M = x.max + (all ? 1 : 0);
         fiveNewWeek(x, M);
-        save(); render(); toast(all ? `Без теста: все 3 дня выполнены полностью → расчёт от ${M}` : `Без теста: не все подходы выполнены → неделя повторяется от ${M}`); return;
+        save(); render(); toast(all ? `${T('Без теста: все 3 дня выполнены полностью → расчёт от {0}', [M])}` : `${T('Без теста: не все подходы выполнены → неделя повторяется от {0}', [M])}`); return;
       }
       case 'rest-add': extendRest(d || 30); return;
       case 'rest-stop': stopRest(); save(); return;
       case 't-adj': { const k = el.dataset.id; if (!(k in state.timers) || typeof state.timers[k] !== 'number') return; state.timers[k] = clamp(state.timers[k] + d * 15, 15, 600); break; }
-      case 'bw-del-log': if (!confirm('Удалить эту запись?')) return; state.bw.logs = state.bw.logs.filter(l => l.id !== id); break;
+      case 'bw-del-log': if (!confirm(T('Удалить эту запись?'))) return; state.bw.logs = state.bw.logs.filter(l => l.id !== id); break;
       case 'bw-finish': return bwFinish();
-      case 'bw-cancel': if (!confirm('Отменить тренировку без сохранения?')) return; state.bw.session = null; stopRest(); break;
+      case 'bw-cancel': if (!confirm(T('Отменить тренировку без сохранения?'))) return; state.bw.session = null; stopRest(); break;
       case 'bw-skip': { const x = bwX(); x.day = Math.min(bwDays().length, x.day + 1); break; }
       case 'bw-back': { const x = bwX(); x.day = Math.max(0, x.day - 1); break; }
       case 'bw-done': {
         const s = state.bw.session; if (!s) return;
         const z = s.sets[Number(el.dataset.i)]; if (!z) return;
         z.done = !z.done;
-        if (z.done) { const d = bwDays(s.ex)[s.day]; if (d && (d.five || d.rest)) startRest(d.five ? state.timers.bw : d.rest, `${BW_EX[s.ex].name} · подход ${Number(el.dataset.i) + 1}`); }
+        if (z.done) { const d = bwDays(s.ex)[s.day]; if (d && (d.five || d.rest)) startRest(d.kind === 'weighted' ? (z.warm ? state.timers.warmup : state.timers.bwHeavy) : d.five ? state.timers.bw : d.rest, `${T('{0} · подход {1}', [BW_EX[s.ex].name, Number(el.dataset.i) + 1])}`); }
         else stopRest();
         break;
       }
+      case 'w-load': { const s = state.bw.session; if (!s || s.load == null) return; s.load = Math.max(0, Math.round((num(s.load) + d * BW_W.step) * 10) / 10); break; }
+      case 'w-test-save': {
+        const bid = state.bw.active, x = bwX(bid), k = wKey(x.program), f = state.ui.wTest[bid] || {};
+        const B = num(state.bw.body), L = num(f.load), r = Math.round(num(f.reps));
+        if (!k) return;
+        if (!(B > 0)) { toast(T('Сначала впиши свой вес тела — от него считается нагрузка')); return; }
+        if (!(L >= 0 && L <= 200 && r >= 1 && r <= 12)) { toast(T('Впиши вес (кг) и повторы от 1 до 12')); return; }
+        const e1 = Math.round(epley(B + L, r) * 10) / 10;
+        x.e1rm = e1; x.wLoad = floorStep(BW_W[k].pct * e1 - B); x.wCal = true; x.day = 0; x.block += 1;
+        state.bw.logs.unshift({ id: 'bw' + Date.now(), ex: bid, program: x.program, block: x.block, label: T('Тест с весом'), kind: 'wtest', load: L, body: B, e1, sets: [{ reps: r, done: true }], total: r, finishedAt: Date.now() });
+        delete state.ui.wTest[bid];
+        save(); render(); window.scrollTo(0, 0);
+        toast(`${T('Тест: +{0} кг × {1} → новый блок с весом +{2} кг', [kg(L), r, kg(x.wLoad)])}`); return;
+      }
+      case 'w-test-skip': { const x = bwX(); if (!wKey(x.program)) return; x.day = 0; x.block += 1; save(); render(); window.scrollTo(0, 0); toast(`${T('Новый блок · вес +{0} кг', [kg(wCurLoad())])}`); return; }
       case 'bw-add': { const s = state.bw.session; if (!s) return; const last = s.sets[s.sets.length - 1]; s.sets.push({ reps: last ? last.reps : 1, done: false }); break; }
       // --- Отзыв ---
       case 'fb-rate': state.ui.fb.rating = Number(el.dataset.n) === state.ui.fb.rating ? 0 : Number(el.dataset.n); break;
       case 'fb-send': save(); return sendFeedback();
       case 'fb-copy': save(); return copyFeedback();
       case 'export': return exportData();
+      case 'share-copy': return copyShare();
       case 'import': $('import-file').click(); return;
       case 'reset': {
-        if (!confirm('Удалить всю историю и настройки на этом устройстве?')) return;
+        if (!confirm(T('Удалить всю историю и настройки на этом устройстве?'))) return;
         localStorage.removeItem(KEY); LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
-        state = clone(DEFAULTS); save(); render(); toast('Данные удалены'); return;
+        state = clone(DEFAULTS); save(); render(); toast(T('Данные удалены')); return;
       }
       default: return;
     }
@@ -1781,6 +2214,7 @@
     const el = e.target;
     if (el.dataset.draft) { state.ui.bwMaxDraft[el.dataset.draft] = el.value; save(); return; }
     if (el.dataset.fb) { state.ui.fb[el.dataset.fb] = el.value.slice(0, 1000); save(); return; }
+    if (el.dataset.wtest) { const b = state.bw.active; state.ui.wTest[b] = { ...(state.ui.wTest[b] || {}), [el.dataset.wtest]: el.value }; save(); return; }
     if (el.dataset.action === 'bw-reps' && state.bw.session) {
       const z = state.bw.session.sets[Number(el.dataset.i)];
       if (z) { z.reps = clamp(Math.round(num(el.value)), 0, 150); save(); }
@@ -1790,11 +2224,12 @@
   document.addEventListener('change', e => {
     const el = e.target;
     if (el.dataset.action === 'bw-reps') { render(); return; }
+    if (el.dataset.action === 'bw-body') { state.bw.body = clamp(Math.round(num(el.value) * 10) / 10, 0, 300); save(); render(); return; }
     if (el.dataset.action === 't-on' || el.dataset.action === 't-sound') {
       const k = el.dataset.action === 't-on' ? 'on' : 'sound';
       state.timers[k] = el.checked; if (k === 'on' && !el.checked) stopRest(); save(); return;
     }
-    if (el.dataset.action === 'auto-assist') { state.autoAssist = el.checked; save(); render(); toast(el.checked ? 'Авто-перерасчёт включён' : 'Авто-перерасчёт выключен'); return; }
+    if (el.dataset.action === 'auto-assist') { state.autoAssist = el.checked; save(); render(); toast(el.checked ? T('Авто-перерасчёт включён') : T('Авто-перерасчёт выключен')); return; }
     if (el.dataset.action === 'r-shift') { state.readiness.longShift = el.checked; state.readiness.setOn = today(); save(); render(); return; }
     if (el.id === 'import-file' && el.files && el.files[0]) {
       const reader = new FileReader();
@@ -1802,8 +2237,8 @@
         try {
           const raw = JSON.parse(reader.result);
           if (!isObj(raw) || !Array.isArray(raw.logs)) throw new Error('format');
-          state = migrate(raw); save(); render(); toast(`Импортировано: ${state.logs.length} записей`);
-        } catch (err) { toast('Не удалось прочитать файл'); }
+          state = migrate(raw); save(); render(); toast(`${T('Импортировано: {0} записей', [state.logs.length])}`);
+        } catch (err) { toast(T('Не удалось прочитать файл')); }
       };
       reader.readAsText(el.files[0]); el.value = '';
     }
@@ -1815,7 +2250,7 @@
     link.href = url; link.download = `silovoy-kontur-${today()}.json`;
     document.body.appendChild(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast('Резервная копия сохранена');
+    toast(T('Резервная копия сохранена'));
   }
 
   // Таймер продолжает считать после возврата в приложение
@@ -1825,13 +2260,13 @@
   if (BAR_ONLY && !['bar', 'progress', 'more'].includes(state.tab)) state.tab = 'bar';
   if (!state.session) state.workout = state.workout || nextWorkout(state);
   save(); render();
-  if (loaded.migratedFrom) toast(`Данные перенесены · закрыто недель: ${cycleStats(state).weeks}`);
+  if (loaded.migratedFrom) toast(`${T('Данные перенесены · закрыто недель: {0}', [cycleStats(state).weeks])}`);
   // Обновление: при возврате в приложение проверяем новую версию; когда она установилась — предлагаем перезапуск
   if ('serviceWorker' in navigator) window.addEventListener('load', () => {
     let hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!hadController) { hadController = true; return; } // первая установка — не обновление
-      toast('Вышла новая версия трекера', 'Обновить', () => location.reload(), 15000);
+      toast(T('Вышла новая версия трекера'), T('Обновить'), () => location.reload(), 15000);
     });
     navigator.serviceWorker.register('./sw.js').then(reg => {
       document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
@@ -1839,7 +2274,7 @@
   });
 
   // Для автотестов
-  window.__tracker = { get state() { return state; }, weekComplete: (w) => weekComplete(state, state.cycle, w), cycleStats: () => cycleStats(state), bwPlan, ladderTop, ladderBase, armstrongT, evaluateAssist, assistPlan, assistTarget, ASSISTS, AUTO, fivePlan, FIVE_DAYS, startRest, stopRest, extendRest };
+  window.__tracker = { get state() { return state; }, T, MISS, I18N_KEYS, LANGS, wEvaluate, wPlan, wWarmup, epley, floorStep, BW_W, BW_PROGRAMS, TECH, FIG, figSvg, openTech, closeTech, wSwitchHint, wCurLoad, bwDays, bwFinish, bwStart, applyLang, weekComplete: (w) => weekComplete(state, state.cycle, w), cycleStats: () => cycleStats(state), bwPlan, ladderTop, ladderBase, armstrongT, evaluateAssist, assistPlan, assistTarget, ASSISTS, AUTO, fivePlan, FIVE_DAYS, startRest, stopRest, extendRest };
 })();
 </script>
 </body>
