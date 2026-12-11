@@ -281,7 +281,7 @@
     <section data-panel="bar" id="panel-bar" hidden></section>
     <section data-panel="more" id="panel-more" hidden></section>
   </main>
-  <div class="footer" id="footer">Версия 6 · неделя засчитывается после A и B, C — бонус · данные только на этом устройстве</div>
+  <div class="footer" id="footer">Версия 7 · неделя засчитывается после A и B, C — бонус · данные только на этом устройстве</div>
 </div>
 
 <div class="session-bar" id="session-bar"><div class="inner" id="session-inner"></div></div>
@@ -341,6 +341,7 @@
     fsl: 'Wendler: First Set Last — 5×5 @ % первого рабочего подхода недели (65 / 70 / 75% TM).',
     pbench: 'García-Ramos, Janicijevic, Jukic (2021): 1RM жима с отскоком (touch-and-go) на ~7,5–8,3% выше, чем без отскока (concentric-only). Паузный жим — между ними, поэтому −10% к расчёту обычного жима (консервативно).',
     psquat: 'Соотношение паузный / обычный присед ≈ 92% (FitnessVolt, расчёт по данным соревнований). Берём 90% — с запасом.',
+    box: 'Присед на ящик / лавку (box squat) — практика Westside Barbell (Louie Simmons): там его делают на скорость с 50–60% от 1RM. Здесь силовой вариант 3×5 @ 60–65% TM — консервативная стартовая точка, дальше вес подстраивает авто-перерасчёт. Высота ящика — на уровне параллели или чуть выше.',
     rdl: 'Румынская тяга ≈ 70% от становой (FitnessVolt, соотношение). Биомеханика CD vs RDL: J Exerc Sci Fit 2018 (PMC6323186) — RDL меньше нагружает квадрицепс, акцент на задней цепи.',
     deficit: 'Rogacion et al. (2024): дефицит ~10 см при 70% 1RM обычной становой даёт наибольшие углы в голеностопе, колене, бедре и корпусе. Нагрузка 65% TM — практика.',
     pdl: 'Паузная становая (пауза под коленом 1–2 с): ~90% от расчёта обычной становой — практика тренера.',
@@ -348,6 +349,7 @@
   const ASSISTS = {
     // День A — присед + жим лёжа
     pause_squat: { name: 'Паузный присед', cue: 'пауза 2 с внизу, без отскока', day: 'A', base: 'squat', ratio: .9, pct: { 1: .65, 2: .65, 3: .70, 4: .55 }, sets: 3, reps: 5, waves: [1, 3], src: SRC.psquat, level: 'ratio' },
+    box_squat:   { name: 'Присед на ящик (box squat)', cue: 'сесть на ящик/лавку на уровне параллели, 1 с без расслабления, встать', day: 'A', base: 'squat', pct: { 1: .60, 2: .60, 3: .65, 4: .50 }, sets: 3, reps: 5, waves: [], src: SRC.box, level: 'coach' },
     pause_bench: { name: 'Паузный жим лёжа', cue: 'пауза 1–2 с на груди', day: 'A', base: 'bench', ratio: .9, pct: { 1: .65, 2: .65, 3: .70, 4: .55 }, sets: 3, reps: 5, waves: [1, 3], src: SRC.pbench, level: 'study' },
     bbb_squat:   { name: 'BBB присед', cue: 'Boring But Big', day: 'A', base: 'squat', pct: { 1: .5, 2: .5, 3: .5, 4: .4 }, sets: 5, reps: 10, waves: [2], src: SRC.bbb, level: 'coach' },
     bbb_bench:   { name: 'BBB жим лёжа', cue: 'Boring But Big', day: 'A', base: 'bench', pct: { 1: .5, 2: .5, 3: .5, 4: .4 }, sets: 5, reps: 10, waves: [2], src: SRC.bbb, level: 'coach' },
@@ -362,16 +364,16 @@
     fsl_deadlift:{ name: 'FSL становая', cue: 'First Set Last', day: 'B', base: 'deadlift', fsl: true, sets: 5, reps: 5, waves: [], src: SRC.fsl, level: 'coach' },
     fsl_press:   { name: 'FSL жим стоя', cue: 'First Set Last', day: 'B', base: 'press', fsl: true, sets: 5, reps: 5, waves: [], src: SRC.fsl, level: 'coach' },
     // Ручные (вес вводится вручную)
-    row:       { name: 'Тяга штанги в наклоне', prescription: '3×8–10', day: 'A', sets: 3, reps: 8 },
+    row:       { name: 'Тяга штанги в наклоне', prescription: '3×8–10', day: 'A', sets: 3, reps: 8, repsMax: 10 },
     split:     { name: 'Болгарский сплит-присед', prescription: '3×8/нога', day: 'A', sets: 3, reps: 8 },
-    pullup:    { name: 'Подтягивания', prescription: '3×5–8', day: 'B', sets: 3, reps: 6 },
-    dips:      { name: 'Брусья', prescription: '3×6–10', day: 'A', sets: 3, reps: 8, press: true },
-    facepull:  { name: 'Резина / face pull', prescription: '3×15–20', day: 'A', sets: 3, reps: 15 },
-    farmer:    { name: 'Прогулка фермера', prescription: '3×30–40 м', day: 'C', sets: 3, reps: 1, unit: 'кг' },
-    swing:     { name: 'Свинг гирей', prescription: '5×10', day: 'C', sets: 5, reps: 10 },
-    calf:      { name: 'Подъём на носки', prescription: '3×12–15', day: 'C', sets: 3, reps: 12 },
-    jumps:     { name: 'Прыжки на месте', prescription: '3×3', day: 'C', sets: 3, reps: 3 },
-    run:       { name: 'Лёгкий бег / ходьба', prescription: '15–25 мин', day: 'C', sets: 1, reps: 20, unit: 'мин' },
+    pullup:    { name: 'Подтягивания', prescription: '3×5–8', day: 'B', sets: 3, reps: 5, repsMax: 8 },
+    dips:      { name: 'Брусья', prescription: '3×6–10', day: 'A', sets: 3, reps: 6, repsMax: 10, press: true },
+    facepull:  { name: 'Резина / face pull', prescription: '3×15–20', day: 'A', sets: 3, reps: 15, repsMax: 20, step: 0 },
+    farmer:    { name: 'Прогулка фермера', prescription: '3×30–40 м', day: 'C', sets: 3, reps: 1, unit: 'кг', step: 0 },
+    swing:     { name: 'Свинг гирей', prescription: '5×10', day: 'C', sets: 5, reps: 10, step: 0 },
+    calf:      { name: 'Подъём на носки', prescription: '3×12–15', day: 'C', sets: 3, reps: 12, repsMax: 15 },
+    jumps:     { name: 'Прыжки на месте', prescription: '3×3', day: 'C', sets: 3, reps: 3, noProg: true },
+    run:       { name: 'Лёгкий бег / ходьба', prescription: '15–25 мин', day: 'C', sets: 1, reps: 20, unit: 'мин', noProg: true },
   };
   const ASSIST_ALIASES = { bbb_rdl: 'rdl' }; // старые id → новые
   const isPressAssist = a => (a.base && EX[a.base].kind === 'press') || !!a.press;
@@ -457,7 +459,7 @@
     formUrl: '',
     fields: { rating: '', minus: '', add: '', remove: '', meta: '' },
   };
-  const APP_VERSION = '6.0';
+  const APP_VERSION = '7.0';
 
   const DEFAULTS = {
     version: 6,
@@ -468,6 +470,8 @@
     session: null,
     logs: [],
     lastAdvance: null,
+    autoAssist: true,   // авто-перерасчёт ассистенса по факту выполненного
+    assistProg: {},     // id → { offset | load, target, note, at }
     ui: { warmupOpen: {}, assistEdit: false, readinessOpen: null, assistInfo: {}, fb: { rating: 0, minus: '', add: '', remove: '' }, bwMaxDraft: {}, bwTest: false },
     bw: { active: 'pullup', pullup: { ...BW_DEFAULT_EX }, dips: { ...BW_DEFAULT_EX }, session: null, logs: [] },
   };
@@ -540,6 +544,8 @@
     if (isObj(raw.readiness)) s.readiness = merge(s.readiness, raw.readiness);
     if (isObj(raw.selected)) Object.keys(s.selected).forEach(k => { if (Array.isArray(raw.selected[k])) s.selected[k] = [...new Set(raw.selected[k].map(id => ASSIST_ALIASES[id] || id))].filter(id => ASSISTS[id]); });
     if (isObj(raw.ui)) s.ui = merge(s.ui, raw.ui);
+    if (typeof raw.autoAssist === 'boolean') s.autoAssist = raw.autoAssist;
+    if (isObj(raw.assistProg)) Object.entries(raw.assistProg).forEach(([id0, v]) => { const id = ASSIST_ALIASES[id0] || id0; if (ASSISTS[id] && isObj(v)) s.assistProg[id] = clone(v); });
     s.logs = (Array.isArray(raw.logs) ? raw.logs : []).map(normalizeLog).sort((a, b) => b.finishedAt - a.finishedAt);
     // Незавершённую сессию старых версий переносим, если она была начата
     const rs = raw.session;
@@ -670,11 +676,87 @@
 
   /* ---------- Вспомогательная работа ---------- */
   function assistPct(a, week) { const w = waveOf(week); return a.fsl ? WAVES[w][0].p : (a.pct[w] ?? a.pct[1]); }
+  /* ---------- Авто-перерасчёт ассистенса ----------
+     Двойная прогрессия по тому, что реально сделано в тот день (вес и повторы). Пороги — в AUTO.
+     • Успех: отмечены все подходы и в каждом повторов ≥ цели → в диапазоне повторов цель +1;
+       на верху диапазона (или при фиксированных повторах, напр. 3×5, 5×10) вес +2,5 кг, цель — к минимуму.
+     • Недобор: хотя бы один отмеченный подход ниже минимума повторов → вес −5% (не меньше 2,5 кг),
+       цель — к минимуму; если подход < 70% минимума → −10%.
+     • Иначе (не все подходы отмечены, повторы между минимумом и целью) → вес и цель без изменений.
+     • Deload-неделя не оценивается, плюсовая поправка в deload не применяется; ручные веса в deload −20%.
+     • В сниженный день (готовность < 100%) успех вес не повышает.
+     • Новый блок (рост TM после deload) снимает плюсовые поправки у движений от TM: рост TM их заменяет.
+     • Вес, изменённый вручную в тренировке, считается «нагрузкой того дня» — от него и идёт пересчёт.
+     Для движений от TM хранится поправка в кг к расчёту (offset), для ручных — сам вес (load). */
+  const AUTO = { step: 2.5, miss: .05, bigMiss: .10, bigMissShare: .7, capDown: .30, capUp: .20, deloadManual: .8 };
+  const repsMin = a => a.reps || 1;
+  const repsMax = a => Math.max(repsMin(a), a.repsMax || repsMin(a));
+  const stepOf = a => (a.step ?? AUTO.step);
+  const assistBase = (id, week) => { const a = ASSISTS[id]; return a.base ? state.tm[a.base] * assistPct(a, week) * (a.ratio || 1) : 0; };
+  const progOf = id => (state.autoAssist && state.assistProg && state.assistProg[id]) || {};
+  const assistTarget = id => { const a = ASSISTS[id]; return a.noProg ? repsMin(a) : clamp(Number(progOf(id).target) || repsMin(a), repsMin(a), repsMax(a)); };
+
+  // Чистая функция: подходы этого дня → новая запись прогрессии (или null — без изменений).
+  // ctx: { list: [{ reps, done }], n: запланировано подходов, load: вес этого дня, base: расчёт от TM без готовности, f: готовность, deload }
+  function evaluateAssist(a, prev, ctx) {
+    prev = prev || {};
+    const done = (ctx.list || []).filter(z => z.done);
+    if (a.noProg || ctx.deload || !done.length) return null;
+    const min = repsMin(a), max = repsMax(a), target = clamp(Number(prev.target) || min, min, max);
+    const step = stepOf(a), f = ctx.f || 1;
+    const scaled = a.base || step;                       // к этому весу применялась готовность
+    const normal = scaled ? round(ctx.load / f) : Number(ctx.load) || 0; // вес «обычного дня»; гирю не округляем
+    const next = { ...prev };
+    const setLoad = v => {
+      if (a.base) next.offset = Math.round(clamp(v - ctx.base, -ctx.base * AUTO.capDown, ctx.base * AUTO.capUp) * 10) / 10;
+      else next.load = v;
+    };
+    const worst = Math.min(...done.map(z => Number(z.reps) || 0));
+    if (worst < min) {
+      const big = worst < min * AUTO.bigMissShare;
+      const nl = step && normal > 0 ? Math.max(0, round(normal - Math.max(step, normal * (big ? AUTO.bigMiss : AUTO.miss)))) : normal;
+      setLoad(nl); next.target = min; next.outcome = 'miss';
+      next.note = `недобор (${worst} < ${min} повт.)` + (nl < normal ? ` → вес −${kg(normal - nl)} кг` : ` → цель ${min} повт.`);
+    } else if (done.length >= ctx.n && worst >= target) {
+      next.outcome = 'success';
+      if (f < 1) { setLoad(normal); next.note = 'всё выполнено в сниженный день → без повышения'; }
+      else if (target < max) { setLoad(normal); next.target = target + 1; next.note = `все подходы ✓ → цель ${target + 1} повт.`; }
+      else if (step && normal > 0) { setLoad(round(normal + step)); next.target = min; next.note = `все подходы ✓ → +${kg(step)} кг` + (max > min ? `, цель ${min} повт.` : ''); }
+      else { setLoad(normal); next.target = max; next.note = 'диапазон выполнен → можно взять тяжелее (вручную)'; }
+    } else {
+      setLoad(normal); next.target = target; next.outcome = 'hold';
+      next.note = done.length < ctx.n ? `не все подходы (${done.length}/${ctx.n}) → без изменений` : 'повторы в диапазоне → без изменений';
+    }
+    return next;
+  }
+
   function assistPlan(id, week) {
-    const a = ASSISTS[id];
-    if (!a.base) return { load: 0, pct: null };
-    const p = assistPct(a, week), f = readinessFactor(state.readiness).f;
-    return { load: round(state.tm[a.base] * p * (a.ratio || 1) * f), pct: p };
+    const a = ASSISTS[id], p = progOf(id), f = readinessFactor(state.readiness).f, deload = waveOf(week) === 4;
+    if (!a.base) {
+      let load = Number(p.load) || 0;
+      if (load && stepOf(a)) load = round(load * f * (deload ? AUTO.deloadManual : 1));
+      return { load, pct: null, offset: 0 };
+    }
+    let off = Number(p.offset) || 0;
+    if (deload) off = Math.min(0, off);
+    return { load: round((assistBase(id, week) + off) * f), pct: assistPct(a, week), offset: off };
+  }
+
+  // Применить пересчёт после тренировки; вернуть прежние записи (для отмены при удалении записи)
+  function applyAssistProgression(assists, s) {
+    if (!state.autoAssist) return null;
+    const before = {}, f = readinessFactor(state.readiness).f, deload = waveOf(s.week) === 4;
+    assists.forEach(x => {
+      const a = ASSISTS[x.id]; if (!a) return;
+      const prev = state.assistProg[x.id];
+      const next = evaluateAssist(a, prev, { list: x.setList, n: x.sets, load: x.load, base: assistBase(x.id, s.week), f, deload });
+      if (!next) return;
+      before[x.id] = prev ? clone(prev) : null;
+      next.at = Date.now();
+      state.assistProg[x.id] = next;
+      x.auto = next.note;
+    });
+    return Object.keys(before).length ? before : null;
   }
   // Рекомендовано по ротации: паузные варианты — волны 1 и 3, BBB — волна 2; в deload ничего (Wendler);
   // при боли в плече ≥ 3 жимовые варианты не предлагаются (можно включить вручную).
@@ -706,7 +788,7 @@
     const plan = assistPlan(id, week);
     const n = clamp(Number(v.n ?? a.sets ?? 3), 1, 10);
     const load = v.load != null ? num(v.load) : plan.load;
-    const list = Array.from({ length: n }, (_, i) => { const x = (v.set || {})[i] || {}; return { reps: x.reps != null ? num(x.reps) : (a.reps || 8), done: !!x.done, load }; });
+    const list = Array.from({ length: n }, (_, i) => { const x = (v.set || {})[i] || {}; return { reps: x.reps != null ? num(x.reps) : assistTarget(id), done: !!x.done, load }; });
     return { n, load, plan, list, manualLoad: v.load != null };
   }
   function assistEntry(id) {
@@ -780,23 +862,25 @@
         done: x.list.length > 0 && x.list.every(z => z.done), setList: x.list.map(z => ({ load: z.load, reps: z.reps, done: z.done })) };
     });
     const volumeExtra = assists.reduce((t, a) => t + a.setList.filter(z => z.done).reduce((u, z) => u + z.load * z.reps, 0), 0);
+    const assistProgBefore = applyAssistProgression(assists, s);
+    const autoMsg = assistProgBefore ? ' · ассистенс пересчитан' : '';
     // TM растёт не после тренировки, а после закрытия блока (см. blockProgression).
-    const log = { id: String(finishedAt), workout: s.workout, week: s.week, cycle: s.cycle, startedAt: finishedAt - duration * 1000, finishedAt, duration, exercises, assists, volume, volumeExtra };
+    const log = { id: String(finishedAt), workout: s.workout, week: s.week, cycle: s.cycle, startedAt: finishedAt - duration * 1000, finishedAt, duration, exercises, assists, volume, volumeExtra, assistProgBefore };
     state.logs.unshift(log);
     state.logs = state.logs.slice(0, 300);
     state.session = null;
 
     // Закрытие недели: A + B выполнены → автопереход, с возможностью отменить
-    let msg = 'Тренировка сохранена';
+    let msg = 'Тренировка сохранена' + autoMsg;
     if (s.workout !== 'C' && s.week === state.week && weekComplete(state, state.cycle, state.week)) {
-      const tmBefore = { ...state.tm };
+      const tmBefore = { ...state.tm }, progBefore = clone(state.assistProg);
       const prog = blockProgression(state.week);
       if (state.week < TOTAL_WEEKS) {
-        state.lastAdvance = { from: state.week, to: state.week + 1, at: finishedAt, tmBefore };
+        state.lastAdvance = { from: state.week, to: state.week + 1, at: finishedAt, tmBefore, progBefore };
         state.week += 1;
         state.workout = nextWorkout(state);
         save(); render();
-        toast(`Неделя ${state.week - 1} закрыта (A+B) → неделя ${state.week}. C — по желанию${prog}`, 'Отменить', undoAdvance, 7000);
+        toast(`Неделя ${state.week - 1} закрыта (A+B) → неделя ${state.week}. C — по желанию${prog}${autoMsg}`, 'Отменить', undoAdvance, 7000);
         return;
       }
       msg = 'Программа 12 недель выполнена 🎉' + prog;
@@ -810,27 +894,34 @@
   function blockProgression(week) {
     if (waveOf(week) !== 4) return '';
     const shoulder = readinessFactor(state.readiness).shoulder;
-    const parts = [];
+    const parts = [], grown = [];
     Object.keys(EX).forEach(id => {
       if (shoulder && EX[id].kind === 'press') return;
       const step = TM_STEP[EX[id].kind] || 2.5;
       state.tm[id] = round(state.tm[id] + step);
+      grown.push(id);
       parts.push(`${EX[id].name} +${kg(step)}`);
+    });
+    // Плюсовые поправки ассистенса от выросших TM снимаем: рост TM их заменяет. Минусовые остаются.
+    Object.entries(state.assistProg || {}).forEach(([id, p]) => {
+      const a = ASSISTS[id];
+      if (a && a.base && grown.includes(a.base) && Number(p.offset) > 0) { p.offset = 0; p.note = 'новый блок: рост TM заменил надбавку'; }
     });
     return parts.length ? ` · Новый блок, TM: ${parts.join(', ')}` : ' · Новый блок: жимы без роста (плечо)';
   }
   function undoAdvance() {
     const a = state.lastAdvance; if (!a || state.week !== a.to) return;
     if (a.tmBefore) state.tm = { ...a.tmBefore };
+    if (a.progBefore) state.assistProg = clone(a.progBefore);
     state.week = a.from; state.lastAdvance = null; state.workout = nextWorkout(state);
     save(); render(); toast(`Остались на неделе ${state.week}`);
   }
   function closeWeek() {
     if (!weekComplete(state, state.cycle, state.week)) { toast('Сначала выполните A и B'); return; }
     if (state.week >= TOTAL_WEEKS) return;
-    const tmBefore = { ...state.tm };
+    const tmBefore = { ...state.tm }, progBefore = clone(state.assistProg);
     const prog = blockProgression(state.week);
-    state.lastAdvance = { from: state.week, to: state.week + 1, at: Date.now(), tmBefore };
+    state.lastAdvance = { from: state.week, to: state.week + 1, at: Date.now(), tmBefore, progBefore };
     state.week += 1; state.workout = nextWorkout(state);
     save(); render();
     toast(`Неделя ${state.week - 1} закрыта без C → неделя ${state.week}${prog}`, 'Отменить', undoAdvance, 7000);
@@ -1021,9 +1112,18 @@
 
   function assistPlanText(id, week) {
     const a = ASSISTS[id];
-    if (!a.base) return `${esc(a.prescription || '')} · вес вручную`;
+    if (!a.base) return `${esc(a.prescription || '')}${a.noProg ? '' : ` · цель ${assistTarget(id)}`} · вес ${progOf(id).load ? 'авто' : 'вручную'}`;
     const p = assistPct(a, week);
-    return `${Math.round(p * 100)}% TM ${esc(EX[a.base].name.toLowerCase())}${a.ratio ? ` × ${Math.round(a.ratio * 100)}%` : ''} · ${a.sets}×${a.reps}`;
+    return `${Math.round(p * 100)}% TM ${esc(EX[a.base].name.toLowerCase())}${a.ratio ? ` × ${Math.round(a.ratio * 100)}%` : ''} · ${a.sets}×${assistTarget(id)}`;
+  }
+  function autoLine(id, x) {
+    const a = ASSISTS[id], p = progOf(id);
+    if (!state.autoAssist || a.noProg) return '';
+    const off = a.base ? x.plan.offset : 0;
+    const parts = [`цель ${assistTarget(id)} повт.`];
+    if (off) parts.push(`поправка ${off > 0 ? '+' : '−'}${kg(round(Math.abs(off)))} кг`);
+    if (p.note) parts.push(`прошлый раз: ${esc(p.note)}`);
+    return `<div class="xs muted">Авто: ${parts.join(' · ')}</div>`;
   }
   function renderAssists() {
     const s = state.session, day = s.workout, week = s.week;
@@ -1038,6 +1138,7 @@
         <div class="row between"><div class="grow"><b>${esc(a.name)}</b><div class="xs muted">${a.cue ? esc(a.cue) + ' · ' : ''}${assistPlanText(id, week)}</div></div>
           ${a.src ? `<button class="btn icon" data-action="a-info" data-id="${id}" aria-expanded="${!!info}" aria-label="Источник: ${esc(a.name)}">ⓘ</button>` : ''}
           <button class="btn" data-action="a-on" data-id="${id}" aria-label="Убрать ${esc(a.name)} из тренировки">Убрать</button></div>
+        ${autoLine(id, x)}
         ${info ? `<div class="notice xs"><b>Источник.</b> ${esc(a.src)}<br><b>Уровень:</b> ${esc(LEVELS[a.level])}</div>` : ''}
         ${sh && isPressAssist(a) ? '<div class="notice warn">Плечо ≥ 3: не рекомендуется сегодня. Только безболезненная амплитуда.</div>' : ''}
         <div class="row between"><span class="small">${a.base ? `Вес · план ${kg(x.plan.load)} кг` : `Вес / ${unit}`}</span>${stepper('a-load', kg(x.load), `${a.name}: вес`, `data-id="${id}"`)}</div>
@@ -1076,7 +1177,7 @@
           const wk = weekForWorkout(state, day);
           const ids = assistCandidates(day, wk).filter(id => assistIncluded(id, day, wk));
           if (waveOf(wk) === 4 && day !== 'C') return '<p class="xs muted">Разгрузка: без дополнительной работы (можно включить в тренировке).</p>';
-          return ids.length ? `<div class="xs muted" style="margin-top:6px">Доп. работа: ${ids.map(id => { const a = ASSISTS[id], pl = assistPlan(id, wk); return `${esc(a.name)} ${a.sets}×${a.reps}${a.base ? ` · ${kg(pl.load)} кг` : ''}`; }).join('; ')}</div>` : '';
+          return ids.length ? `<div class="xs muted" style="margin-top:6px">Доп. работа: ${ids.map(id => { const a = ASSISTS[id], pl = assistPlan(id, wk); return `${esc(a.name)} ${a.sets}×${assistTarget(id)}${pl.load ? ` · ${kg(pl.load)} ${esc(a.unit || 'кг')}` : ''}`; }).join('; ')}</div>` : '';
         })()}
       </article>`;
     } else {
@@ -1146,7 +1247,7 @@
     const history = logs.slice(0, 40).map(l => {
       const ex = (l.exercises || []).filter(x => EX[x.id]).map(x => `<li><b>${esc(EX[x.id].name)}</b>: ${(x.working || []).map(w => `${kg(w.load)}×${w.reps}${w.done ? ' ✓' : ''}`).join(', ') || '—'}</li>`).join('');
       const as = (l.assists || []).map(a => Array.isArray(a.setList)
-        ? `${esc(a.name)} ${a.load ? kg(a.load) + ' кг ' : ''}${a.setList.filter(z => z.done).length}/${a.setList.length}×${a.reps}`
+        ? `${esc(a.name)} ${a.load ? kg(a.load) + ' кг ' : ''}${a.setList.filter(z => z.done).length}/${a.setList.length}×${a.reps}${a.auto ? ` (${esc(a.auto)})` : ''}`
         : `${esc(a.name)} ${a.sets}×${a.reps}${a.done ? ' ✓' : ''}`).join(', ');
       return `<div class="log"><div class="row between"><div class="grow"><b>${l.workout} · неделя ${l.week}${l.cycle > 1 ? ` · цикл ${l.cycle}` : ''}</b><div class="xs muted">${fmtDate(l.finishedAt)} · ${fmt(l.duration)} · объём ${Math.round(l.volume || 0).toLocaleString('ru-RU')} кг${l.volumeExtra ? ` · доп. ${Math.round(l.volumeExtra).toLocaleString('ru-RU')} кг` : ''}</div></div>
         <button class="btn danger" data-action="delete-log" data-id="${esc(l.id)}" aria-label="Удалить запись">Удалить</button></div>
@@ -1320,6 +1421,26 @@
         <button class="btn block" data-action="import">Импорт из файла</button>
         <p class="xs muted">Импорт принимает файлы версий 2–6.</p>
       </article>
+      <article class="card"><h3>Авто-перерасчёт ассистенса</h3>
+        <label class="switch"><span>Пересчитывать вес и повторы после каждой тренировки</span><input type="checkbox" data-action="auto-assist" ${state.autoAssist ? 'checked' : ''}></label>
+        <ul class="xs muted" style="padding-left:18px;margin:8px 0">
+          <li>Все подходы отмечены, повторов ≥ цели → цель +1 повтор; на верху диапазона — вес +2,5 кг.</li>
+          <li>Подход ниже минимума повторов → вес −5% (не меньше 2,5 кг); если меньше 70% минимума → −10%.</li>
+          <li>Не все подходы отмечены или повторы между минимумом и целью → без изменений.</li>
+          <li>Deload не оценивается и не прибавляет; в сниженный день (готовность &lt; 100%) вес не растёт.</li>
+          <li>Новый блок (рост TM) снимает плюсовые поправки: их заменяет рост TM.</li>
+          <li>Изменили вес вручную в тренировке — пересчёт идёт от него. Удаление последней записи откатывает пересчёт.</li>
+        </ul>
+        ${(() => {
+          const rows = Object.entries(state.assistProg || {}).filter(([id]) => ASSISTS[id]).map(([id, p]) => {
+            const a = ASSISTS[id];
+            const w = a.base ? (Number(p.offset) ? `${p.offset > 0 ? '+' : '−'}${kg(round(Math.abs(p.offset)))} кг к расчёту` : 'по расчёту TM') : (p.load ? `${kg(p.load)} ${esc(a.unit || 'кг')}` : 'вес не задан');
+            return `<li><b>${esc(a.name)}</b>: ${w}, цель ${assistTarget(id)} повт.</li>`;
+          });
+          return rows.length ? `<ul class="small" style="padding-left:18px">${rows.join('')}</ul>` : '<p class="small muted">Пока нет пересчётов — появятся после первой тренировки с ассистенсом.</p>';
+        })()}
+        <button class="btn block" data-action="auto-reset">Сбросить поправки</button>
+      </article>
       <article class="card"><h3>Опасная зона</h3>
         <button class="btn danger block" data-action="reset">Удалить всю историю на устройстве</button></article>
       ${loaded.migratedFrom ? `<p class="xs muted">Данные перенесены из ${esc(loaded.migratedFrom)}; прежняя копия сохранена в браузере.</p>` : ''}
@@ -1434,6 +1555,10 @@
         break;
       }
       case 'tm': state.tm[id] = Math.max(0, round(num(state.tm[id]) + d * 2.5)); break;
+      case 'auto-reset': {
+        if (!confirm('Сбросить все авто-поправки ассистенса? Веса вернутся к расчёту от TM.')) return;
+        state.assistProg = {}; save(); render(); toast('Поправки сброшены'); return;
+      }
       case 'go-week': {
         const w = Number(el.dataset.week);
         if (state.session) { toast('Сначала завершите текущую тренировку'); return; }
@@ -1443,6 +1568,10 @@
       }
       case 'delete-log': {
         if (!confirm('Удалить эту запись из истории?')) return;
+        const latest = state.logs[0];
+        if (latest && latest.id === id && isObj(latest.assistProgBefore)) {
+          Object.entries(latest.assistProgBefore).forEach(([k, v]) => { if (v) state.assistProg[k] = v; else delete state.assistProg[k]; });
+        }
         state.logs = state.logs.filter(l => l.id !== id); break;
       }
       // --- Турник ---
@@ -1508,6 +1637,7 @@
   document.addEventListener('change', e => {
     const el = e.target;
     if (el.dataset.action === 'bw-reps') { render(); return; }
+    if (el.dataset.action === 'auto-assist') { state.autoAssist = el.checked; save(); render(); toast(el.checked ? 'Авто-перерасчёт включён' : 'Авто-перерасчёт выключен'); return; }
     if (el.dataset.action === 'r-shift') { state.readiness.longShift = el.checked; state.readiness.setOn = today(); save(); render(); return; }
     if (el.id === 'import-file' && el.files && el.files[0]) {
       const reader = new FileReader();
@@ -1539,10 +1669,20 @@
   if (!state.session) state.workout = state.workout || nextWorkout(state);
   save(); render();
   if (loaded.migratedFrom) toast(`Данные перенесены · закрыто недель: ${cycleStats(state).weeks}`);
-  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  // Обновление: при возврате в приложение проверяем новую версию; когда она установилась — предлагаем перезапуск
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => {
+    let hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) { hadController = true; return; } // первая установка — не обновление
+      toast('Вышла новая версия трекера', 'Обновить', () => location.reload(), 15000);
+    });
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    }).catch(() => {});
+  });
 
   // Для автотестов
-  window.__tracker = { get state() { return state; }, weekComplete: (w) => weekComplete(state, state.cycle, w), cycleStats: () => cycleStats(state), bwPlan, ladderTop, ladderBase, armstrongT };
+  window.__tracker = { get state() { return state; }, weekComplete: (w) => weekComplete(state, state.cycle, w), cycleStats: () => cycleStats(state), bwPlan, ladderTop, ladderBase, armstrongT, evaluateAssist, assistPlan, assistTarget, ASSISTS, AUTO };
 })();
 </script>
 </body>
