@@ -237,5 +237,27 @@ if (Number(ver) >= 10.1) {
   b.w.close();
 }
 
+if (Number(ver) >= 10.2) {
+  console.log('9. v10.2: «Рельеф» и номер версии в подвале');
+  const { w, d, errors } = boot();
+  click(w, d.querySelector('[data-action="lang"][data-lang="ru"]'));
+  ok(d.getElementById('footer').textContent.startsWith(`Версия ${ver} ·`), 'подвал показывает текущую версию: ' + d.getElementById('footer').textContent);
+  ok(/--bg: #d5d7d2;/.test(html), 'фон темнее белых карточек');
+  ok(/v10\.2: «Рельеф»/.test(html) && /\.btn\.primary \{\s*background: linear-gradient\(var\(--pri-top\)/.test(html), 'стили «Рельеф»: объёмные кнопки, главная синяя');
+  ok(/translateY\(2px\)/.test(html) && /prefers-reduced-motion/.test(html), 'кнопки нажимаются, без анимации при «уменьшить движение»');
+  click(w, d.querySelector('[data-tab="more"]'));
+  click(w, d.querySelector('[data-action="lang"][data-lang="he"]'));
+  ok(d.documentElement.dir === 'rtl' && d.getElementById('footer').textContent.includes(ver) && !/Версия/.test(d.getElementById('footer').textContent), 'иврит: подвал переведён и с версией: ' + d.getElementById('footer').textContent);
+  click(w, d.querySelector('[data-action="lang"][data-lang="ar"]'));
+  ok(d.getElementById('footer').textContent.includes(ver) && !/Версия/.test(d.getElementById('footer').textContent), 'арабский: подвал переведён и с версией');
+  click(w, d.querySelector('[data-action="lang"][data-lang="en"]'));
+  ok(d.getElementById('footer').textContent.startsWith(`Version ${ver}`), 'английский: подвал с версией');
+  ok(errors.length === 0, 'v10.2: нет ошибок JS: ' + errors.join(' | '));
+  w.close();
+  const b = boot('?app=bar');
+  ok(/Турник и брусья · версия/.test(b.d.getElementById('footer').textContent) || /версия|version/i.test(b.d.getElementById('footer').textContent), 'приложение «Турник»: свой подвал: ' + b.d.getElementById('footer').textContent);
+  b.w.close();
+}
+
 console.log(`\n${passes} проверок прошло, ${failures} не прошло`);
 process.exit(failures ? 1 : 0);
