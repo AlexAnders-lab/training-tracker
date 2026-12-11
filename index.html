@@ -222,11 +222,29 @@
       background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border-top: 1px solid var(--line); padding-bottom: var(--safe-b);
     }
-    .tabbar .inner { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
-    .bar-only .tabbar .inner { grid-template-columns: repeat(3, 1fr); }
+    .tabbar .inner { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); }
+    .bar-only .tabbar .inner { grid-template-columns: repeat(4, 1fr); }
     .bar-only .meter { display: none; }
     .tab { min-height: var(--tab-h); border: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.8125rem; font-weight: 600; }
     .tab svg { width: 24px; height: 24px; }
+    .tab { font-size: 0.75rem; letter-spacing: -0.01em; }
+    /* Таймер отдыха между подходами */
+    .rest-bar {
+      position: fixed; left: 12px; right: 12px; bottom: calc(var(--tab-h) + var(--sess-h) + var(--safe-b) + 8px); z-index: 30;
+      max-width: 616px; margin: 0 auto; background: var(--surface, #1b2320); color: var(--text); border: 1px solid var(--line, rgba(255,255,255,.12));
+      border-radius: 16px; padding: 10px 12px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px;
+    }
+    body.no-session-bar .rest-bar { bottom: calc(var(--tab-h) + var(--safe-b) + 8px); }
+    .rest-bar .rest-time { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 3.6em; line-height: 1.05; }
+    .rest-bar .rest-time small { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 9em; }
+    .rest-bar .rest-meter { position: absolute; left: 12px; right: 12px; bottom: 4px; height: 3px; border-radius: 3px; background: rgba(127,127,127,.25); overflow: hidden; }
+    .rest-bar .rest-meter span { display: block; height: 100%; background: var(--accent); }
+    .rest-bar.over { border-color: var(--accent); }
+    .rest-bar .btn { min-height: 44px; padding: 0 12px; }
+    .five-day { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line, rgba(127,127,127,.2)); }
+    .five-day:first-child { border-top: 0; }
+    .five-day .reps { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+    .five-day.done .reps { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
     .tab[aria-current="page"] { color: var(--accent-text); }
 
     /* ---------- Тост с отменой ---------- */
@@ -284,12 +302,14 @@
   <div class="footer" id="footer">Версия 7 · неделя засчитывается после A и B, C — бонус · данные только на этом устройстве</div>
 </div>
 
+<div class="rest-bar" id="rest-bar" role="timer" aria-live="off" hidden></div>
 <div class="session-bar" id="session-bar"><div class="inner" id="session-inner"></div></div>
 
 <nav class="tabbar" aria-label="Разделы"><div class="inner">
   <button class="tab" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>Сегодня</button>
   <button class="tab" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>План</button>
-  <button class="tab" data-tab="bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 4h18M7 4v5M17 4v5"/><circle cx="12" cy="9" r="2.2"/><path d="M8.5 20l1.5-6.5h4L15.5 20M9 11.5l3 2 3-2"/></svg>Турник</button>
+  <button class="tab" data-tab="bar" data-bw="pullup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 4h18M7 4v5M17 4v5"/><circle cx="12" cy="9" r="2.2"/><path d="M8.5 20l1.5-6.5h4L15.5 20M9 11.5l3 2 3-2"/></svg>Подтяг.</button>
+  <button class="tab" data-tab="bar" data-bw="dips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h6M14 9h6M7 9v11M17 9v11"/><circle cx="12" cy="5" r="2"/><path d="M9.5 9.5l2.5 4 2.5-4M12 13.5V18"/></svg>Брусья</button>
   <button class="tab" data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19h16M7 16v-4M12 16V8M17 16v-7"/></svg>Прогресс</button>
   <button class="tab" data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 6.2l2.1 2.1M17.7 15.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 17.8l2.1-2.1M17.7 8.3l2.1-2.1"/></svg>Ещё</button>
 </div></nav>
@@ -395,16 +415,25 @@
     dips:   { name: 'Брусья', short: 'Dips', he: 'מקבילים' },
   };
   const BW_SRC = {
+    five: '5 подходов по убывающей от недельного максимума, 3 тренировки в неделю, тест в конце недели — распространённый формат приложений для подтягиваний и отжиманий. Проценты здесь свои и консервативные, подобраны для этого трекера (не исследование): лёгкий день ≈ 50·42·40·35·30% максимума, средний ≈ 55·47·43·40·35%, тяжёлый ≈ 60·52·48·43·40%. Далеко от отказа; тест пересчитывает следующую неделю. Уровень: практика тренера.',
     ladder: 'Лесенки (ladders): Pavel Tsatsouline, «Enter the Kettlebell!» (2006) — много подходов далеко от отказа; верхняя ступень — примерно от пятой части до половины максимума. Уровень: практика тренера, не исследование.',
     rfpp: 'Russian Fighter Pullup Program — Pavel Tsatsouline (Dragon Door): 30 дней, 5 подходов «лесенкой вниз», каждый день ещё один подход становится полным; раз в 6 дней отдых. Рассчитана на небольшой максимум. Уровень: практика тренера.',
     armstrong: 'Armstrong Pull-up Program — майор Charles Lewis Armstrong (USMC), 1990-е: 5 дней в неделю — 5 подходов на максимум, пирамида, 9 подходов с «тренировочным числом» тремя хватами, подходы до срыва, повтор самого тяжёлого дня. Уровень: практика военных и тренеров, РКИ нет.',
   };
   const BW_PROGRAMS = {
+    five:      { name: '5 подходов', sub: '3 дня в неделю в любом порядке · тест в конце недели', ex: ['pullup', 'dips'], src: 'five', weekly: true },
     ladder:    { name: 'Лесенка', sub: '3 дня в неделю · 4 недели · тест в конце', ex: ['pullup', 'dips'], src: 'ladder' },
     rfpp:      { name: 'RFPP · 30 дней', sub: '5 дней из 6 · для максимума до 20', ex: ['pullup', 'dips'], maxLimit: 20, src: 'rfpp' },
     armstrong: { name: 'Armstrong', sub: '5 дней в неделю · 4 недели · тест в конце', ex: ['pullup'], src: 'armstrong' },
   };
   const tri = n => n * (n + 1) / 2;
+  // «5 подходов»: доли недельного максимума по дням (меняются здесь)
+  const FIVE_DAYS = [
+    { name: 'Лёгкий',  pct: [.50, .42, .40, .35, .30] },
+    { name: 'Средний', pct: [.55, .47, .43, .40, .35] },
+    { name: 'Тяжёлый', pct: [.60, .52, .48, .43, .40] },
+  ];
+  const fivePlan = (M, pct) => { const out = []; pct.forEach((p, i) => { const r = Math.max(1, Math.round(M * p)); out.push(i ? Math.min(r, out[i - 1]) : r); }); return out; };
   // Верхняя ступень лесенки: при малом максимуме — половина, при большом — ~20% (5–8 повторов)
   const ladderTop = M => M <= 10 ? Math.max(2, Math.round(M / 2)) : clamp(Math.round(M * 0.2), 5, 8);
   // Базовое число лесенок: объём ≈ 2 максимума за тренировку, от 2 до 4
@@ -419,6 +448,12 @@
     M = Math.max(1, Math.round(Number(M) || 1));
     const days = [];
     const test = (week, label = 'Тест максимума') => days.push({ label, week, kind: 'test', plan: [M], rest: 0, note: 'Разминка, 3–5 минут отдыха, один подход строго: полная амплитуда, без рывков. Запиши результат — программа перестроится.', retest: true });
+    if (prog === 'five') {
+      FIVE_DAYS.forEach(fd => days.push({ label: `${fd.name} день`, week: 1, kind: 'fixed', plan: fivePlan(M, fd.pct), rest: 150, five: true, last: true,
+        note: 'Отдых между подходами — по таймеру (по умолчанию 2:30, можно продлить). Последний подход можно больше плана, но не до отказа.' }));
+      test(1, 'Тест в конце недели');
+      return days;
+    }
     if (prog === 'ladder') {
       const t = ladderTop(M), n = ladderBase(M);
       const L = k => clamp(k, 2, 6);
@@ -452,7 +487,7 @@
     return days;
   }
 
-  const BW_DEFAULT_EX = { max: 0, program: 'ladder', day: 0, block: 1, T: 0, tests: [] };
+  const BW_DEFAULT_EX = { max: 0, program: 'five', day: 0, block: 1, T: 0, tests: [], done: [], full: [] };
   const FEEDBACK = {
     // Google Form: вставь ссылку вида https://docs.google.com/forms/d/e/<ID>/viewform
     // и (по желанию) номера полей entry.XXXX для автозаполнения. Пусто → «Поделиться» / «Скопировать».
@@ -472,6 +507,9 @@
     lastAdvance: null,
     autoAssist: true,   // авто-перерасчёт ассистенса по факту выполненного
     assistProg: {},     // id → { offset | load, target, note, at }
+    // Таймер отдыха (секунды): разминка, рабочие жимов, рабочие приседа/становой, ассистенс, турник/брусья «5 подходов»
+    timers: { on: true, sound: true, warmup: 30, press: 120, lower: 150, assist: 90, bw: 150 },
+    rest: null,         // { until, total, label } — идущий отдых (переживает перезапуск)
     ui: { warmupOpen: {}, assistEdit: false, readinessOpen: null, assistInfo: {}, fb: { rating: 0, minus: '', add: '', remove: '' }, bwMaxDraft: {}, bwTest: false },
     bw: { active: 'pullup', pullup: { ...BW_DEFAULT_EX }, dips: { ...BW_DEFAULT_EX }, session: null, logs: [] },
   };
@@ -545,6 +583,8 @@
     if (isObj(raw.selected)) Object.keys(s.selected).forEach(k => { if (Array.isArray(raw.selected[k])) s.selected[k] = [...new Set(raw.selected[k].map(id => ASSIST_ALIASES[id] || id))].filter(id => ASSISTS[id]); });
     if (isObj(raw.ui)) s.ui = merge(s.ui, raw.ui);
     if (typeof raw.autoAssist === 'boolean') s.autoAssist = raw.autoAssist;
+    if (isObj(raw.timers)) Object.keys(s.timers).forEach(k => { const v = raw.timers[k]; if (typeof s.timers[k] === 'boolean' ? typeof v === 'boolean' : Number.isFinite(Number(v))) s.timers[k] = typeof s.timers[k] === 'boolean' ? v : clamp(Math.round(Number(v)), 10, 600); });
+    if (isObj(raw.rest) && Number(raw.rest.until) > Date.now() - 60000) s.rest = { until: Number(raw.rest.until), total: Number(raw.rest.total) || 0, label: String(raw.rest.label || '') };
     if (isObj(raw.assistProg)) Object.entries(raw.assistProg).forEach(([id0, v]) => { const id = ASSIST_ALIASES[id0] || id0; if (ASSISTS[id] && isObj(v)) s.assistProg[id] = clone(v); });
     s.logs = (Array.isArray(raw.logs) ? raw.logs : []).map(normalizeLog).sort((a, b) => b.finishedAt - a.finishedAt);
     // Незавершённую сессию старых версий переносим, если она была начата
@@ -569,7 +609,8 @@
       Object.keys(BW_EX).forEach(id => {
         const x = isObj(b[id]) ? b[id] : {};
         s.bw[id] = {
-          max: Math.max(0, Math.round(num(x.max))), program: BW_PROGRAMS[x.program] ? x.program : 'ladder',
+          max: Math.max(0, Math.round(num(x.max))), program: BW_PROGRAMS[x.program] ? x.program : 'five',
+          done: Array.isArray(x.done) ? x.done.map(Number).filter(n => n >= 0 && n < 3) : [], full: Array.isArray(x.full) ? x.full.map(Number).filter(n => n >= 0 && n < 3) : [],
           day: Math.max(0, Math.round(num(x.day))), block: Math.max(1, Math.round(num(x.block, 1))), T: Math.max(0, Math.round(num(x.T))),
           tests: Array.isArray(x.tests) ? x.tests.filter(t => isObj(t) && Number.isFinite(Number(t.max))) : [],
         };
@@ -939,24 +980,29 @@
   const bwDays = (id = state.bw.active) => { const x = bwX(id); return x.max ? bwPlan(x.program, x.max, x.T || armstrongT(x.max)) : []; };
   const bwSum = (kind, sets) => sets.filter(z => z.done).reduce((t, z) => t + (kind === 'ladder' ? tri(num(z.reps)) : num(z.reps)), 0);
   const bwAllowed = (prog, id, M) => BW_PROGRAMS[prog].ex.includes(id) && !(BW_PROGRAMS[prog].maxLimit && M > BW_PROGRAMS[prog].maxLimit);
-  let restUntil = 0, restTick = null;
+  const isFive = (id = state.bw.active) => bwX(id).program === 'five';
+  // «5 подходов»: следующий не сделанный день недели (0–2), после трёх — тест (3)
+  const fiveNext = x => [0, 1, 2].find(i => !(x.done || []).includes(i)) ?? 3;
+  function fiveNewWeek(x, M) { x.max = M; x.day = 0; x.done = []; x.full = []; x.block += 1; }
 
   function bwSetMax(id, M, isTest) {
     const x = bwX(id); M = Math.max(1, Math.round(num(M)));
     const had = x.max > 0;
     x.tests.unshift({ date: today(), at: Date.now(), max: M, prev: had ? x.max : null });
     x.tests = x.tests.slice(0, 60);
-    x.max = M; x.day = 0; x.T = armstrongT(M);
+    x.max = M; x.day = 0; x.T = armstrongT(M); x.done = []; x.full = [];
     if (isTest && had) x.block += 1;
     let note = '';
-    if (!bwAllowed(x.program, id, M)) { x.program = 'ladder'; note = ' · программа переключена на «Лесенку»'; }
+    if (!bwAllowed(x.program, id, M)) { x.program = 'five'; note = ' · программа переключена на «5 подходов»'; }
     if (state.bw.session && state.bw.session.ex === id) state.bw.session = null;
     return note;
   }
-  function bwStart() {
-    const id = state.bw.active, x = bwX(id), d = bwDays(id)[x.day];
+  function bwStart(pick) {
+    const id = state.bw.active, x = bwX(id);
+    const di = isFive(id) && Number.isInteger(pick) && pick >= 0 && pick < 3 ? pick : x.day;
+    const d = bwDays(id)[di];
     if (!d || d.kind === 'test' || state.bw.session) return;
-    state.bw.session = { ex: id, day: x.day, program: x.program, startedAt: Date.now(), sets: d.plan.map(r => ({ reps: r, done: false })) };
+    state.bw.session = { ex: id, day: di, program: x.program, startedAt: Date.now(), sets: d.plan.map(r => ({ reps: r, done: false })) };
     save(); render(); window.scrollTo(0, 0); toast(`${BW_EX[id].name}: ${d.label}`);
   }
   function bwFinish() {
@@ -973,18 +1019,76 @@
     if (d.grips && s.program === 'armstrong' && s.sets.length >= 9 && s.sets.slice(0, 9).every(z => z.done && num(z.reps) >= d.plan[0])) {
       x.T = (x.T || armstrongT(x.max)) + 1; msg += ` · тренировочное число → ${x.T}`;
     }
-    x.day = s.day + 1; state.bw.session = null; restUntil = 0;
+    if (s.program === 'five' && d.five) {
+      x.done = [...new Set([...(x.done || []), s.day])];
+      const full = s.sets.length >= d.plan.length && d.plan.every((r, i) => s.sets[i] && s.sets[i].done && num(s.sets[i].reps) >= r);
+      if (full) x.full = [...new Set([...(x.full || []), s.day])];
+      x.day = fiveNext(x);
+      msg += x.day === 3 ? ' · все 3 дня недели сделаны — дальше тест' : ` · дней на этой неделе: ${x.done.length} из 3`;
+    } else x.day = s.day + 1;
+    state.bw.session = null; stopRest();
     save(); render(); window.scrollTo(0, 0); toast(msg);
   }
-  function startRest(sec) {
-    restUntil = Date.now() + sec * 1000;
-    clearInterval(restTick);
-    restTick = setInterval(() => {
-      const el = $('bw-rest'); const left = Math.ceil((restUntil - Date.now()) / 1000);
-      if (left <= 0) { clearInterval(restTick); restTick = null; if (el) el.textContent = 'Отдых закончен — следующий подход'; return; }
-      if (el) el.textContent = `Отдых ${fmt(left).slice(3)}`;
-    }, 500);
+  /* ---------- Таймер отдыха (общий для штанги, ассистенса и турника) ---------- */
+  let restTick = null, audioCtx = null, restBeeped = false;
+  function unlockAudio() {
+    if (audioCtx || !state.timers.sound) return;
+    try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { audioCtx = new AC(); audioCtx.resume && audioCtx.resume(); } } catch (e) { audioCtx = null; }
   }
+  function beep() {
+    try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+    if (!state.timers.sound || !audioCtx) return;
+    try {
+      [0, .25, .5].forEach(t => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain(), at = audioCtx.currentTime + t;
+        o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.3, at + .02); g.gain.exponentialRampToValueAtTime(.0001, at + .18);
+        o.start(at); o.stop(at + .2);
+      });
+    } catch (e) {}
+  }
+  function startRest(sec, label = 'Отдых') {
+    if (!state.timers.on || !(sec > 0)) return;
+    state.rest = { until: Date.now() + sec * 1000, total: sec, label };
+    restBeeped = false; save(); drawRest();
+  }
+  function extendRest(sec) {
+    const r = state.rest; if (!r) return;
+    const base = Math.max(Date.now(), r.until);
+    r.until = base + sec * 1000; r.total = Math.max(1, Math.round((r.until - Date.now()) / 1000));
+    if (r.until > Date.now()) restBeeped = false;
+    save(); drawRest();
+  }
+  function stopRest() { state.rest = null; clearInterval(restTick); restTick = null; const el = $('rest-bar'); if (el) el.hidden = true; }
+  function drawRest() {
+    const el = $('rest-bar'), r = state.rest;
+    clearInterval(restTick); restTick = null;
+    if (!el) return;
+    if (!r) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = `<div class="rest-time" id="rest-time"></div><div class="grow"></div>
+      <button class="btn" data-action="rest-add" data-delta="30" aria-label="Продлить отдых на 30 секунд">+30 с</button>
+      <button class="btn" data-action="rest-stop" aria-label="Закрыть таймер">Готов</button>
+      <div class="rest-meter" aria-hidden="true"><span id="rest-meter"></span></div>`;
+    const upd = () => {
+      const cur = state.rest; if (!cur) return stopRest();
+      const left = Math.ceil((cur.until - Date.now()) / 1000);
+      const t = $('rest-time'), m = $('rest-meter');
+      if (left > 0) {
+        el.classList.remove('over');
+        if (t) t.innerHTML = `${fmt(left).slice(3)}<small>${esc(cur.label)}</small>`;
+        if (m) m.style.width = Math.max(0, Math.min(100, (1 - left / (cur.total || left)) * 100)) + '%';
+      } else {
+        el.classList.add('over');
+        if (!restBeeped) { restBeeped = true; beep(); }
+        if (t) t.innerHTML = `+${fmt(-left).slice(3)}<small>Пора: следующий подход</small>`;
+        if (m) m.style.width = '100%';
+        if (-left > 300) stopRest(); // через 5 минут после конца — убрать
+      }
+    };
+    upd(); restTick = setInterval(upd, 250);
+  }
+
 
   /* =====================================================================
      Отрисовка
@@ -1279,15 +1383,15 @@
   }
   function renderBar() {
     const id = state.bw.active, x = bwX(id), ex = BW_EX[id], s = state.bw.session;
-    const exChips = `<div class="chips" role="group" aria-label="Упражнение">${Object.keys(BW_EX).map(k => `<button class="chip" data-action="bw-ex" data-id="${k}" aria-pressed="${k === id}">${esc(BW_EX[k].name)}<small>${bwX(k).max ? `максимум ${bwX(k).max}` : 'не задан'}</small></button>`).join('')}</div>`;
+    const exChips = '';
     const shoulderWarn = id === 'dips' && readinessFactor(state.readiness).shoulder ? '<div class="notice warn">Плечо беспокоит (по «Готовности») — брусья сегодня лучше уменьшить или заменить.</div>' : '';
     const maxInput = (action, label, btn) => `<div class="field"><label for="bw-max">${label}</label><input id="bw-max" class="num-in" type="number" inputmode="numeric" min="1" max="150" value="${esc(state.ui.bwMaxDraft[id] || x.max || '')}" placeholder="0" data-draft="${id}"></div>
       <button class="btn primary block" data-action="${action}">${btn}</button>`;
 
     if (!x.max) {
-      $('panel-bar').innerHTML = `<article class="card"><h2>Турник и брусья</h2>${exChips}</article>
+      $('panel-bar').innerHTML = `<article class="card"><h2>${esc(ex.name)}</h2><p class="small muted">Отдельная программа, свой прогресс. Отдых между подходами — по таймеру.</p></article>
         <article class="card"><h3>${esc(ex.name)}: стартовый максимум</h3>
-          <p class="small muted">Сделай один подход строго (полная амплитуда, без рывков) и впиши результат. Приложение рассчитает программу: лесенку, RFPP или Armstrong.</p>
+          <p class="small muted">Сделай один подход строго (полная амплитуда, без рывков) и впиши результат. По умолчанию — «5 подходов»: 3 тренировки в неделю в любом порядке и тест в конце недели. Другие программы можно выбрать ниже после расчёта.</p>
           ${maxInput('bw-set-max', 'Максимум, повторов', 'Рассчитать программу')}</article>`;
       return;
     }
@@ -1311,13 +1415,27 @@
       }).join('');
       todayCard = `<article class="card"><div class="ex-head"><div><div class="ex-title">${esc(sd.label)}</div><p class="xs muted">${esc(ex.name)} · ${esc(prog.name)} · блок ${x.block}</p></div><span class="pill good">${bwSum(sd.kind, s.sets)} повт.</span></div>
         <p class="small muted">${esc(sd.note)}</p>
-        <div class="notice" id="bw-rest" aria-live="polite">${restUntil > Date.now() ? 'Отдых…' : `Отдых между подходами ≈ ${sd.rest} с`}</div>
+        <div class="notice">Отметь подход ✓ — запустится таймер отдыха (${sd.five ? fmt(state.timers.bw).slice(3) : fmt(sd.rest).slice(3)}), его можно продлить.</div>
         <div class="sets">${rows}</div>
         ${sd.open || sd.kind === 'max' || sd.kind === 'ladder' ? '<button class="btn block" data-action="bw-add">+ подход</button>' : ''}
         <button class="btn primary big block" data-action="bw-finish">Завершить и сохранить</button>
         <button class="btn danger block" data-action="bw-cancel">Отменить без сохранения</button></article>`;
     } else if (s) {
       todayCard = `<article class="card"><div class="notice warn">Идёт тренировка: ${esc(BW_EX[s.ex].name)}. Сначала заверши её.</div><button class="btn block" data-action="bw-ex" data-id="${s.ex}">Открыть</button></article>`;
+    } else if (x.program === 'five') {
+      const doneSet = x.done || [], fullSet = x.full || [];
+      const rows = days.slice(0, 3).map((dd, i) => {
+        const isDone = doneSet.includes(i);
+        return `<div class="five-day ${isDone ? 'done' : ''}"><div><div class="xs muted">${esc(dd.label)}${isDone ? (fullSet.includes(i) ? ' · сделан полностью' : ' · сделан') : ''}</div>
+          <div class="reps">${dd.plan.join(' · ')}</div><div class="xs muted">всего ${dd.plan.reduce((a, b) => a + b, 0)}</div></div>
+          ${isDone ? '<span class="pill good">✓</span>' : `<button class="btn ${i === x.day ? 'primary' : ''}" data-action="bw-start" data-day="${i}">Начать</button>`}</div>`;
+      }).join('');
+      const t = days[3];
+      todayCard = `<article class="card"><div class="row between"><h3>Неделя ${x.block}</h3><span class="pill">${doneSet.length} из 3</span></div>
+          <p class="small muted">Три тренировки в любом порядке, между ними день отдыха. Отдых между подходами — ${fmt(state.timers.bw).slice(3)} по таймеру.</p>
+          ${rows}</article>
+        ${x.day === 3 ? `<article class="card"><div class="kicker">Конец недели</div><h3>${esc(t.label)}</h3><p class="small muted">${esc(t.note)}</p>${maxInput('bw-test-save', 'Результат теста', 'Сохранить и пересчитать неделю')}
+          <button class="btn block" data-action="bw-skip-test">Без теста: ${[0, 1, 2].every(i => fullSet.includes(i)) ? `следующая неделя от ${x.max + 1}` : `повторить неделю от ${x.max}`}</button></article>` : ''}`;
     } else if (!d) {
       todayCard = `<article class="card"><h3>Программа пройдена 🎉</h3><p class="small muted">Сделай тест максимума — следующий блок рассчитается от нового результата.</p>${maxInput('bw-test-save', 'Новый максимум', 'Сохранить тест')}</article>`;
     } else if (d.kind === 'test') {
@@ -1331,14 +1449,14 @@
     }
 
     const weeks = {};
-    days.forEach((dd, i) => { (weeks[dd.week] = weeks[dd.week] || []).push([dd, i]); });
+    if (x.program !== 'five') days.forEach((dd, i) => { (weeks[dd.week] = weeks[dd.week] || []).push([dd, i]); });
     const overview = Object.keys(weeks).map(w => `<div class="bw-week"><div class="xs muted">${x.program === 'rfpp' ? `Цикл ${w}` : `Неделя ${w}`}</div>${weeks[w].map(([dd, i]) =>
       `<div class="bw-day ${i < x.day ? 'done' : ''} ${i === x.day ? 'current' : ''}"><span>${esc(dd.label.replace(/^Нед\. \d+ · /, ''))}</span><b>${esc(bwDayText(dd))}</b></div>`).join('')}</div>`).join('');
 
     const tests = x.tests.slice(0, 8).map(t => `<li>${esc(t.date)} — <b>${t.max}</b>${t.prev ? ` (${t.max - t.prev >= 0 ? '+' : ''}${t.max - t.prev})` : ''}</li>`).join('');
 
     $('panel-bar').innerHTML = `
-      <article class="card"><div class="row between"><h2>Турник и брусья</h2><span class="pill good">${esc(ex.name)} · max ${x.max}</span></div>${exChips}${shoulderWarn}</article>
+      <article class="card"><div class="row between"><h2>${esc(ex.name)}</h2><span class="pill good">максимум ${x.max}</span></div>${shoulderWarn}</article>
       ${todayCard}
       <article class="card"><h3>Программа</h3><div class="chips">${progChips}</div>
         <details class="info"><summary>Откуда программа</summary><p class="xs muted">${esc(BW_SRC[prog.src])}</p></details>
@@ -1347,7 +1465,7 @@
       <article class="card"><h3>Тест максимума</h3>
         ${state.ui.bwTest ? maxInput('bw-test-save', 'Новый максимум', 'Сохранить и пересчитать') : '<button class="btn block" data-action="bw-test-open">Внести новый максимум сейчас</button>'}
         ${tests ? `<ul class="small tests">${tests}</ul>` : ''}
-        <p class="xs muted">Тест перезапускает программу с первого дня от нового максимума.</p></article>`;
+        <p class="xs muted">${x.program === 'five' ? 'Тест пересчитывает следующую неделю от нового максимума.' : 'Тест перезапускает программу с первого дня от нового максимума.'}</p></article>`;
   }
 
   /* ---------- Ещё: הדרכה · הסבר · отзыв · данные ---------- */
@@ -1421,6 +1539,13 @@
         <button class="btn block" data-action="import">Импорт из файла</button>
         <p class="xs muted">Импорт принимает файлы версий 2–6.</p>
       </article>
+      <article class="card"><h3>Таймеры отдыха</h3>
+        <label class="switch"><span>Запускать таймер, когда отмечаю подход ✓</span><input type="checkbox" data-action="t-on" ${state.timers.on ? 'checked' : ''}></label>
+        <label class="switch"><span>Сигнал и вибрация в конце</span><input type="checkbox" data-action="t-sound" ${state.timers.sound ? 'checked' : ''}></label>
+        ${[['warmup', 'Разминочные подходы'], ['press', 'Рабочие: жим лёжа и стоя'], ['lower', 'Рабочие: присед и становая'], ['assist', 'Ассистенс'], ['bw', 'Подтягивания и брусья']].map(([k, label]) =>
+          `<div class="row between" style="margin:6px 0"><span class="small">${label}</span>${stepper('t-adj', fmt(state.timers[k]).slice(3), label, `data-id="${k}"`)}</div>`).join('')}
+        <p class="xs muted">Шаг 15 с. Во время отдыха «+30 с» продлевает, «Готов» закрывает таймер. На iPhone звук может не играть в беззвучном режиме — тогда остаётся вибрация (где поддерживается) и экран.</p>
+      </article>
       <article class="card"><h3>Авто-перерасчёт ассистенса</h3>
         <label class="switch"><span>Пересчитывать вес и повторы после каждой тренировки</span><input type="checkbox" data-action="auto-assist" ${state.autoAssist ? 'checked' : ''}></label>
         <ul class="xs muted" style="padding-left:18px;margin:8px 0">
@@ -1465,7 +1590,7 @@
 
   function renderTabs() {
     document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== state.tab; });
-    document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === state.tab ? 'page' : 'false'));
+    document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === state.tab && (!b.dataset.bw || b.dataset.bw === state.bw.active) ? 'page' : 'false'));
   }
 
   function render() {
@@ -1476,6 +1601,7 @@
     if (state.tab === 'bar') renderBar();
     if (state.tab === 'more') renderMore();
     renderSession();
+    if (state.rest && !restTick) drawRest(); else if (!state.rest && $('rest-bar')) $('rest-bar').hidden = true;
   }
 
   /* =====================================================================
@@ -1490,8 +1616,9 @@
   }
 
   document.addEventListener('click', e => {
+    unlockAudio();
     const tab = e.target.closest('[data-tab]');
-    if (tab) { state.tab = tab.dataset.tab; save(); render(); window.scrollTo(0, 0); return; }
+    if (tab) { state.tab = tab.dataset.tab; if (tab.dataset.bw && BW_EX[tab.dataset.bw]) { state.bw.active = tab.dataset.bw; state.ui.bwTest = false; } save(); render(); window.scrollTo(0, 0); return; }
     if (e.target.closest('#toast-action')) { const h = toastHandler; $('toast').classList.remove('show'); toastHandler = null; if (h) h(); return; }
     const el = e.target.closest('[data-action]');
     if (!el || el.tagName === 'INPUT') return;
@@ -1512,7 +1639,18 @@
       case 'r-shoulder': r.shoulder = clamp(num(r.shoulder) + d, 0, 10); r.setOn = today(); break;
       case 'r-done': r.setOn = today(); state.ui.readinessOpen = null; break;
       case 'r-open': state.ui.readinessOpen = true; break;
-      case 'toggle-set': { const v = sessionEntry(el.dataset.key); if (!v) return; v.done = !v.done; break; }
+      case 'toggle-set': {
+        const v = sessionEntry(el.dataset.key); if (!v) return;
+        const [part, lift, i] = el.dataset.key.split(':');
+        const was = part === 'working' ? sessionSets(lift).working[Number(i)].done : sessionSets(lift).warmup[Number(i)].done;
+        v.done = !was;
+        if (v.done) {
+          const nm = EX[lift] ? EX[lift].name : 'Разминка';
+          if (part === 'warmup') startRest(state.timers.warmup, `Разминка · ${nm}`);
+          else startRest(EX[lift] && EX[lift].kind === 'lower' ? state.timers.lower : state.timers.press, `${nm} · подход ${Number(i) + 1}`);
+        } else stopRest();
+        break;
+      }
       case 'reps': {
         const v = sessionEntry(el.dataset.key); if (!v) return;
         const [, lift, i] = el.dataset.key.split(':');
@@ -1551,7 +1689,11 @@
         const v = assistEntry(id); if (!v) return;
         const i = Number(el.dataset.i), cur = assistSets(id).list[i]; if (!cur) return;
         const x = v.set[i] = v.set[i] || {};
-        if (a === 'a-done') x.done = !cur.done; else x.reps = clamp(cur.reps + d, 0, 100);
+        if (a === 'a-done') {
+          x.done = !cur.done;
+          if (x.done) { const A = ASSISTS[id]; startRest(A.base && (A.reps || 8) <= 5 ? state.timers.press : state.timers.assist, `${A.name} · подход ${i + 1}`); }
+          else stopRest();
+        } else x.reps = clamp(cur.reps + d, 0, 100);
         break;
       }
       case 'tm': state.tm[id] = Math.max(0, round(num(state.tm[id]) + d * 2.5)); break;
@@ -1590,20 +1732,31 @@
         const x = bwX();
         if (id === x.program || !bwAllowed(id, state.bw.active, x.max)) return;
         if (state.bw.session && state.bw.session.ex === state.bw.active) { toast('Сначала заверши тренировку'); return; }
-        if (x.day > 0 && !confirm(`Сменить программу на «${BW_PROGRAMS[id].name}»? Начнётся с первого дня.`)) return;
-        x.program = id; x.day = 0; break;
+        if ((x.day > 0 || (x.done || []).length) && !confirm(`Сменить программу на «${BW_PROGRAMS[id].name}»? Начнётся с первого дня.`)) return;
+        x.program = id; x.day = 0; x.done = []; x.full = []; break;
       }
-      case 'bw-start': return bwStart();
+      case 'bw-start': return bwStart(el.dataset.day != null ? Number(el.dataset.day) : undefined);
+      case 'bw-skip-test': {
+        const x = bwX(); if (!isFive() || x.day !== 3) return;
+        const all = [0, 1, 2].every(i => (x.full || []).includes(i));
+        const M = x.max + (all ? 1 : 0);
+        fiveNewWeek(x, M);
+        save(); render(); toast(all ? `Без теста: все 3 дня выполнены полностью → расчёт от ${M}` : `Без теста: не все подходы выполнены → неделя повторяется от ${M}`); return;
+      }
+      case 'rest-add': extendRest(d || 30); return;
+      case 'rest-stop': stopRest(); save(); return;
+      case 't-adj': { const k = el.dataset.id; if (!(k in state.timers) || typeof state.timers[k] !== 'number') return; state.timers[k] = clamp(state.timers[k] + d * 15, 15, 600); break; }
       case 'bw-del-log': if (!confirm('Удалить эту запись?')) return; state.bw.logs = state.bw.logs.filter(l => l.id !== id); break;
       case 'bw-finish': return bwFinish();
-      case 'bw-cancel': if (!confirm('Отменить тренировку без сохранения?')) return; state.bw.session = null; restUntil = 0; break;
+      case 'bw-cancel': if (!confirm('Отменить тренировку без сохранения?')) return; state.bw.session = null; stopRest(); break;
       case 'bw-skip': { const x = bwX(); x.day = Math.min(bwDays().length, x.day + 1); break; }
       case 'bw-back': { const x = bwX(); x.day = Math.max(0, x.day - 1); break; }
       case 'bw-done': {
         const s = state.bw.session; if (!s) return;
         const z = s.sets[Number(el.dataset.i)]; if (!z) return;
         z.done = !z.done;
-        if (z.done) { const d = bwDays(s.ex)[s.day]; if (d && d.rest) startRest(d.rest); }
+        if (z.done) { const d = bwDays(s.ex)[s.day]; if (d && (d.five || d.rest)) startRest(d.five ? state.timers.bw : d.rest, `${BW_EX[s.ex].name} · подход ${Number(el.dataset.i) + 1}`); }
+        else stopRest();
         break;
       }
       case 'bw-add': { const s = state.bw.session; if (!s) return; const last = s.sets[s.sets.length - 1]; s.sets.push({ reps: last ? last.reps : 1, done: false }); break; }
@@ -1637,6 +1790,10 @@
   document.addEventListener('change', e => {
     const el = e.target;
     if (el.dataset.action === 'bw-reps') { render(); return; }
+    if (el.dataset.action === 't-on' || el.dataset.action === 't-sound') {
+      const k = el.dataset.action === 't-on' ? 'on' : 'sound';
+      state.timers[k] = el.checked; if (k === 'on' && !el.checked) stopRest(); save(); return;
+    }
     if (el.dataset.action === 'auto-assist') { state.autoAssist = el.checked; save(); render(); toast(el.checked ? 'Авто-перерасчёт включён' : 'Авто-перерасчёт выключен'); return; }
     if (el.dataset.action === 'r-shift') { state.readiness.longShift = el.checked; state.readiness.setOn = today(); save(); render(); return; }
     if (el.id === 'import-file' && el.files && el.files[0]) {
@@ -1662,7 +1819,7 @@
   }
 
   // Таймер продолжает считать после возврата в приложение
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderSession(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderSession(); if (state.rest) drawRest(); } });
 
   /* Старт */
   if (BAR_ONLY && !['bar', 'progress', 'more'].includes(state.tab)) state.tab = 'bar';
@@ -1682,7 +1839,7 @@
   });
 
   // Для автотестов
-  window.__tracker = { get state() { return state; }, weekComplete: (w) => weekComplete(state, state.cycle, w), cycleStats: () => cycleStats(state), bwPlan, ladderTop, ladderBase, armstrongT, evaluateAssist, assistPlan, assistTarget, ASSISTS, AUTO };
+  window.__tracker = { get state() { return state; }, weekComplete: (w) => weekComplete(state, state.cycle, w), cycleStats: () => cycleStats(state), bwPlan, ladderTop, ladderBase, armstrongT, evaluateAssist, assistPlan, assistTarget, ASSISTS, AUTO, fivePlan, FIVE_DAYS, startRest, stopRest, extendRest };
 })();
 </script>
 </body>
