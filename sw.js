@@ -1,7 +1,7 @@
-// Силовой контур · service worker v5
+// Силовой контур · service worker v7
 // Новое имя кэша → телефон получит обновлённую версию и удалит старый кэш.
-const CACHE_NAME = 'silovoy-kontur-v5';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.svg', './icon-512.svg'];
+const CACHE_NAME = 'silovoy-kontur-v7';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.svg', './icon-512.svg', './bar.webmanifest', './icon-bar.svg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
