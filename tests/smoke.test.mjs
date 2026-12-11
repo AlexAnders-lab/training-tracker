@@ -41,11 +41,19 @@ function doWorkout(w, d) {
   click(w, d.querySelector('[data-tab="today"]'));
   click(w, d.querySelector('[data-action="r-done"]'));
   click(w, d.querySelector('[data-action="start"]'));
-  for (let guard = 0; guard < 80; guard++) {
-    const next = $$(d, '[data-action="toggle-set"]').find(b => !b.closest('.set')?.classList.contains('done'));
-    if (!next) break; click(w, next);
-  }
+  markAll(w, d);
   click(w, d.querySelector('[data-action="finish"]'));
+}
+// Отмечает все подходы всех движений (в v10.1 движения на вкладках)
+function markAll(w, d) {
+  const tabs = $$(d, '[data-action="lift-tab"]').map(b => b.dataset.id);
+  for (const id of (tabs.length ? tabs : [null])) {
+    if (id) click(w, d.querySelector(`[data-action="lift-tab"][data-id="${id}"]`));
+    for (let guard = 0; guard < 80; guard++) {
+      const next = $$(d, '[data-action="toggle-set"]').find(b => !b.closest('.set')?.classList.contains('done'));
+      if (!next) break; click(w, next);
+    }
+  }
 }
 
 // ---------- 1. Загрузка и все вкладки ----------
@@ -94,10 +102,9 @@ let savedState = null;
   click(w, start);
   ok(d.querySelector('[data-action="finish"]'), 'после старта есть «Завершить»');
   // отмечаем все основные подходы (каждый раз ищем заново: DOM перерисовывается)
-  for (let guard = 0; guard < 80; guard++) {
-    const next = $$(d, '[data-action="toggle-set"]').find(b => !b.closest('.set')?.classList.contains('done') && b.getAttribute('aria-pressed') !== 'true');
-    if (!next) break; click(w, next);
-  }
+  markAll(w, d);
+  const st0 = JSON.parse(w.localStorage.getItem('silovoy-kontur-v5'));
+  ok(Object.values(st0.session.working).filter(v => v.done).length === 6, 'отмечены все 6 рабочих подходов обоих движений');
   const doneSets = $$(d, '[data-action="toggle-set"]').filter(b => b.closest('.set')?.classList.contains('done') || b.getAttribute('aria-pressed') === 'true');
   ok(doneSets.length >= 3, `отмечены подходы: ${doneSets.length}`);
   const plus = d.querySelector('[data-action="reps"][data-delta="1"]');
@@ -146,7 +153,10 @@ console.log('4. перезагрузка с данными, план, день B
 console.log('5. турник/брусья');
 for (const bw of ['pullup', 'dips']) {
   const { w, d, errors } = boot();
-  click(w, d.querySelector(`.tabbar [data-bw="${bw}"]`));
+  const tab = d.querySelector(`.tabbar [data-bw="${bw}"]`) || d.querySelector('.tabbar [data-tab="bar"]');
+  click(w, tab);
+  const sw = d.querySelector(`#panel-bar [data-action="bw-ex"][data-id="${bw}"]`);
+  if (sw) { click(w, sw); ok(d.querySelector(`#panel-bar [data-action="bw-ex"][data-id="${bw}"]`).getAttribute('aria-pressed') === 'true', `${bw}: переключатель выбран`); }
   ok(d.getElementById('panel-bar').textContent.length > 50, `${bw}: панель отрисована`);
   ok(errors.length === 0, `${bw}: нет ошибок JS: ` + errors.join(' | '));
   w.close();
@@ -167,8 +177,9 @@ const ver = (html.match(/APP_VERSION = '([\d.]+)'/) || [])[1];
 console.log('7. версия ' + ver);
 const sw = readFileSync(join(root, 'sw.js'), 'utf8');
 const major = String(ver).split('.')[0];
-ok(sw.includes(`silovoy-kontur-v${major}'`), 'sw.js: CACHE_NAME совпадает с версией');
-ok(sw.includes(`i18n.js?v=${major}`) && html.includes(`i18n.js?v=${major}`), 'i18n.js?v= совпадает в index.html и sw.js');
+const vTag = Number(ver) >= 10.1 ? ver : major;
+ok(sw.includes(`silovoy-kontur-v${vTag}'`), 'sw.js: CACHE_NAME совпадает с версией ' + vTag);
+ok(sw.includes(`i18n.js?v=${vTag}'`) && html.includes(`i18n.js?v=${vTag}"`), 'i18n.js?v= совпадает в index.html и sw.js');
 if (Number(major) >= 10) {
   const { w, d, errors } = boot();
   click(w, d.querySelector('[data-action="lang"][data-lang="ru"]'));
@@ -176,7 +187,7 @@ if (Number(major) >= 10) {
   click(w, d.querySelector('[data-action="r-done"]'));
   click(w, d.querySelector('[data-action="start"]'));
   ok($$(d, '.plates .plate').length > 0, 'есть схема блинов');
-  ok(/на сторону/i.test(d.querySelector('main').textContent), 'есть подпись «на сторону»');
+  ok(/сторон/i.test(d.querySelector('main').textContent), 'есть подпись про сторону грифа');
   ok(!/1,3(?!\d)|1\.3(?!\d)/.test($$(d, '.plate-note').map(x => x.textContent).join(' ')), 'блин 1,25 не округляется до 1,3');
   // блины для ровных весов
   const plates = w.__plates || null;
@@ -190,10 +201,40 @@ if (Number(major) >= 10) {
   click(w, d.querySelector('[data-action="lang"][data-lang="he"]'));
   click(w, d.querySelector('[data-tab="today"]'));
   ok(d.documentElement.dir === 'rtl' && $$(d, '.plates .plate').length > 0, 'иврит: схема блинов на месте');
-  const left = (d.querySelector('main').textContent.match(/.{0,40}на сторону.{0,40}/i) || [''])[0];
+  const left = (d.querySelector('main').textContent.match(/.{0,40}сторон.{0,40}/i) || [''])[0];
   ok(!left, 'иврит: «на сторону» переведено: ' + left);
   ok(errors.length === 0, 'v10: нет ошибок JS: ' + errors.join(' | '));
   w.close();
+}
+
+if (Number(ver) >= 10.1) {
+  console.log('8. v10.1: как в макете');
+  const { w, d, errors } = boot();
+  click(w, d.querySelector('[data-action="lang"][data-lang="ru"]'));
+  ok(/color-scheme:\s*light;/.test(html) && !/prefers-color-scheme: dark\)\s*\{\s*:root/.test(html), 'тема всегда светлая');
+  ok($$(d, '.tabbar [data-tab]').length === 5, '5 вкладок: ' + $$(d, '.tabbar [data-tab]').map(b => b.textContent.trim()).join(', '));
+  ok(d.querySelector('.tabbar [data-tab="bar"] span').textContent === 'Турник', 'вкладка «Турник»');
+  ok(d.querySelector('#title .wk-big').textContent === '1', 'крупный номер недели');
+  ok($$(d, '#panel-today .lift-card').length === 2, 'на «Сегодня» карточка на каждое движение');
+  ok($$(d, '#panel-today .lift-card .plates.mid').length === 2, 'в карточках схема блинов');
+  ok(/TM \d/.test(d.querySelector('#panel-today .lift-card').textContent), 'в карточке TM');
+  click(w, d.querySelector('[data-action="r-done"]'));
+  ok(d.querySelector('.readiness [data-action="r-open"]'), 'готовность свёрнута, кнопка «Изменить»');
+  click(w, d.querySelector('[data-action="start"]'));
+  ok($$(d, '.lift-tab').length === 2, 'вкладки движений в тренировке');
+  ok($$(d, '#panel-today .ex-title').length === 1, 'показано одно движение');
+  const l1 = d.querySelector('.cur-set .cur-load').textContent;
+  click(w, d.querySelector('[data-action="toggle-set"]'));
+  const l2 = d.querySelector('.cur-set .cur-load').textContent;
+  ok(l1 !== l2, `текущий подход сменился после отметки: ${l1} → ${l2}`);
+  ok($$(d, '.cur-set .plates.big .plate').length > 0 || /гриф/i.test(d.querySelector('.cur-set').textContent), 'крупная схема текущего подхода');
+  click(w, $$(d, '.lift-tab')[1]);
+  ok($$(d, '.lift-tab')[1].getAttribute('aria-selected') === 'true', 'вторая вкладка движения выбрана');
+  ok(errors.length === 0, 'v10.1: нет ошибок JS: ' + errors.join(' | '));
+  w.close();
+  const b = boot('?app=bar');
+  ok($$(b.d, '.tabbar [data-bw]').length === 2, 'приложение «Турник» сохранило две вкладки');
+  b.w.close();
 }
 
 console.log(`\n${passes} проверок прошло, ${failures} не прошло`);
