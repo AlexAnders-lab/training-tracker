@@ -1,0 +1,7 @@
+{
+  "name": "training-tracker-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node smoke.test.mjs" },
+  "devDependencies": { "jsdom": "^25.0.1" }
+}
