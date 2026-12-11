@@ -178,7 +178,7 @@ console.log('7. версия ' + ver);
 const sw = readFileSync(join(root, 'sw.js'), 'utf8');
 const major = String(ver).split('.')[0];
 const vTag = Number(ver) >= 10.1 ? ver : major;
-ok(sw.includes(`silovoy-kontur-v${vTag}'`), 'sw.js: CACHE_NAME совпадает с версией ' + vTag);
+ok((sw.includes(`silovoy-kontur-v${vTag}'`) || sw.includes(`training-tracker-v${vTag}'`)), 'sw.js: CACHE_NAME совпадает с версией ' + vTag);
 ok(sw.includes(`i18n.js?v=${vTag}'`) && html.includes(`i18n.js?v=${vTag}"`), 'i18n.js?v= совпадает в index.html и sw.js');
 if (Number(major) >= 10) {
   const { w, d, errors } = boot();
@@ -268,7 +268,7 @@ if (Number(ver) >= 10.3) {
   const s3 = tr.plannedSets('squat', 3).map(x => x.reps).join('/');
   ok(s3 === '5/3/1', '3-я неделя 5/3/1: 5/3/1+, а не 5/5/5+: ' + s3);
   ok(tr.plannedSets('squat', 3)[2].amrap, '3-я неделя: последний подход «+»');
-  ok(d.getElementById('kicker').textContent === 'Силовой контур · 5/3/1' && d.title === 'Силовой контур · 5/3/1', 'шапка: Силовой контур · 5/3/1');
+  ok(d.getElementById('kicker').textContent === 'TrainingTracker · 5/3/1' && d.title === 'TrainingTracker · 5/3/1', 'шапка: TrainingTracker · 5/3/1');
   // оговорка перед первой тренировкой
   ok(!!d.querySelector('.disclaimer-card'), 'на «Сегодня» есть оговорка перед первой тренировкой');
   click(w, d.querySelector('[data-action="disc-ok"]'));
@@ -303,7 +303,8 @@ if (Number(ver) >= 10.3) {
   ok(tr.state.scheme === '5x5' && p.length === 5 && p.every(x => x.reps === 5 && !x.amrap), '5×5: пять подходов по 5');
   ok(Math.abs(p[0].load - tm * 0.8) <= 2.5, `5×5, неделя 1: ≈80% TM (${p[0].load} от ${tm})`);
   ok($$(d, '[data-panel="plan"] thead th').length === 6, 'таблица плана: 5 колонок подходов');
-  ok(d.getElementById('kicker').textContent === 'Силовой контур · 5×5', 'шапка: Силовой контур · 5×5');
+  ok(d.getElementById('kicker').textContent === 'TrainingTracker · 5×5', 'шапка: TrainingTracker · 5×5');
+  ok(!/Силовой контур|Strength Circuit|מעגל כוח|دائرة القوة/.test(html + i18n + readFileSync(join(root, 'install.html'), 'utf8') + readFileSync(join(root, 'manifest.webmanifest'), 'utf8')), 'старое название нигде не осталось');
   click(w, d.querySelector('[data-action="scheme"][data-id="3x3"]'));
   p = tr.plannedSets('squat', 3);
   ok(p.length === 3 && p.every(x => x.reps === 3) && Math.abs(p[0].load - tm * 0.925) <= 2.5, `3×3, неделя 3: 3×3 при 92,5% TM (${p[0].load})`);
