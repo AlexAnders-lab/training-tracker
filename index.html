@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#17191c" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#e9eae6" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#e9eae6" media="(prefers-color-scheme: light)">
   <meta name="color-scheme" content="light dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,7 +22,7 @@
     @font-face { font-family: 'Rubik'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(./fonts/rubik-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
     @font-face { font-family: 'Rubik'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(./fonts/rubik-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
     :root {
-      color-scheme: light dark;
+      color-scheme: light;
       --bg: #e9eae6;
       --surface: #ffffff;
       --surface2: #f4f5f2;
@@ -44,33 +44,10 @@
       --p25: #c8102e; --p20: #1f4fb8; --p15: #e3b000; --p10: #1e8a4c; --p5: #ffffff; --p5-line: #9aa0a6; --p2: #2b2b2b; --p1: #a9aeb3;
       --sleeve: #8d939a;
       --c-squat: #c8102e; --c-bench: #1f4fb8; --c-deadlift: #b58900; --c-press: #1e8a4c;
+      --ok: #1e8a4c;
       --tab-h: 56px;
       --sess-h: 76px;
       --safe-b: env(safe-area-inset-bottom, 0px);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #17191c;
-        --surface: #22252a;
-        --surface2: #2b2f35;
-        --line: #3a3f46;
-        --text: #eef0f1;
-        --muted: #a9b0b8;
-        --accent: #eef0f1;
-        --accent-ink: #17191c;
-        --accent-soft: #24324f;
-        --accent-text: #8fb1ff;
-        --blue: #8fb1ff;
-        --warn: #f2bc66;
-        --warn-soft: #3a2f1a;
-        --danger: #f08a82;
-        --danger-soft: #3b1f1d;
-        --bonus: #b6a8ff;
-        --bonus-soft: #2a2545;
-        --shadow: 0 1px 2px #00000040, 0 8px 24px #00000033;
-        --p2: #4a4f56; --sleeve: #6b727a;
-        --c-squat: #f0606f; --c-bench: #8fb1ff; --c-deadlift: #e0b93a; --c-press: #5cc48a;
-      }
     }
 
     /* ---------- База и типографика (rem → растёт с размером текста) ---------- */
@@ -333,7 +310,6 @@
     .kicker { color: var(--accent-text); letter-spacing: .1em; }
     :focus-visible { outline-color: var(--blue); }
     .card { border-radius: 20px; box-shadow: none; border-color: transparent; }
-    @media (prefers-color-scheme: dark) { .card { border-color: var(--line); } }
     .btn { border-radius: 14px; font-weight: 600; }
     .btn.primary { font-weight: 700; }
     .pill.good { background: var(--accent-soft); color: var(--accent-text); }
@@ -420,6 +396,101 @@
     .set-plan .plates.mini { margin-top: 4px; }
     .plan-lift { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--line); }
     .plan-lift:first-of-type { border-top: 0; }
+    /* =====================================================================
+       v10.1: ближе к макету «Плита»
+       ===================================================================== */
+    .top { margin: 4px 4px 14px; }
+    .top h1 { display: flex; align-items: baseline; gap: 8px; font-size: 1.25rem; margin-top: 8px; }
+    .wk-big { font-size: 2.75rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .weekbar { gap: 3px; margin-top: 10px; }
+    .weekbar .seg { height: 8px; border-radius: 2px; }
+    .meter-legend { display: none; }
+    .status-line { margin-top: 10px; font-size: .875rem; }
+    .card > h2 + *, .card > h3 + * { margin-top: 10px; }
+
+    /* День A/B/C — компактные кнопки, выбранный в рамке */
+    .days { gap: 8px; }
+    .day { min-height: 0; padding: 10px 6px; align-items: center; justify-content: center; text-align: center; background: var(--surface); border: 2px solid var(--line); border-radius: 16px; }
+    .day b { font-size: 1.375rem; line-height: 1.1; }
+    .day span { font-size: .8125rem; line-height: 1.25; }
+    .day.active { background: var(--surface); color: var(--text); border-color: var(--text); }
+    .day.active span { opacity: 1; color: var(--muted); }
+
+    /* Готовность — кольцо, сводка и «Изменить» в одной строке */
+    .ready-head { gap: 12px; }
+    .ready-badge { width: 52px; height: 52px; border: 6px solid var(--ok); font-size: .75rem; font-weight: 700; }
+    .ready-title { font-size: 1.0625rem; }
+    .ready-head .btn { flex: none; }
+
+    /* Карточка движения на «Сегодня» */
+    .lift-card h2 { font-size: 1.25rem; }
+    .lift-main { display: flex; align-items: center; gap: 14px; }
+    .lift-load { font-size: 2.125rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .lift-load small { font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+    .lift-main .plate-note { margin-top: 4px; }
+    .plates.mid { min-height: 64px; gap: 1px; }
+    .plates.mid .plate.p25, .plates.mid .plate.p20 { height: 64px; } .plates.mid .plate.p25 { width: 12px; } .plates.mid .plate.p20 { width: 11px; }
+    .plates.mid .plate.p15 { width: 10px; height: 56px; } .plates.mid .plate.p10 { width: 9px; height: 48px; }
+    .plates.mid .plate.p5 { width: 7px; height: 36px; } .plates.mid .plate.p2 { width: 6px; height: 28px; } .plates.mid .plate.p1 { width: 5px; height: 22px; }
+    .plates.mid .sleeve { width: 22px; height: 7px; } .plates.mid .collar { width: 5px; height: 20px; } .plates.mid .tip { width: 8px; height: 7px; }
+    .mini-list { display: grid; }
+    .mini-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: .9375rem; }
+    .mini-row:first-child { border-top: 0; }
+    .mini-row > span:last-child { text-align: end; }
+    .kbs { display: inline-flex; align-items: flex-end; gap: 4px; flex: none; }
+    .kb { width: 30px; height: 34px; border-radius: 14px 14px 10px 10px; background: var(--text); color: #fff; font-size: .75rem; font-weight: 700; display: inline-flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; }
+    .kb.light { width: 24px; height: 27px; border-radius: 12px 12px 8px 8px; background: var(--muted); font-size: .6875rem; padding-bottom: 3px; }
+    .kbs b { font-size: 1.25rem; margin-inline-start: 6px; align-self: center; }
+
+    /* Тренировка: вкладки движений, текущий подход крупно */
+    .lift-tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 12px; scrollbar-width: none; }
+    .lift-tab { flex: none; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; }
+    .lift-tab span { font-weight: 500; opacity: .75; }
+    .lift-tab[aria-selected="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
+    .cur-set { display: grid; justify-items: center; gap: 6px; background: var(--surface2); border-radius: 20px; padding: 16px 12px; }
+    .cur-load { font-size: 4rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .cur-load small { font-size: 1.375rem; font-weight: 700; letter-spacing: 0; }
+    .plates.big { min-height: 112px; gap: 2px; }
+    .plates.big .plate { display: flex; align-items: center; justify-content: center; color: #fff; font-size: .6875rem; font-weight: 700; overflow: hidden; }
+    .plates.big .plate.p25, .plates.big .plate.p20 { height: 112px; } .plates.big .plate.p25 { width: 28px; } .plates.big .plate.p20 { width: 26px; }
+    .plates.big .plate.p15 { width: 24px; height: 100px; color: var(--text); } .plates.big .plate.p10 { width: 22px; height: 84px; }
+    .plates.big .plate.p5 { width: 18px; height: 60px; color: var(--text); } .plates.big .plate.p2 { width: 15px; height: 46px; font-size: .5625rem; writing-mode: vertical-rl; }
+    .plates.big .plate.p1 { width: 13px; height: 36px; font-size: .5rem; color: var(--text); writing-mode: vertical-rl; }
+    .plates.big .sleeve { width: 56px; height: 10px; } .plates.big .collar { width: 8px; height: 30px; } .plates.big .tip { width: 18px; height: 10px; }
+    .card .sets { gap: 0; }
+    .set { grid-template-columns: 1fr auto 48px; background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 8px 0; }
+    .sets .set:first-child { border-top: 0; }
+    .set.done { background: transparent; }
+    .set-plan span { font-size: .8125rem; color: var(--muted); }
+    .set-plan b { font-size: 1.125rem; font-weight: 700; }
+    .set-plan b i { font-style: normal; font-weight: 500; color: var(--muted); }
+    .check { width: 44px; height: 44px; }
+
+    /* Таймер отдыха — синяя плашка */
+    .rest-bar { background: var(--blue); color: #fff; border-color: transparent; }
+    .rest-bar .rest-time small { color: #ffffffd0; }
+    .rest-bar .btn { background: #ffffff33; color: #fff; border: 0; }
+    .rest-bar .btn[data-action="rest-stop"] { background: #fff; color: var(--blue); }
+    .rest-bar .rest-meter { background: #ffffff40; }
+    .rest-bar .rest-meter span { background: #fff; }
+    .rest-bar.over { background: var(--text); border-color: transparent; }
+
+    /* Прогресс: крупные числа цикла */
+    .bignums { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .bignums strong { display: block; font-size: 1.75rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .bignums span { font-size: .8125rem; color: var(--muted); }
+
+    /* Турник: переключатель подтягивания / брусья */
+    .seg-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 14px; background: var(--surface); }
+    .seg-switch button { min-height: 44px; border: 0; border-radius: 10px; background: transparent; font-weight: 700; color: var(--muted); }
+    .seg-switch button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
+
+    /* Нижние вкладки — текстом, как в макете */
+    .tabbar { background: var(--surface); }
+    .tabbar .inner { grid-template-columns: repeat(5, 1fr); }
+    .tab svg { display: none; }
+    .tab { font-size: .875rem; font-weight: 600; letter-spacing: 0; }
+    .tab[aria-current="page"] { font-weight: 700; }
   </style>
 </head>
 <body>
@@ -433,12 +504,12 @@
         <button type="button" data-action="lang" data-lang="ar" lang="ar" aria-label="العربية">AR</button>
       </div></div>
     <h1 id="title">Неделя 1 из 12</h1>
-    <p class="status-line" id="status-line"></p>
     <div class="meter" id="meter" aria-hidden="true">
       <div class="meter-bar"><span id="meter-fill" style="width:0%"></span></div>
       <div class="weekbar" id="weekbar"></div>
       <div class="meter-legend"><span id="meter-main"></span><span id="meter-bonus"></span></div>
     </div>
+    <p class="status-line" id="status-line"></p>
   </header>
 
   <main>
@@ -467,7 +538,7 @@
 <input type="file" id="import-file" accept="application/json,.json" hidden>
 <div class="sheet-wrap" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" id="sheet-body"></div></div>
 
-<script src="i18n.js?v=10"></script>
+<script src="i18n.js?v=10.1"></script>
 <script>
 (() => {
   'use strict';
@@ -533,6 +604,9 @@
     $id('touch-icon').href = 'icon-bar.svg';
     document.querySelectorAll('[data-tab="today"], [data-tab="plan"]').forEach(b => b.remove());
     document.documentElement.classList.add('bar-only');
+  } else {
+    document.querySelectorAll('.tabbar [data-bw="dips"]').forEach(b => b.remove());
+    document.querySelectorAll('.tabbar [data-bw="pullup"]').forEach(b => { b.removeAttribute('data-bw'); const t = b.querySelector('span'); if (t) { t.dataset.i18n = 'Турник'; t.textContent = 'Турник'; } });
   }
   function $id(x) { return document.getElementById(x); }
 
@@ -800,7 +874,7 @@
     formUrl: '',
     fields: { rating: '', minus: '', add: '', remove: '', meta: '' },
   };
-  const APP_VERSION = '10.0';
+  const APP_VERSION = '10.1';
 
   // Справочники → живые переводы
   loc(EX, ['name']); loc(DAYS, ['title', 'place', 'sub', 'short']); locMap(LEVELS); locMap(SRC);
@@ -1496,6 +1570,19 @@
     return `<div class="plate-hero"><div class="row between"><div class="load">${kg(load)}<small>${T('кг')}</small></div>${caption ? `<span class="small muted">${caption}</span>` : ''}</div>
       ${plateStrip(load, 'big')}<div class="plate-note">${esc(plateText(load))} · ${T('гриф {0} кг', [BAR_KG])}</div></div>`;
   }
+  // Текущий подход: первый не отмеченный (сначала разминка, потом рабочие)
+  function curSetCard(id, sets) {
+    const list = [...sets.warmup.map((x, i) => ({ ...x, part: 'warmup', i })), ...sets.working.map((x, i) => ({ ...x, part: 'working', i }))];
+    const nx = list.find(x => !x.done);
+    const x = nx || list[list.length - 1];
+    if (!x) return '';
+    const lbl = !nx ? T('Все подходы отмечены') : x.part === 'warmup' ? T('Разминка {0} · {1}', [x.i + 1, x.label]) : T('Рабочий {0} · {1}%', [x.i + 1, x.percent]);
+    const ps = platesFor(x.load);
+    return `<div class="cur-set"><span class="small muted">${esc(lbl)}</span>
+      <div class="cur-load">${kg(x.load)}<small> ${T('кг')}${x.reps ? ` × ${x.reps}${x.amrap ? '+' : ''}` : ''}</small></div>
+      <div class="plates big" role="img" aria-label="${esc(plateText(x.load))}"><span class="sleeve"></span><span class="collar"></span>${ps.map(p => `<span class="plate ${PLATE_CLS[p]}">${new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(p)}</span>`).join('')}<span class="tip"></span></div>
+      <span class="small muted">${num(x.load) <= BAR_KG ? T('Только гриф') : T('на каждую сторону грифа {0} кг', [BAR_KG])}</span></div>`;
+  }
   const LIFT_COLOR = { squat: 'var(--c-squat)', bench: 'var(--c-bench)', deadlift: 'var(--c-deadlift)', press: 'var(--c-press)' };
 
   function renderHeader() {
@@ -1509,7 +1596,8 @@
     }
     const st = cycleStats(state);
     const wave = waveOf(state.week);
-    $('title').textContent = `${T('Неделя {0} из {1}', [state.week, TOTAL_WEEKS])}`;
+    $('title').innerHTML = `<span class="wk-big">${state.week}</span><span>${T('неделя из {0}', [TOTAL_WEEKS])}</span>`;
+    $('title').setAttribute('aria-label', T('Неделя {0} из {1}', [state.week, TOTAL_WEEKS]));
     const s = state.session;
     $('status-line').textContent = (s ? (s.status === 'running' ? `${T('Идёт тренировка {0}', [s.workout])}` : `${T('Пауза · тренировка {0}', [s.workout])}`) : `${T('{0} · следующая: {1}', [WAVE_NAMES[wave], nextWorkout(state)])}`) + (state.cycle > 1 ? ` ${T('· цикл {0}', [state.cycle])}` : '');
     $('meter-fill').style.width = Math.min(100, st.main / st.required * 100) + '%';
@@ -1537,8 +1625,10 @@
     return `<article class="card readiness ${low ? 'state-low' : 'state-ok'}" aria-labelledby="ready-title">
       <div class="ready-head">
         <div class="ready-badge" aria-hidden="true">${badge}</div>
-        <div class="grow"><div class="ready-title" id="ready-title">${esc(title)}</div><p class="small muted">${esc(why)}</p></div>
+        <div class="grow"><div class="ready-title" id="ready-title">${esc(title)}</div><p class="small muted">${esc(open ? why : summary)}</p></div>
+        ${open ? '' : `<button class="btn" data-action="r-open">${T('Изменить')}</button>`}
       </div>
+      ${!open && low ? `<p class="xs muted">${esc(why)}</p>` : ''}
       ${open ? `<div class="fields">
           <div class="field"><label>${T('Сон, часов')}</label>${stepper('r-sleep', kg(r.sleep), T('Сон'))}</div>
           <div class="field"><label>${T('Усталость 0–10')}</label>${stepper('r-fatigue', r.fatigue, T('Усталость'))}</div>
@@ -1546,7 +1636,7 @@
           <label class="switch"><span>${T('Длинная смена / мало восстановления')}</span><input type="checkbox" data-action="r-shift" ${r.longShift ? 'checked' : ''}></label>
           <button class="btn primary block" data-action="r-done">${T('Готово')}</button>
         </div>`
-      : `<div class="row between"><span class="small muted">${esc(summary)}</span><button class="btn" data-action="r-open">${T('Изменить')}</button></div>`}
+      : ''}
     </article>`;
   }
 
@@ -1563,7 +1653,7 @@
       const active = (state.session ? state.session.workout : state.workout) === d;
       const label = d === 'C' ? (done ? T('бонус ✓') : T('бонус')) : (done ? T('сделано') : DAYS[d].place);
       return `<button class="day ${done ? 'done' : ''} ${active ? 'active' : ''} ${d === 'C' ? 'optional' : ''}" data-action="pick-day" data-day="${d}" aria-pressed="${active}">
-        <b>${d}</b><span>${esc(DAYS[d].sub.split(' — ')[0])}</span><span>${label}</span></button>`;
+        <b>${d}</b><span>${esc(DAYS[d].sub.split(' — ')[0])}</span><span class="sr-only">${label}</span></button>`;
     };
     let extra = '';
     const prev = w - 1;
@@ -1585,8 +1675,8 @@
   function setRow(part, id, i, x) {
     const k = `${part}:${id}:${i}`;
     const plan = part === 'warmup'
-      ? `<span>${esc(x.label)}</span><b>${id === 'general' ? `${T('сет {0}', [i + 1])}` : `${T('{0} кг × {1}', [kg(x.load), x.reps])}`}</b>${id === 'general' ? '' : plateStrip(x.load)}`
-      : `<span>${T('{0}% · план {1}{2}', [x.percent, x.reps, x.amrap ? '+' : ''])}</span><b>${T('{0} кг', [kg(x.load)])}</b>${x.amrap ? `<span class="amrap">${T('можно больше')}</span>` : ''}${plateStrip(x.load)}`;
+      ? `<span>${T('Разминка {0} · {1}', [i + 1, x.label])}</span><b>${id === 'general' ? `${T('сет {0}', [i + 1])}` : `${T('{0} кг', [kg(x.load)])} <i>× ${x.reps}</i>`}</b>`
+      : `<span>${T('Рабочий {0} · {1}%', [i + 1, x.percent])}</span><b>${T('{0} кг', [kg(x.load)])} <i>× ${x.reps}${x.amrap ? '+' : ''}</i></b>${x.amrap ? `<span class="amrap">${T('можно больше')}</span>` : ''}`;
     const reps = part === 'working' ? `<div>${stepper('reps', x.reps, `${T('Повторы, подход {0}', [i + 1])}`, `data-key="${k}"`)}</div>` : '<div></div>';
     return `<div class="set ${x.done ? 'done' : ''}">
       <div class="set-plan">${plan}</div>
@@ -1604,7 +1694,7 @@
     const head = id === 'general'
       ? `<div class="ex-head"><div><div class="ex-title">${T('Общая разминка')}</div><p class="small muted">${T('Прыжки, суставная разминка, лёгкая ходьба')}</p></div></div>`
       : `<div class="ex-head"><div class="grow"><div class="ex-title">${esc(EX[id].name)}</div><p class="small muted">${T('TM {0} кг · верхний подход по плану {1} кг', [kg(state.tm[id]), kg(sets.planTop)])}</p></div><button class="btn icon tech-btn" data-action="tech" data-id="${id}" aria-label="${T('Техника: {0}', [esc(EX[id].name)])}">i</button></div>
-         ${plateHero(sets.working.length ? Math.max(...sets.working.map(x => num(x.load))) : sets.top, T('верхний подход'))}
+         ${curSetCard(id, sets)}
          <div class="row between"><span class="small">${T('Верхний вес')}</span>${stepper('top', kg(sets.top), `${T('Верхний вес {0}', [EX[id].name])}`, `data-id="${id}"`)}</div>
          ${state.session && state.session.loads[id] != null ? `<button class="btn block" data-action="auto" data-id="${id}">${T('Вернуть вес по плану')}</button>` : ''}
          ${press ? `<div class="notice warn">${T('Плечо: безболезненная амплитуда или замена движения.')}</div>` : ''}`;
@@ -1680,28 +1770,38 @@
     const day = state.session ? state.session.workout : state.workout;
     let html = (state.session ? '' : renderReminders(null)) + renderReadinessCard() + renderWeekCard();
     if (!state.session) {
-      html += `<article class="card"><p class="small muted">${day === 'C' ? T('День C — восстановление и ОФП. Он не обязателен для закрытия недели.') : `${T('План: {0}. Нажмите «Начать», чтобы отмечать подходы.', [esc(DAYS[day].sub)])}`}</p>
-        ${DAYS[day].lifts.map((id, li) => { const p = plannedSets(id, weekForWorkout(state, day)); const topL = p.length ? Math.max(...p.map(x => num(x.load))) : 0;
-          return `<div class="plan-lift"><div class="row between"><b>${esc(EX[id].name)}</b><span class="small">${p.map(x => `${kg(x.load)}×${x.reps}${x.amrap ? '+' : ''}`).join(' · ')}</span></div>${topL ? (li === 0 ? plateHero(topL, T('верхний подход')) : `${plateStrip(topL)}<div class="plate-note">${T('{0} кг', [kg(topL)])} · ${esc(plateText(topL))}</div>`) : ''}</div>`; }).join('')}
-        ${(() => {
-          const wk = weekForWorkout(state, day);
-          const ids = assistCandidates(day, wk).filter(id => assistIncluded(id, day, wk));
-          if (waveOf(wk) === 4 && day !== 'C') return `<p class="xs muted">${T('Разгрузка: без дополнительной работы (можно включить в тренировке).')}</p>`;
-          return ids.length ? `<div class="xs muted" style="margin-top:6px">${T('Доп. работа:')} ${ids.map(id => { const a = ASSISTS[id], pl = assistPlan(id, wk); return `${esc(a.name)} ${a.sets}×${assistTarget(id)}${pl.load ? ` · ${kg(pl.load)} ${esc(a.unit || T('кг'))}` : ''}`; }).join('; ')}</div>` : '';
-        })()}
-      </article>`;
+      const wk = weekForWorkout(state, day);
+      if (day === 'C' || !DAYS[day].lifts.length) html += `<article class="card"><p class="small muted">${day === 'C' ? T('День C — восстановление и ОФП. Он не обязателен для закрытия недели.') : `${T('План: {0}. Нажмите «Начать», чтобы отмечать подходы.', [esc(DAYS[day].sub)])}`}</p></article>`;
+      html += DAYS[day].lifts.map(id => {
+        const p = plannedSets(id, wk);
+        const top = p.reduce((m, x) => (num(x.load) >= num(m.load) ? x : m), p[0] || { load: 0, reps: 0 });
+        return `<article class="card lift-card"><div class="row between"><h2>${esc(EX[id].name)}</h2><span class="small muted">${T('TM {0} кг', [kg(state.tm[id])])}</span></div>
+          <div class="lift-main">${plateStrip(top.load, 'mid')}<div><div class="lift-load">${kg(top.load)}<small> ${T('кг')} × ${top.reps}${top.amrap ? '+' : ''}</small></div><div class="plate-note">${esc(plateText(top.load))}</div></div></div>
+          <p class="xs muted">${T('Подходы: {0}', [p.map(x => `${kg(x.load)}×${x.reps}${x.amrap ? '+' : ''}`).join(' · ')])}</p></article>`;
+      }).join('');
+      {
+        const ids = assistCandidates(day, wk).filter(id => assistIncluded(id, day, wk));
+        if (waveOf(wk) === 4 && day !== 'C') html += `<article class="card"><p class="xs muted">${T('Разгрузка: без дополнительной работы (можно включить в тренировке).')}</p></article>`;
+        else if (ids.length) html += `<article class="card"><h3>${T('Доп. работа')}</h3><div class="mini-list">${ids.map(id => { const a = ASSISTS[id], pl = assistPlan(id, wk);
+          return `<div class="mini-row"><span>${esc(a.name)}</span><span class="muted">${a.sets}×${assistTarget(id)}${pl.load ? ` · ${kg(pl.load)} ${esc(a.unit || T('кг'))}` : ''}</span></div>`; }).join('')}</div></article>`;
+      }
     } else {
-      html += DAYS[day].lifts.map(renderLift).join('');
-      if (day === 'C') html += renderLift('general');
+      const liftIds = [...DAYS[day].lifts, ...(day === 'C' ? ['general'] : [])];
+      const cur = liftIds.includes(state.ui.liftTab) ? state.ui.liftTab : liftIds[0];
+      if (liftIds.length > 1) html += `<div class="lift-tabs" role="tablist">${liftIds.map(id => { const x = sessionSets(id), all = [...x.warmup, ...(id === 'general' ? [] : x.working)];
+        return `<button class="lift-tab" role="tab" data-action="lift-tab" data-id="${id}" aria-selected="${id === cur}">${id === 'general' ? T('Общая разминка') : esc(EX[id].name)} <span>${all.filter(z => z.done).length}/${all.length}</span></button>`; }).join('')}</div>`;
+      if (cur) html += renderLift(cur);
       html += renderAssists();
       html += `<button class="btn danger block" data-action="cancel">${T('Отменить тренировку без сохранения')}</button>`;
     }
     const bwIds = Object.keys(BW_EX).filter(k => bwX(k).max);
     if (bwIds.length) {
-      html += `<article class="card"><div class="row between"><h3>${T('Турник и брусья')}</h3><button class="btn" data-tab="bar">${T('Открыть')}</button></div>${bwIds.map(k => {
+      html += `<article class="card"><div class="row between"><h3>${T('Турник и брусья')}</h3><button class="btn" data-tab="bar">${T('Открыть')}</button></div><div class="mini-list">${bwIds.map(k => {
         const d = bwDays(k)[bwX(k).day];
-        return `<div class="row between small"><span>${esc(BW_EX[k].name)}</span><span class="muted">${d ? `${esc(d.label)} · ${esc(bwDayText(d))}` : T('пора тест')}</span></div>`;
-      }).join('')}</article>`;
+        const eq = state.bw.equip, combo = d && d.kind === 'weighted' && num(d.load) > 0 ? (eqCombo(d.load, eq) || (eq && eq.mode === 'set' && (eq.weights || []).map(Number).includes(num(d.load)) ? kg(d.load) : '')) : '';
+        const kb = combo ? `<span class="kbs" aria-label="${esc(combo)}">${combo.split(' + ').map((w, i) => `<span class="kb${i ? ' light' : ''}">${esc(w)}</span>`).join('')}<b>+${kg(d.load)}</b></span>` : '';
+        return `<div class="mini-row"><div><b>${esc(BW_EX[k].name)}</b><div class="xs muted">${d ? `${esc(d.label)} · ${esc(bwDayText(d))}` : T('пора тест')}</div></div>${kb}</div>`;
+      }).join('')}</div></article>`;
     }
     $('panel-today').innerHTML = html;
   }
@@ -1797,16 +1897,16 @@
         <details><summary>${T('Подробности')}</summary><ul>${ex || `<li>${T('Без штанги')}</li>`}${as ? `<li>${T('Ассистенс: {0}', [as])}</li>` : ''}</ul></details></div>`;
     }).join('');
     $('panel-progress').innerHTML = `
-      <article class="card"><h2>${T('Цикл {0}', [state.cycle])}</h2>
-        <div class="metrics">
-          <div class="metric"><span>${T('Недели закрыты')}</span><strong>${st.weeks} / ${TOTAL_WEEKS}</strong></div>
-          <div class="metric"><span>${T('Обязательные A+B')}</span><strong>${st.main} / ${st.required}</strong></div>
-          <div class="metric"><span>${T('Бонус C')}</span><strong>${st.bonus}</strong></div>
-          <div class="metric"><span>${T('Средняя длительность')}</span><strong>${logs.length ? fmt(avg) : '—'}</strong></div>
-        </div></article>
-      <article class="card"><h3>${T('Расчётный максимум (e1RM)')}</h3>
+      <article class="card"><h2>${T('Расчётный максимум (e1RM)')}</h2>
         ${e1rmChart(logs)}
-        <div class="metrics">${Object.keys(EX).map(id => `<div class="metric"><span><i class="dot" style="background:${LIFT_COLOR[id]}" aria-hidden="true"></i>${esc(EX[id].name)}</span><strong>${best[id] ? kg(round(best[id])) + T(' кг') : '—'}</strong><span>${T('TM {0} кг', [kg(state.tm[id])])}</span></div>`).join('')}</div>
+        <div class="metrics">${Object.keys(EX).map(id => `<div class="metric"><span><i class="dot" style="background:${LIFT_COLOR[id]}" aria-hidden="true"></i>${esc(EX[id].name)}</span><strong>${best[id] ? kg(round(best[id])) + T(' кг') : '—'}</strong><span>${T('TM {0} кг', [kg(state.tm[id])])}</span></div>`).join('')}</div></article>
+      <article class="card"><h2>${T('Цикл {0}', [state.cycle])}</h2>
+        <div class="bignums">
+          <div><strong>${st.main}</strong><span>${T('из {0} обязательных A+B', [st.required])}</span></div>
+          <div><strong>${st.weeks}</strong><span>${T('из {0} недель закрыто', [TOTAL_WEEKS])}</span></div>
+          <div><strong>${st.bonus}</strong><span>${T('Бонус C')}</span></div>
+          <div><strong>${logs.length ? fmt(avg) : '—'}</strong><span>${T('Средняя длительность')}</span></div>
+        </div>
         <p class="xs muted">${T('Объём: основа {0} кг · доп. работа {1} кг', [Math.round(vol).toLocaleString(locale()), Math.round(volX).toLocaleString(locale())])}</p></article>
       ${renderBwProgress()}
       <article class="card"><h3>${T('История · {0}', [logs.length])}</h3>
@@ -1840,13 +1940,13 @@
   function renderBar() {
     const id = state.bw.active, x = bwX(id), ex = BW_EX[id], s = state.bw.session;
     const techBtn = `<button class="btn icon tech-btn" data-action="tech" data-id="${id}" aria-label="${T('Техника: {0}', [esc(ex.name)])}">i</button>`;
-    const exChips = '';
+    const exChips = BAR_ONLY ? '' : `<div class="seg-switch" role="group" aria-label="${T('Турник и брусья')}">${Object.keys(BW_EX).map(k => `<button type="button" data-action="bw-ex" data-id="${k}" aria-pressed="${k === id}">${esc(BW_EX[k].name)}</button>`).join('')}</div>`;
     const shoulderWarn = id === 'dips' && readinessFactor(state.readiness).shoulder ? `<div class="notice warn">${T('Плечо беспокоит (по «Готовности») — брусья сегодня лучше уменьшить или заменить.')}</div>` : '';
     const maxInput = (action, label, btn) => `<div class="field"><label for="bw-max">${label}</label><input id="bw-max" class="num-in" type="number" inputmode="numeric" min="1" max="150" value="${esc(state.ui.bwMaxDraft[id] || x.max || '')}" placeholder="0" data-draft="${id}"></div>
       <button class="btn primary block" data-action="${action}">${btn}</button>`;
 
     if (!x.max) {
-      $('panel-bar').innerHTML = `<article class="card"><div class="row between"><h2>${esc(ex.name)}</h2>${techBtn}</div><p class="small muted">${T('Отдельная программа, свой прогресс. Отдых между подходами — по таймеру.')}</p></article>
+      $('panel-bar').innerHTML = `${exChips}<article class="card"><div class="row between"><h2>${esc(ex.name)}</h2>${techBtn}</div><p class="small muted">${T('Отдельная программа, свой прогресс. Отдых между подходами — по таймеру.')}</p></article>
         <article class="card"><h3>${T('{0}: стартовый максимум', [esc(ex.name)])}</h3>
           <p class="small muted">${T('Сделай один подход строго (полная амплитуда, без рывков) и впиши результат. По умолчанию — «5 подходов»: 3 тренировки в неделю в любом порядке и тест в конце недели. Другие программы можно выбрать ниже после расчёта.')}</p>
           ${maxInput('bw-set-max', T('Максимум, повторов'), T('Рассчитать программу'))}</article>`;
@@ -1946,7 +2046,7 @@
 
     const tests = x.tests.slice(0, 8).map(t => `<li>${esc(t.date)} — <b>${t.max}</b>${t.prev ? ` (${t.max - t.prev >= 0 ? '+' : ''}${t.max - t.prev})` : ''}</li>`).join('');
 
-    $('panel-bar').innerHTML = `
+    $('panel-bar').innerHTML = `${exChips}
       ${renderReminders(id)}
       <article class="card"><div class="row between"><h2>${esc(ex.name)}</h2><div class="row"><span class="pill good">${T('максимум {0}', [x.max])}</span>${techBtn}</div></div>${shoulderWarn}</article>
       ${todayCard}
@@ -2521,6 +2621,7 @@
       }
       // --- Турник ---
       case 'bw-ex': state.bw.active = id; state.ui.bwTest = false; break;
+      case 'lift-tab': state.ui.liftTab = id; break;
       case 'lang': if (!LANGS[el.dataset.lang]) return; state.lang = el.dataset.lang; save(); render(); if (techOpen) openTech(techOpen); return;
       case 'tech': return openTech(id);
       case 'tech-close': return closeTech();
