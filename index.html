@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101513" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17191c" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#e9eae6" media="(prefers-color-scheme: light)">
   <meta name="color-scheme" content="light dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,18 +15,25 @@
   <title>Силовой контур · 5/3/1</title>
   <style>
     /* ---------- Тема: светлая/тёмная по настройке системы ---------- */
+    /* v10 «Плита»: тёплый серый фон, белые карточки, графит для кнопок, синий для акцентов.
+       Цвета блинов — по стандарту IWF (25 красный, 20 синий, 15 жёлтый, 10 зелёный, 5 белый). */
+    @font-face { font-family: 'Rubik'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(./fonts/rubik-cyrillic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+    @font-face { font-family: 'Rubik'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(./fonts/rubik-hebrew.woff2) format('woff2'); unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+    @font-face { font-family: 'Rubik'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(./fonts/rubik-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Rubik'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(./fonts/rubik-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
     :root {
       color-scheme: light dark;
-      --bg: #f3f6f4;
+      --bg: #e9eae6;
       --surface: #ffffff;
-      --surface2: #e9efeb;
-      --line: #cfdad3;
-      --text: #0f1a15;
-      --muted: #4a5a52;
-      --accent: #146c4b;        /* кнопки/акцент на светлом фоне */
+      --surface2: #f4f5f2;
+      --line: #d3d5d0;
+      --text: #1f2328;
+      --muted: #5b6168;
+      --accent: #1f2328;        /* основные кнопки — графит */
       --accent-ink: #ffffff;    /* текст на акценте */
-      --accent-soft: #d6efe3;
-      --accent-text: #0f5a3d;   /* акцентный текст на фоне */
+      --accent-soft: #e4eaf7;
+      --accent-text: #1f4fb8;   /* акцентный текст — синий блин 20 кг */
+      --blue: #1f4fb8;
       --warn: #8a5a00;
       --warn-soft: #fbeccb;
       --danger: #b3261e;
@@ -34,22 +41,26 @@
       --bonus: #5b4bb5;
       --bonus-soft: #e7e3fb;
       --shadow: 0 1px 2px #0000000f, 0 4px 16px #0000000d;
+      --p25: #c8102e; --p20: #1f4fb8; --p15: #e3b000; --p10: #1e8a4c; --p5: #ffffff; --p5-line: #9aa0a6; --p2: #2b2b2b; --p1: #a9aeb3;
+      --sleeve: #8d939a;
+      --c-squat: #c8102e; --c-bench: #1f4fb8; --c-deadlift: #b58900; --c-press: #1e8a4c;
       --tab-h: 56px;
       --sess-h: 76px;
       --safe-b: env(safe-area-inset-bottom, 0px);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0f1412;
-        --surface: #17201c;
-        --surface2: #1f2b25;
-        --line: #2f3e36;
-        --text: #f2f6f3;
-        --muted: #a9b7b0;
-        --accent: #5fd09b;
-        --accent-ink: #072117;
-        --accent-soft: #1c3a2d;
-        --accent-text: #7fe0b2;
+        --bg: #17191c;
+        --surface: #22252a;
+        --surface2: #2b2f35;
+        --line: #3a3f46;
+        --text: #eef0f1;
+        --muted: #a9b0b8;
+        --accent: #eef0f1;
+        --accent-ink: #17191c;
+        --accent-soft: #24324f;
+        --accent-text: #8fb1ff;
+        --blue: #8fb1ff;
         --warn: #f2bc66;
         --warn-soft: #3a2f1a;
         --danger: #f08a82;
@@ -57,6 +68,8 @@
         --bonus: #b6a8ff;
         --bonus-soft: #2a2545;
         --shadow: 0 1px 2px #00000040, 0 8px 24px #00000033;
+        --p2: #4a4f56; --sleeve: #6b727a;
+        --c-squat: #f0606f; --c-bench: #8fb1ff; --c-deadlift: #e0b93a; --c-press: #5cc48a;
       }
     }
 
@@ -66,7 +79,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0; background: var(--bg); color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: Rubik, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", "Noto Sans Hebrew", sans-serif;
       font-size: 1rem; line-height: 1.4;
       padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px calc(var(--tab-h) + var(--sess-h) + var(--safe-b) + 24px);
     }
@@ -312,6 +325,101 @@
     .ch-axis { stroke: var(--line); stroke-width: 1; }
     .ch-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
     .ch-dot { fill: var(--accent); }
+    /* =====================================================================
+       v10 «Плита»: стили поверх базовых
+       ===================================================================== */
+    h1 { font-weight: 700; letter-spacing: -0.02em; }
+    h2, h3, .ex-title, .ready-title { font-weight: 700; }
+    .kicker { color: var(--accent-text); letter-spacing: .1em; }
+    :focus-visible { outline-color: var(--blue); }
+    .card { border-radius: 20px; box-shadow: none; border-color: transparent; }
+    @media (prefers-color-scheme: dark) { .card { border-color: var(--line); } }
+    .btn { border-radius: 14px; font-weight: 600; }
+    .btn.primary { font-weight: 700; }
+    .pill.good { background: var(--accent-soft); color: var(--accent-text); }
+    .stepper { border-radius: 14px; background: var(--surface); }
+    .stepper button { color: var(--text); }
+    .switch input:checked { background: var(--blue); }
+
+    /* 12 недель цикла — сегменты, по блоку из 4 недель */
+    .weekbar { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin-top: 12px; }
+    .weekbar .seg { height: 10px; border-radius: 3px; background: var(--line); }
+    .weekbar .seg:nth-child(4n):not(:last-child) { margin-inline-end: 6px; }
+    .weekbar .seg.done { background: var(--text); }
+    .weekbar .seg.current { background: var(--blue); }
+    .weekbar .seg.current.done { background: var(--text); box-shadow: inset 0 -3px 0 var(--blue); }
+    .meter .meter-bar { display: none; }
+
+    /* День A / B / C */
+    .day { border-radius: 16px; border-width: 2px; background: var(--surface2); }
+    .day.active { border-color: var(--text); background: var(--text); color: var(--surface); }
+    .day.active span { color: inherit; opacity: .8; }
+    .day.done b::after { color: inherit; }
+    .day.active.done b::after { color: inherit; }
+
+    /* Готовность — кольцо */
+    .ready-badge { border-radius: 50%; background: transparent; border: 6px solid var(--blue); color: var(--text); font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
+    .state-low .ready-badge { background: transparent; border-color: var(--warn); color: var(--warn); }
+    .readiness.state-ok { border-color: transparent; }
+    .readiness.state-low { border-color: var(--warn); }
+
+    /* Подходы: отмеченный — графитовая галочка */
+    .set { border-radius: 16px; background: var(--surface2); border-color: transparent; }
+    .set.done { background: var(--surface2); border-color: transparent; }
+    .set.done .set-plan b { color: var(--muted); }
+    .check { border-radius: 50%; border-color: var(--line); color: transparent; }
+    .set.done .check { background: var(--text); border-color: var(--text); color: var(--surface); }
+    .chip[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--surface); }
+    .chip[aria-pressed="true"] small { color: inherit; opacity: .8; }
+
+    /* План недель */
+    .wk { border-radius: 14px; }
+    .wk.current { border-color: var(--blue); }
+    .wk.complete { background: var(--text); color: var(--surface); border-color: var(--text); }
+    .wk.complete span { color: inherit; opacity: .8; }
+
+    /* Прогресс */
+    .metric { border-radius: 16px; }
+    .metric .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-inline-end: 6px; vertical-align: 1px; }
+    .ch-line { stroke: var(--blue); }
+    .ch-dot { fill: var(--blue); }
+    .chart .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: .8125rem; color: var(--muted); }
+    .chart .legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-inline-end: 5px; vertical-align: 3px; }
+
+    /* Нижние панели */
+    .tab { position: relative; }
+    .tab[aria-current="page"] { color: var(--text); }
+    .tab[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 28%; right: 28%; height: 3px; border-radius: 0 0 3px 3px; background: var(--blue); }
+    .rest-bar { border-radius: 18px; }
+    .rest-bar .rest-meter span { background: var(--blue); }
+    .rest-bar.over { border-color: var(--blue); }
+    .lang-bar button[aria-pressed="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
+
+    /* Схема блинов: одна сторона грифа. В RTL зеркалится вместе с флексом. */
+    .plates { display: flex; align-items: center; gap: 2px; min-height: 40px; }
+    .plates .sleeve { width: 26px; height: 8px; background: var(--sleeve); border-radius: 2px; flex: none; }
+    .plates .collar { width: 6px; height: 18px; background: var(--sleeve); border-radius: 2px; flex: none; margin-inline-end: 2px; }
+    .plates .tip { width: 14px; height: 8px; background: var(--sleeve); border-radius: 2px; flex: none; }
+    .plates .plate { flex: none; border-radius: 4px; box-sizing: border-box; }
+    .plate.p25 { background: var(--p25); } .plate.p20 { background: var(--p20); } .plate.p15 { background: var(--p15); }
+    .plate.p10 { background: var(--p10); } .plate.p5 { background: var(--p5); border: 1.5px solid var(--p5-line); }
+    .plate.p2 { background: var(--p2); } .plate.p1 { background: var(--p1); }
+    .plates.big .plate.p25, .plates.big .plate.p20 { height: 88px; } .plates.big .plate.p25 { width: 20px; } .plates.big .plate.p20 { width: 18px; }
+    .plates.big .plate.p15 { width: 16px; height: 78px; } .plates.big .plate.p10 { width: 14px; height: 66px; }
+    .plates.big .plate.p5 { width: 11px; height: 48px; } .plates.big .plate.p2 { width: 9px; height: 37px; } .plates.big .plate.p1 { width: 8px; height: 29px; }
+    .plates.big .sleeve { width: 40px; height: 10px; } .plates.big .collar { height: 26px; } .plates.big .tip { width: 22px; height: 10px; }
+    .plates.mini { min-height: 22px; gap: 1px; }
+    .plates.mini .plate.p25, .plates.mini .plate.p20 { height: 22px; } .plates.mini .plate.p25 { width: 6px; } .plates.mini .plate.p20 { width: 6px; }
+    .plates.mini .plate.p15 { width: 5px; height: 19px; } .plates.mini .plate.p10 { width: 5px; height: 16px; }
+    .plates.mini .plate.p5 { width: 4px; height: 12px; border-width: 1px; } .plates.mini .plate.p2 { width: 3px; height: 9px; } .plates.mini .plate.p1 { width: 3px; height: 7px; }
+    .plates.mini .sleeve { width: 10px; height: 4px; } .plates.mini .collar { width: 3px; height: 9px; } .plates.mini .tip { width: 6px; height: 4px; }
+    .plate-hero { display: grid; gap: 6px; background: var(--surface2); border-radius: 16px; padding: 12px 14px; }
+    .plate-hero .load { font-size: 2.25rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .plate-hero .load small { font-size: 1rem; font-weight: 600; color: var(--muted); margin-inline-start: 4px; }
+    .plate-note { font-size: .8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .set-plan .plates.mini { margin-top: 4px; }
+    .plan-lift { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--line); }
+    .plan-lift:first-of-type { border-top: 0; }
   </style>
 </head>
 <body>
@@ -328,6 +436,7 @@
     <p class="status-line" id="status-line"></p>
     <div class="meter" id="meter" aria-hidden="true">
       <div class="meter-bar"><span id="meter-fill" style="width:0%"></span></div>
+      <div class="weekbar" id="weekbar"></div>
       <div class="meter-legend"><span id="meter-main"></span><span id="meter-bonus"></span></div>
     </div>
   </header>
@@ -339,7 +448,7 @@
     <section data-panel="bar" id="panel-bar" hidden></section>
     <section data-panel="more" id="panel-more" hidden></section>
   </main>
-  <div class="footer" id="footer" data-i18n="Версия 9 · неделя засчитывается после A и B, C — бонус · данные только на этом устройстве">Версия 9 · неделя засчитывается после A и B, C — бонус · данные только на этом устройстве</div>
+  <div class="footer" id="footer" data-i18n="Версия 10 · неделя засчитывается после A и B, C — бонус · данные только на этом устройстве">Версия 10 · неделя засчитывается после A и B, C — бонус · данные только на этом устройстве</div>
 </div>
 
 <div class="rest-bar" id="rest-bar" role="timer" aria-live="off" hidden></div>
@@ -358,7 +467,7 @@
 <input type="file" id="import-file" accept="application/json,.json" hidden>
 <div class="sheet-wrap" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" id="sheet-body"></div></div>
 
-<script src="i18n.js?v=9"></script>
+<script src="i18n.js?v=10"></script>
 <script>
 (() => {
   'use strict';
@@ -691,7 +800,7 @@
     formUrl: '',
     fields: { rating: '', minus: '', add: '', remove: '', meta: '' },
   };
-  const APP_VERSION = '9.0';
+  const APP_VERSION = '10.0';
 
   // Справочники → живые переводы
   loc(EX, ['name']); loc(DAYS, ['title', 'place', 'sub', 'short']); locMap(LEVELS); locMap(SRC);
@@ -1361,6 +1470,34 @@
     `<output aria-live="polite">${esc(value)}</output>` +
     `<button type="button" data-action="${action}" data-delta="1" ${opts} aria-label="${T('{0}: больше', [esc(label)])}">+</button></div>`;
 
+  /* ---------- v10 «Плита»: схема блинов на штанге ---------- */
+  const BAR_KG = 20;
+  const PLATE_KG = [25, 20, 15, 10, 5, 2.5, 1.25];
+  const PLATE_CLS = { 25: 'p25', 20: 'p20', 15: 'p15', 10: 'p10', 5: 'p5', 2.5: 'p2', 1.25: 'p1' };
+  // Блины на одну сторону грифа 20 кг, от тяжёлых к лёгким (жадно, вес уже кратен 2,5)
+  function platesFor(load) {
+    let side = Math.round((num(load) - BAR_KG) / 2 * 100) / 100;
+    const out = [];
+    if (!(side > 0)) return out;
+    for (const p of PLATE_KG) while (side >= p - 1e-9) { out.push(p); side = Math.round((side - p) * 100) / 100; }
+    return out;
+  }
+  window.__plates = platesFor;
+  function plateText(load) {
+    const ps = platesFor(load);
+    if (num(load) <= BAR_KG) return T('Только гриф');
+    return T('На сторону: {0}', [ps.map(p => new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(p)).join(' + ')]);
+  }
+  function plateStrip(load, size = 'mini') {
+    const ps = platesFor(load);
+    return `<div class="plates ${size}" role="img" aria-label="${esc(plateText(load))}"><span class="sleeve"></span><span class="collar"></span>${ps.map(p => `<span class="plate ${PLATE_CLS[p]}"></span>`).join('')}<span class="tip"></span></div>`;
+  }
+  function plateHero(load, caption) {
+    return `<div class="plate-hero"><div class="row between"><div class="load">${kg(load)}<small>${T('кг')}</small></div>${caption ? `<span class="small muted">${caption}</span>` : ''}</div>
+      ${plateStrip(load, 'big')}<div class="plate-note">${esc(plateText(load))} · ${T('гриф {0} кг', [BAR_KG])}</div></div>`;
+  }
+  const LIFT_COLOR = { squat: 'var(--c-squat)', bench: 'var(--c-bench)', deadlift: 'var(--c-deadlift)', press: 'var(--c-press)' };
+
   function renderHeader() {
     if (BAR_ONLY) {
       const x = bwX(), d = x.max ? bwDays()[x.day] : null, ss = state.bw.session;
@@ -1376,6 +1513,10 @@
     const s = state.session;
     $('status-line').textContent = (s ? (s.status === 'running' ? `${T('Идёт тренировка {0}', [s.workout])}` : `${T('Пауза · тренировка {0}', [s.workout])}`) : `${T('{0} · следующая: {1}', [WAVE_NAMES[wave], nextWorkout(state)])}`) + (state.cycle > 1 ? ` ${T('· цикл {0}', [state.cycle])}` : '');
     $('meter-fill').style.width = Math.min(100, st.main / st.required * 100) + '%';
+    $('weekbar').innerHTML = Array.from({ length: TOTAL_WEEKS }, (_, i) => {
+      const w = i + 1, done = weekComplete(state, state.cycle, w);
+      return `<span class="seg${done ? ' done' : ''}${w === state.week ? ' current' : ''}"></span>`;
+    }).join('');
     $('meter-main').textContent = `${T('Обязательные A+B: {0} из {1}', [st.main, st.required])}`;
     $('meter-bonus').textContent = `${T('Бонус C: {0}', [st.bonus])}`;
   }
@@ -1444,8 +1585,8 @@
   function setRow(part, id, i, x) {
     const k = `${part}:${id}:${i}`;
     const plan = part === 'warmup'
-      ? `<span>${esc(x.label)}</span><b>${id === 'general' ? `${T('сет {0}', [i + 1])}` : `${T('{0} кг × {1}', [kg(x.load), x.reps])}`}</b>`
-      : `<span>${T('{0}% · план {1}{2}', [x.percent, x.reps, x.amrap ? '+' : ''])}</span><b>${T('{0} кг', [kg(x.load)])}</b>${x.amrap ? `<span class="amrap">${T('можно больше')}</span>` : ''}`;
+      ? `<span>${esc(x.label)}</span><b>${id === 'general' ? `${T('сет {0}', [i + 1])}` : `${T('{0} кг × {1}', [kg(x.load), x.reps])}`}</b>${id === 'general' ? '' : plateStrip(x.load)}`
+      : `<span>${T('{0}% · план {1}{2}', [x.percent, x.reps, x.amrap ? '+' : ''])}</span><b>${T('{0} кг', [kg(x.load)])}</b>${x.amrap ? `<span class="amrap">${T('можно больше')}</span>` : ''}${plateStrip(x.load)}`;
     const reps = part === 'working' ? `<div>${stepper('reps', x.reps, `${T('Повторы, подход {0}', [i + 1])}`, `data-key="${k}"`)}</div>` : '<div></div>';
     return `<div class="set ${x.done ? 'done' : ''}">
       <div class="set-plan">${plan}</div>
@@ -1463,6 +1604,7 @@
     const head = id === 'general'
       ? `<div class="ex-head"><div><div class="ex-title">${T('Общая разминка')}</div><p class="small muted">${T('Прыжки, суставная разминка, лёгкая ходьба')}</p></div></div>`
       : `<div class="ex-head"><div class="grow"><div class="ex-title">${esc(EX[id].name)}</div><p class="small muted">${T('TM {0} кг · верхний подход по плану {1} кг', [kg(state.tm[id]), kg(sets.planTop)])}</p></div><button class="btn icon tech-btn" data-action="tech" data-id="${id}" aria-label="${T('Техника: {0}', [esc(EX[id].name)])}">i</button></div>
+         ${plateHero(sets.working.length ? Math.max(...sets.working.map(x => num(x.load))) : sets.top, T('верхний подход'))}
          <div class="row between"><span class="small">${T('Верхний вес')}</span>${stepper('top', kg(sets.top), `${T('Верхний вес {0}', [EX[id].name])}`, `data-id="${id}"`)}</div>
          ${state.session && state.session.loads[id] != null ? `<button class="btn block" data-action="auto" data-id="${id}">${T('Вернуть вес по плану')}</button>` : ''}
          ${press ? `<div class="notice warn">${T('Плечо: безболезненная амплитуда или замена движения.')}</div>` : ''}`;
@@ -1539,7 +1681,8 @@
     let html = (state.session ? '' : renderReminders(null)) + renderReadinessCard() + renderWeekCard();
     if (!state.session) {
       html += `<article class="card"><p class="small muted">${day === 'C' ? T('День C — восстановление и ОФП. Он не обязателен для закрытия недели.') : `${T('План: {0}. Нажмите «Начать», чтобы отмечать подходы.', [esc(DAYS[day].sub)])}`}</p>
-        ${DAYS[day].lifts.map(id => { const p = plannedSets(id, weekForWorkout(state, day)); return `<div class="row between"><b>${esc(EX[id].name)}</b><span class="small">${p.map(x => `${kg(x.load)}×${x.reps}${x.amrap ? '+' : ''}`).join(' · ')}</span></div>`; }).join('')}
+        ${DAYS[day].lifts.map((id, li) => { const p = plannedSets(id, weekForWorkout(state, day)); const topL = p.length ? Math.max(...p.map(x => num(x.load))) : 0;
+          return `<div class="plan-lift"><div class="row between"><b>${esc(EX[id].name)}</b><span class="small">${p.map(x => `${kg(x.load)}×${x.reps}${x.amrap ? '+' : ''}`).join(' · ')}</span></div>${topL ? (li === 0 ? plateHero(topL, T('верхний подход')) : `${plateStrip(topL)}<div class="plate-note">${T('{0} кг', [kg(topL)])} · ${esc(plateText(topL))}</div>`) : ''}</div>`; }).join('')}
         ${(() => {
           const wk = weekForWorkout(state, day);
           const ids = assistCandidates(day, wk).filter(id => assistIncluded(id, day, wk));
@@ -1605,6 +1748,37 @@
     return `<article class="card"><h3>${T('Турник и брусья')}</h3><div class="metrics">${metrics}</div>${charts ? `<div class="charts">${charts}</div>` : `<p class="xs muted">${T('Графики появятся после двух тестов максимума или двух тренировок с весом.')}</p>`}${hist ? `<ul class="small tests">${hist}</ul>` : ''}</article>`;
   }
 
+  /* ---------- v10: график расчётного максимума по основным движениям ---------- */
+  function e1rmChart(logs) {
+    const series = Object.keys(EX).map(id => {
+      const pts = [];
+      logs.forEach(l => {
+        let best = 0;
+        (l.exercises || []).filter(x => x.id === id).forEach(x => (x.working || []).forEach(w => { if (w.done && w.reps > 0) best = Math.max(best, w.load * (1 + w.reps / 30)); }));
+        if (best > 0) pts.push({ t: logTime(l), v: Math.round(best * 10) / 10 });
+      });
+      return { id, pts: pts.filter(p => p.t > 0).sort((a, b) => a.t - b.t).slice(-24) };
+    }).filter(s => s.pts.length >= 2);
+    if (!series.length) return '';
+    const W = 300, H = 140, pl = 34, pr = 8, pt = 10, pb = 22;
+    const all = series.flatMap(s => s.pts), ts = all.map(p => p.t), vs = all.map(p => p.v);
+    const t0 = Math.min(...ts), t1 = Math.max(...ts), v0 = Math.min(...vs), v1 = Math.max(...vs);
+    const lo = v0 === v1 ? v0 - 1 : v0, hi = v0 === v1 ? v1 + 1 : v1;
+    const X = t => pl + (t1 === t0 ? (W - pl - pr) / 2 : (t - t0) / (t1 - t0) * (W - pl - pr));
+    const Y = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+    const day = t => new Intl.DateTimeFormat(locale(), { day: '2-digit', month: '2-digit' }).format(new Date(t));
+    const lines = series.map(s => `<polyline class="ch-line" style="stroke:${LIFT_COLOR[s.id]}" points="${s.pts.map(p => `${r1(X(p.t))},${r1(Y(p.v))}`).join(' ')}"/>
+      <g style="fill:${LIFT_COLOR[s.id]}">${s.pts.map(p => `<circle cx="${r1(X(p.t))}" cy="${r1(Y(p.v))}" r="3"/>`).join('')}</g>`).join('');
+    const label = series.map(s => `${EX[s.id].name} ${kg(s.pts[s.pts.length - 1].v)}`).join(', ');
+    return `<figure class="chart"><figcaption class="small"><b>${T('Расчётный максимум по тренировкам')}</b></figcaption>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T('Расчётный максимум по тренировкам'))}: ${esc(label)}">
+        <line class="ch-axis" x1="${pl}" y1="${H - pb}" x2="${W - pr}" y2="${H - pb}"/><line class="ch-axis" x1="${pl}" y1="${pt}" x2="${pl}" y2="${H - pb}"/>
+        <text x="${pl - 4}" y="${r1(Y(v1) + 4)}" text-anchor="end">${kg(v1)}</text>${v0 !== v1 ? `<text x="${pl - 4}" y="${r1(Y(v0) + 4)}" text-anchor="end">${kg(v0)}</text>` : ''}
+        <text x="${pl}" y="${H - 6}" text-anchor="start">${day(t0)}</text><text x="${W - pr}" y="${H - 6}" text-anchor="end">${day(t1)}</text>
+        ${lines}</svg>
+      <div class="legend">${series.map(s => `<span><i style="background:${LIFT_COLOR[s.id]}"></i>${esc(EX[s.id].name)}</span>`).join('')}</div></figure>`;
+  }
+
   function renderProgress() {
     if (BAR_ONLY) { $('panel-progress').innerHTML = renderBwProgress() || `<article class="card"><p class="small muted">${T('Пока нет тренировок на турнике.')}</p></article>`; return; }
     const st = cycleStats(state), logs = state.logs;
@@ -1631,7 +1805,8 @@
           <div class="metric"><span>${T('Средняя длительность')}</span><strong>${logs.length ? fmt(avg) : '—'}</strong></div>
         </div></article>
       <article class="card"><h3>${T('Расчётный максимум (e1RM)')}</h3>
-        <div class="metrics">${Object.keys(EX).map(id => `<div class="metric"><span>${esc(EX[id].name)}</span><strong>${best[id] ? kg(round(best[id])) + T(' кг') : '—'}</strong><span>${T('TM {0} кг', [kg(state.tm[id])])}</span></div>`).join('')}</div>
+        ${e1rmChart(logs)}
+        <div class="metrics">${Object.keys(EX).map(id => `<div class="metric"><span><i class="dot" style="background:${LIFT_COLOR[id]}" aria-hidden="true"></i>${esc(EX[id].name)}</span><strong>${best[id] ? kg(round(best[id])) + T(' кг') : '—'}</strong><span>${T('TM {0} кг', [kg(state.tm[id])])}</span></div>`).join('')}</div>
         <p class="xs muted">${T('Объём: основа {0} кг · доп. работа {1} кг', [Math.round(vol).toLocaleString(locale()), Math.round(volX).toLocaleString(locale())])}</p></article>
       ${renderBwProgress()}
       <article class="card"><h3>${T('История · {0}', [logs.length])}</h3>
