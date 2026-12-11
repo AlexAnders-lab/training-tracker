@@ -1,7 +1,7 @@
-// Силовой контур · service worker v10.2
+// TrainingTracker · service worker v10.3
 // Новое имя кэша → телефон получит обновлённую версию и удалит старый кэш.
-const CACHE_NAME = 'silovoy-kontur-v10.2';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.svg', './icon-512.svg', './bar.webmanifest', './icon-bar.svg', './i18n.js?v=10.2', './install.html',
+const CACHE_NAME = 'training-tracker-v10.3';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.svg', './icon-512.svg', './bar.webmanifest', './icon-bar.svg', './i18n.js?v=10.3', './install.html',
   './fonts/rubik-cyrillic.woff2', './fonts/rubik-hebrew.woff2', './fonts/rubik-latin.woff2', './fonts/rubik-latin-ext.woff2'];
 
 self.addEventListener('install', event => {

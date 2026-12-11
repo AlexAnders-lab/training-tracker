@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Силовой контур · 5/3/1",
-  "short_name": "5/3/1",
+  "name": "TrainingTracker",
+  "short_name": "TrainingTracker",
   "description": "Трекер силовой программы 5/3/1 + турник и брусья: лесенка, RFPP, Armstrong",
   "lang": "ru",
   "start_url": "./",

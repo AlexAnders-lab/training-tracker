@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest" id="manifest-link">
   <link rel="icon" href="icon-192.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.svg" id="touch-icon">
-  <title>Силовой контур · 5/3/1</title>
+  <title>TrainingTracker · 5/3/1</title>
   <style>
     /* ---------- Тема: светлая/тёмная по настройке системы ---------- */
     /* v10 «Плита»: тёплый серый фон, белые карточки, графит для кнопок, синий для акцентов.
@@ -546,6 +546,13 @@
     .rest-bar .btn { box-shadow: none; background: #ffffff33; border: 0; }
     .rest-bar .btn[data-action="rest-stop"] { background: #fff; box-shadow: 0 2px 0 #143479; }
 
+    .pain-chips { gap: 6px; }
+    .pain-chips .chip { min-height: 40px; padding: 6px 12px; }
+    .pain-row { margin-top: 8px; }
+    .scheme-switch { grid-template-columns: repeat(3, 1fr); }
+    .seg-switch button:disabled { opacity: .5; }
+    .sources { padding-inline-start: 18px; display: grid; gap: 6px; text-align: start; }
+    .disclaimer-card { border-inline-start: 4px solid var(--warn); }
     @media (prefers-reduced-motion: reduce) {
       .btn, .day, .lift-tab, .chip, .check, .seg-switch button { transition: none; }
       .btn:active:not(:disabled), .day:active, .lift-tab:active, .chip:active:not(:disabled), .check:active { transform: none; }
@@ -555,7 +562,7 @@
 <body>
 <div class="app">
   <header class="top">
-    <div class="top-row"><div class="kicker" id="kicker" data-i18n="Силовой контур · 5/3/1">Силовой контур · 5/3/1</div>
+    <div class="top-row"><div class="kicker" id="kicker">TrainingTracker · 5/3/1</div>
       <div class="lang-bar" role="group" aria-label="Language · Язык · שפה · اللغة">
         <button type="button" data-action="lang" data-lang="ru" lang="ru" aria-label="Русский">RU</button>
         <button type="button" data-action="lang" data-lang="en" lang="en" aria-label="English">EN</button>
@@ -597,7 +604,7 @@
 <input type="file" id="import-file" accept="application/json,.json" hidden>
 <div class="sheet-wrap" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" id="sheet-body"></div></div>
 
-<script src="i18n.js?v=10.2"></script>
+<script src="i18n.js?v=10.3"></script>
 <script>
 (() => {
   'use strict';
@@ -735,10 +742,32 @@
   const WAVES = {
     1: [{ p: .65, r: 5 }, { p: .75, r: 5 }, { p: .85, r: 5, amrap: true }],
     2: [{ p: .70, r: 3 }, { p: .80, r: 3 }, { p: .90, r: 3, amrap: true }],
-    3: [{ p: .75, r: 5 }, { p: .85, r: 5 }, { p: .95, r: 5, amrap: true }], // как в прежней версии: 5/5/5+
+    3: [{ p: .75, r: 5 }, { p: .85, r: 3 }, { p: .95, r: 1, amrap: true }], // классика Wendler: 5/3/1+
     4: [{ p: .40, r: 5 }, { p: .50, r: 5 }, { p: .60, r: 5 }],
   };
-  const WAVE_NAMES = { 1: 'Вход · 5/5/5+', 2: 'Работа · 3/3/3+', 3: 'Тяжело · 5/5/5+', 4: 'Разгрузка' };
+  const WAVE_NAMES = { 1: 'Вход · 5/5/5+', 2: 'Работа · 3/3/3+', 3: 'Тяжело · 5/3/1+', 4: 'Разгрузка' };
+  /* Схемы рабочих подходов. Все считаются от того же TM, 4-я неделя блока — разгрузка,
+     TM растёт после разгрузки (жимы +2,5 кг, присед и становая +5 кг).
+     5×5 — Bill Starr (1976); 3×3 — тяжёлые тройки. Проценты — настройка трекера:
+     TM ≈ 90% 1ПМ, значит 5×5 при 80–85% TM ≈ 72–77% 1ПМ, 3×3 при 87,5–92,5% TM ≈ 79–83% 1ПМ. */
+  const SCHEMES = {
+    '531': { name: '5/3/1', waves: WAVES, names: WAVE_NAMES, sub: '3 подхода, последний на максимум повторов · Вендлер' },
+    '5x5': { name: '5×5', sub: '5 подходов по 5 с одним весом · больше объёма',
+      waves: { 1: Array(5).fill({ p: .80, r: 5 }), 2: Array(5).fill({ p: .825, r: 5 }), 3: Array(5).fill({ p: .85, r: 5 }), 4: [{ p: .50, r: 5 }, { p: .55, r: 5 }, { p: .60, r: 5 }] },
+      names: { 1: '5×5 · вход', 2: '5×5 · работа', 3: '5×5 · тяжело', 4: 'Разгрузка' } },
+    '3x3': { name: '3×3', sub: '3 подхода по 3 с одним весом · тяжелее, меньше объёма',
+      waves: { 1: Array(3).fill({ p: .875, r: 3 }), 2: Array(3).fill({ p: .90, r: 3 }), 3: Array(3).fill({ p: .925, r: 3 }), 4: [{ p: .55, r: 3 }, { p: .60, r: 3 }, { p: .65, r: 3 }] },
+      names: { 1: '3×3 · вход', 2: '3×3 · работа', 3: '3×3 · тяжело', 4: 'Разгрузка' } },
+  };
+  /* Боль по зонам (0–10). С 3 и выше — простые правила снижения нагрузки, это не диагноз:
+     TM этих движений не растёт, нагружающий зону ассистенс не предлагается, в тренировке — подсказка. */
+  const PAIN_AREAS = {
+    shoulder: { name: 'Плечо', lifts: ['bench', 'press'], bw: ['dips'], hit: (a, id) => isPressAssist(a), tip: 'Плечо: безболезненная амплитуда или замена движения.' },
+    back:     { name: 'Поясница', lifts: ['deadlift', 'squat'], bw: [], hit: (a, id) => a.base === 'deadlift' || a.base === 'squat' || ['row', 'farmer', 'swing'].includes(id), tip: 'Поясница: спина нейтральная, вес или амплитуда меньше; при боли замени движение.' },
+    knee:     { name: 'Колено', lifts: ['squat'], bw: [], hit: (a, id) => a.base === 'squat' || ['split', 'jumps', 'run'].includes(id), tip: 'Колено: глубина без боли, вес меньше; при боли замени движение.' },
+    elbow:    { name: 'Локоть', lifts: ['bench', 'press'], bw: ['dips', 'pullup'], hit: (a, id) => isPressAssist(a) || ['pullup', 'row'].includes(id), tip: 'Локоть: удобный хват, вес меньше; при боли замени движение.' },
+    wrist:    { name: 'Запястье', lifts: ['bench', 'press'], bw: ['dips'], hit: (a, id) => isPressAssist(a) || id === 'farmer', tip: 'Запястье: гриф ближе к основанию ладони, вес меньше; при боли замени движение.' },
+  };
 
   /* =====================================================================
      Турник и брусья: программа строится от введённого максимума.
@@ -933,18 +962,21 @@
     formUrl: '',
     fields: { rating: '', minus: '', add: '', remove: '', meta: '' },
   };
-  const APP_VERSION = '10.2';
+  const APP_VERSION = '10.3';
 
   // Справочники → живые переводы
   loc(EX, ['name']); loc(DAYS, ['title', 'place', 'sub', 'short']); locMap(LEVELS); locMap(SRC);
   loc(ASSISTS, ['name', 'cue', 'prescription', 'unit', 'src']); locMap(WAVE_NAMES); loc(BW_EX, ['name']);
+  loc(SCHEMES, ['sub']); locMap(SCHEMES['5x5'].names); locMap(SCHEMES['3x3'].names); loc(PAIN_AREAS, ['name', 'tip']);
   locMap(BW_SRC); loc(BW_PROGRAMS, ['name', 'sub']); loc(FIVE_DAYS, ['name']);
 
   const DEFAULTS = {
     version: 9, lang: null,
     tab: 'today', workout: 'A', week: 1, cycle: 1,
     tm: { squat: 90, bench: 90, deadlift: 125, press: 45 },
-    readiness: { sleep: 7, fatigue: 3, shoulder: 0, longShift: false, setOn: null },
+    readiness: { sleep: 7, fatigue: 3, pain: { shoulder: 0, back: 0, knee: 0, elbow: 0, wrist: 0 }, longShift: false, setOn: null },
+    scheme: '531',      // схема рабочих подходов: 531 | 5x5 | 3x3
+    disclaimerAt: 0,    // когда пользователь прочитал оговорку об ответственности
     selected: { A: ['row'], B: ['pullup'], C: ['swing', 'farmer'] },
     session: null,
     logs: [],
@@ -1027,6 +1059,15 @@
     ['tab', 'workout', 'week', 'cycle', 'lastAdvance'].forEach(k => { if (raw[k] != null) s[k] = raw[k]; });
     if (isObj(raw.tm)) Object.keys(s.tm).forEach(k => { if (Number.isFinite(Number(raw.tm[k]))) s.tm[k] = Number(raw.tm[k]); });
     if (isObj(raw.readiness)) s.readiness = merge(s.readiness, raw.readiness);
+    {
+      const rr = s.readiness, rp = isObj(raw.readiness) && isObj(raw.readiness.pain) ? raw.readiness.pain : {};
+      rr.pain = {}; Object.keys(PAIN_AREAS).forEach(k => { rr.pain[k] = clamp(Math.round(num(rp[k])), 0, 10); });
+      // до v10.3 была только «боль в плече»
+      if (isObj(raw.readiness) && raw.readiness.shoulder != null && !isObj(raw.readiness.pain)) rr.pain.shoulder = clamp(Math.round(num(raw.readiness.shoulder)), 0, 10);
+      delete rr.shoulder;
+    }
+    if (SCHEMES[raw.scheme]) s.scheme = raw.scheme;
+    if (Number(raw.disclaimerAt) > 0) s.disclaimerAt = Number(raw.disclaimerAt);
     if (isObj(raw.selected)) Object.keys(s.selected).forEach(k => { if (Array.isArray(raw.selected[k])) s.selected[k] = [...new Set(raw.selected[k].map(id => ASSIST_ALIASES[id] || id))].filter(id => ASSISTS[id]); });
     if (isObj(raw.ui)) s.ui = merge(s.ui, raw.ui);
     if (typeof raw.autoAssist === 'boolean') s.autoAssist = raw.autoAssist;
@@ -1041,6 +1082,7 @@
         status: rs.status, workout: rs.workout || s.workout, startedAt: rs.startedAt || null,
         elapsed: Number(rs.elapsed) || 0, week: Number(rs.week) || s.week, cycle: Number(rs.cycle) || s.cycle,
         loads: rs.loads || {}, warmup: rs.warmup || {}, working: rs.working || {}, assists: rs.assists || {},
+        scheme: SCHEMES[rs.scheme] ? rs.scheme : '531',
       };
       // v2 хранил подходы как sets["id:i"]
       if (isObj(rs.sets)) Object.entries(rs.sets).forEach(([k, v]) => { const [id, i] = k.split(':'); s.session.working[`working:${id}:${i}`] = v; });
@@ -1141,12 +1183,22 @@
     if (num(r.sleep) < 6) { f -= .05; reasons.push(`${T('сон < 6 ч')}`); }
     if (num(r.fatigue) >= 7) { f -= .05; reasons.push(T('усталость ≥ 7')); }
     if (r.longShift) { f -= .05; reasons.push(T('длинная смена')); }
-    return { f, reasons, shoulder: num(r.shoulder) >= 3 };
+    const pain = isObj(r.pain) ? r.pain : {};
+    const hurt = Object.keys(PAIN_AREAS).filter(k => num(pain[k]) >= 3);
+    return { f, reasons, hurt, shoulder: hurt.includes('shoulder') };
   }
+  const hurtAreas = pred => readinessFactor(state.readiness).hurt.filter(k => pred(PAIN_AREAS[k], k));
+  const liftHurt = id => hurtAreas(p => p.lifts.includes(id));
+  const assistHurt = id => ASSISTS[id] ? hurtAreas(p => p.hit(ASSISTS[id], id)) : [];
+  const bwHurt = ex => hurtAreas(p => p.bw.includes(ex));
+  const areaNames = list => list.map(k => PAIN_AREAS[k].name).join(', ');
+  const schemeId = () => (SCHEMES[state.scheme] ? state.scheme : '531');
+  const curScheme = () => (state.session && SCHEMES[state.session.scheme] ? state.session.scheme : schemeId());
+  const waveName = (week, sch = curScheme()) => SCHEMES[sch].names[waveOf(week)];
   const waveOf = week => ((week - 1) % 4) + 1;
   function plannedSets(id, week) {
     const f = readinessFactor(state.readiness).f;
-    return WAVES[waveOf(week)].map(x => ({ load: round(state.tm[id] * x.p * f), percent: Math.round(x.p * 100), reps: x.r, amrap: !!x.amrap }));
+    return SCHEMES[curScheme()].waves[waveOf(week)].map(x => ({ load: round(state.tm[id] * x.p * f), percent: Math.round(x.p * 1000) / 10, reps: x.r, amrap: !!x.amrap }));
   }
   const warmupPlan = id => [
     { load: round(state.tm[id] * .40), reps: 8, label: T('лёгкий') },
@@ -1158,10 +1210,11 @@
   function sessionSets(id) {
     const s = state.session, week = s ? s.week : state.week;
     const plan = plannedSets(id, week);
-    const top = s && s.loads[id] != null ? num(s.loads[id]) : plan[2].load;
-    const ratio = plan[2].load ? top / plan[2].load : 1;
+    const last = plan[plan.length - 1];
+    const top = s && s.loads[id] != null ? num(s.loads[id]) : last.load;
+    const ratio = last.load ? top / last.load : 1;
     return {
-      top, planTop: plan[2].load,
+      top, planTop: last.load,
       working: plan.map((p, i) => {
         const saved = (s && s.working[`working:${id}:${i}`]) || {};
         return { ...p, load: saved.load != null ? num(saved.load) : round(p.load * ratio), reps: saved.reps != null ? num(saved.reps) : p.reps, done: !!saved.done };
@@ -1261,17 +1314,16 @@
   // при боли в плече ≥ 3 жимовые варианты не предлагаются (можно включить вручную).
   function recommendedAssists(day, week) {
     if (waveOf(week) === 4) return [];
-    const sh = readinessFactor(state.readiness).shoulder;
-    return Object.keys(ASSISTS).filter(id => { const a = ASSISTS[id]; return a.day === day && (a.waves || []).includes(waveOf(week)) && !(sh && isPressAssist(a)); });
+    return Object.keys(ASSISTS).filter(id => { const a = ASSISTS[id]; return a.day === day && (a.waves || []).includes(waveOf(week)) && !assistHurt(id).length; });
   }
   function assistCandidates(day, week) {
     const over = (state.session && state.session.assistOn) || {};
-    const w = waveOf(week), sh = readinessFactor(state.readiness).shoulder;
+    const w = waveOf(week);
     const ids = [...recommendedAssists(day, week), ...(state.selected[day] || []), ...Object.keys(over).filter(k => over[k])];
     Object.keys(ASSISTS).forEach(id => {
       const a = ASSISTS[id]; if (a.day !== day || !a.base) return;
       if (w === 4 && (a.waves || []).length) ids.push(id);          // deload: показать, но выключенными
-      if (sh && isPressAssist(a) && (a.waves || []).includes(w)) ids.push(id); // плечо: показать с предупреждением
+      if (assistHurt(id).length && (a.waves || []).includes(w)) ids.push(id); // боль: показать с предупреждением
     });
     return [...new Set(ids)].filter(id => ASSISTS[id]);
   }
@@ -1325,7 +1377,7 @@
 
   function startSession() {
     if (state.session) return;
-    state.session = { status: 'running', workout: state.workout, startedAt: Date.now(), elapsed: 0, week: weekForWorkout(state, state.workout), cycle: state.cycle, loads: {}, warmup: {}, working: {}, assists: {}, assistOn: {} };
+    state.session = { status: 'running', workout: state.workout, startedAt: Date.now(), elapsed: 0, week: weekForWorkout(state, state.workout), cycle: state.cycle, scheme: schemeId(), loads: {}, warmup: {}, working: {}, assists: {}, assistOn: {} };
     state.tab = 'today'; state.ui.readinessOpen = null; state.ui.assistEdit = false;
     save(); render(); window.scrollTo(0, 0);
     toast(state.session.week !== state.week ? `${T('Тренировка C начата · засчитается в неделю {0}', [state.session.week])}` : T('Тренировка начата'));
@@ -1388,14 +1440,13 @@
     save(); render(); toast(msg);
   }
   // Классика 5/3/1: TM растёт раз в блок (3 рабочие недели + deload), после закрытия deload-недели:
-  // жимы +2,5 кг, присед и становая +5 кг. При боли в плече ≥ 3 жимы не растут.
+  // жимы +2,5 кг, присед и становая +5 кг. При боли ≥ 3 в зоне движения его TM не растёт.
   const TM_STEP = { press: 2.5, lower: 5 };
   function blockProgression(week) {
     if (waveOf(week) !== 4) return '';
-    const shoulder = readinessFactor(state.readiness).shoulder;
-    const parts = [], grown = [];
+    const parts = [], grown = [], skipped = [];
     Object.keys(EX).forEach(id => {
-      if (shoulder && EX[id].kind === 'press') return;
+      if (liftHurt(id).length) { skipped.push(EX[id].name); return; }
       const step = TM_STEP[EX[id].kind] || 2.5;
       state.tm[id] = round(state.tm[id] + step);
       grown.push(id);
@@ -1406,7 +1457,9 @@
       const a = ASSISTS[id];
       if (a && a.base && grown.includes(a.base) && Number(p.offset) > 0) { p.offset = 0; p.note = T('новый блок: рост TM заменил надбавку'); }
     });
-    return parts.length ? ` ${T('· Новый блок, TM: {0}', [parts.join(', ')])}` : T(' · Новый блок: жимы без роста (плечо)');
+    let msg = parts.length ? ` ${T('· Новый блок, TM: {0}', [parts.join(', ')])}` : ` ${T('· Новый блок')}`;
+    if (skipped.length) msg += ` ${T('· без роста из-за боли: {0}', [skipped.join(', ')])}`;
+    return msg;
   }
   function undoAdvance() {
     const a = state.lastAdvance; if (!a || state.week !== a.to) return;
@@ -1656,10 +1709,12 @@
     const st = cycleStats(state);
     const wave = waveOf(state.week);
     $('footer').textContent = T('Версия {0} · неделя засчитывается после A и B, C — бонус · данные только на этом устройстве', [APP_VERSION]);
+    $('kicker').textContent = `TrainingTracker · ${SCHEMES[schemeId()].name}`;
+    document.title = $('kicker').textContent;
     $('title').innerHTML = `<span class="wk-big">${state.week}</span><span>${T('неделя из {0}', [TOTAL_WEEKS])}</span>`;
     $('title').setAttribute('aria-label', T('Неделя {0} из {1}', [state.week, TOTAL_WEEKS]));
     const s = state.session;
-    $('status-line').textContent = (s ? (s.status === 'running' ? `${T('Идёт тренировка {0}', [s.workout])}` : `${T('Пауза · тренировка {0}', [s.workout])}`) : `${T('{0} · следующая: {1}', [WAVE_NAMES[wave], nextWorkout(state)])}`) + (state.cycle > 1 ? ` ${T('· цикл {0}', [state.cycle])}` : '');
+    $('status-line').textContent = (s ? (s.status === 'running' ? `${T('Идёт тренировка {0}', [s.workout])}` : `${T('Пауза · тренировка {0}', [s.workout])}`) : `${T('{0} · следующая: {1}', [waveName(state.week), nextWorkout(state)])}`) + (state.cycle > 1 ? ` ${T('· цикл {0}', [state.cycle])}` : '');
     $('meter-fill').style.width = Math.min(100, st.main / st.required * 100) + '%';
     $('weekbar').innerHTML = Array.from({ length: TOTAL_WEEKS }, (_, i) => {
       const w = i + 1, done = weekComplete(state, state.cycle, w);
@@ -1670,18 +1725,22 @@
   }
 
   function renderReadinessCard() {
-    const r = state.readiness;
+    const r = state.readiness, pain = isObj(r.pain) ? r.pain : {};
     const x = readinessFactor(r);
-    const low = x.f < 1 || x.shoulder;
+    const hurt = x.hurt.length > 0;
+    const low = x.f < 1 || hurt;
     // Раскрыта: если пользователь нажал «Изменить», или сегодня ещё не заполнена и тренировка не идёт
     const open = state.ui.readinessOpen === true || (!state.session && r.setOn !== today());
     const pct = Math.round((1 - x.f) * 100);
-    const badge = x.shoulder && x.f === 1 ? '!' : pct ? `−${pct}%` : '100%';
-    const title = x.shoulder ? T('Жимы без прогрессии') : pct ? `${T('Нагрузка снижена на {0}%', [pct])}` : T('Готов к плану');
-    const why = x.shoulder
-      ? T('Плечо ≥ 3: безболезненная амплитуда или замена. TM жимов не растёт.') + (pct ? ` ${T('Также: {0}.', [x.reasons.join(', ')])}` : '')
+    const badge = hurt && x.f === 1 ? '!' : pct ? `−${pct}%` : '100%';
+    const title = hurt ? T('Боль: {0} — без прогрессии', [areaNames(x.hurt).toLowerCase()]) : pct ? `${T('Нагрузка снижена на {0}%', [pct])}` : T('Готов к плану');
+    const lifts = [...new Set(x.hurt.flatMap(k => PAIN_AREAS[k].lifts))].map(id => EX[id].name).join(', ');
+    const why = hurt
+      ? T('Боль ≥ 3: работай без боли, уменьши вес или замени движение. TM не растёт: {0}.', [lifts]) + (pct ? ` ${T('Также: {0}.', [x.reasons.join(', ')])}` : '')
       : pct ? `${T('Причина: {0}. TM не меняется.', [x.reasons.join(', ')])}` : T('Оставьте 3–4 повтора в запасе (RIR), кроме последнего подхода.');
-    const summary = `${T('Сон {0} ч · усталость {1} · плечо {2}{3}', [kg(r.sleep), r.fatigue, r.shoulder, r.longShift ? T(' · длинная смена') : ''])}`;
+    const painList = Object.keys(PAIN_AREAS).filter(k => num(pain[k]) > 0);
+    const painText = painList.length ? ` · ${T('боль: {0}', [painList.map(k => `${PAIN_AREAS[k].name.toLowerCase()} ${pain[k]}`).join(', ')])}` : '';
+    const summary = `${T('Сон {0} ч · усталость {1}{2}{3}', [kg(r.sleep), r.fatigue, painText, r.longShift ? T(' · длинная смена') : ''])}`;
     return `<article class="card readiness ${low ? 'state-low' : 'state-ok'}" aria-labelledby="ready-title">
       <div class="ready-head">
         <div class="ready-badge" aria-hidden="true">${badge}</div>
@@ -1692,7 +1751,11 @@
       ${open ? `<div class="fields">
           <div class="field"><label>${T('Сон, часов')}</label>${stepper('r-sleep', kg(r.sleep), T('Сон'))}</div>
           <div class="field"><label>${T('Усталость 0–10')}</label>${stepper('r-fatigue', r.fatigue, T('Усталость'))}</div>
-          <div class="field"><label>${T('Боль в плече 0–10')}</label>${stepper('r-shoulder', r.shoulder, T('Боль в плече'))}</div>
+          <div class="field pain-field"><label>${T('Боль 0–10: где беспокоит?')}</label>
+            <div class="chips pain-chips">${Object.keys(PAIN_AREAS).map(k => `<button class="chip" data-action="r-pain-area" data-id="${k}" aria-pressed="${num(pain[k]) > 0}">${esc(PAIN_AREAS[k].name)}</button>`).join('')}</div>
+            ${painList.map(k => `<div class="row between pain-row"><span class="small">${esc(PAIN_AREAS[k].name)}</span>${stepper('r-pain', pain[k], T('Боль: {0}', [PAIN_AREAS[k].name]), `data-id="${k}"`)}</div>`).join('')}
+            <p class="xs muted">${T('С 3 и выше трекер снижает нагрузку на эту зону. Это не диагноз: при острой или нарастающей боли, онемении или слабости остановись и обратись к врачу.')}</p>
+          </div>
           <label class="switch"><span>${T('Длинная смена / мало восстановления')}</span><input type="checkbox" data-action="r-shift" ${r.longShift ? 'checked' : ''}></label>
           <button class="btn primary block" data-action="r-done">${T('Готово')}</button>
         </div>`
@@ -1705,7 +1768,7 @@
     if (state.session) {
       const s = state.session;
       const mark = d => `${d}${hasDay(state, c, s.week, d) ? ' ✓' : ''}`;
-      return `<article class="card"><div class="row between"><h2>${esc(DAYS[s.workout].title)}${s.week !== w ? ` ${T('· за неделю {0}', [s.week])}` : ''}</h2><span class="pill ${waveOf(s.week) === 4 ? 'bonus' : ''}">${esc(WAVE_NAMES[waveOf(s.week)])}</span></div>
+      return `<article class="card"><div class="row between"><h2>${esc(DAYS[s.workout].title)}${s.week !== w ? ` ${T('· за неделю {0}', [s.week])}` : ''}</h2><span class="pill ${waveOf(s.week) === 4 ? 'bonus' : ''}">${esc(waveName(s.week))}</span></div>
         <p class="small muted">${T('Неделя {0}: {1} · C — бонус{2}', [s.week, ['A', 'B'].map(mark).join(' · '), hasDay(state, c, s.week, 'C') ? ' ✓' : ''])}</p></article>`;
     }
     const day = d => {
@@ -1726,7 +1789,7 @@
         : `<div class="notice">${T('A и B на этой неделе сделаны. C — по желанию.')} <button class="btn block" style="margin-top:10px" data-action="close-week">${T('Закрыть неделю без C')}</button></div>`;
     }
     return `<article class="card" aria-label="${T('Неделя')}">
-      <div class="row between"><h2>${esc(DAYS[state.session ? state.session.workout : state.workout].title)}</h2><span class="pill ${waveOf(w) === 4 ? 'bonus' : ''}">${esc(WAVE_NAMES[waveOf(w)])}</span></div>
+      <div class="row between"><h2>${esc(DAYS[state.session ? state.session.workout : state.workout].title)}</h2><span class="pill ${waveOf(w) === 4 ? 'bonus' : ''}">${esc(waveName(w))}</span></div>
       <div class="days">${['A', 'B', 'C'].map(day).join('')}</div>
       ${extra}
     </article>`;
@@ -1750,19 +1813,19 @@
     const warmDone = sets.warmup.every(x => x.done);
     const warmOpen = state.ui.warmupOpen[id] ?? !warmDone;
     const workDone = sets.working.filter(x => x.done).length;
-    const press = EX[id] && EX[id].kind === 'press' && readinessFactor(state.readiness).shoulder;
+    const pain = EX[id] ? liftHurt(id) : [];
     const head = id === 'general'
       ? `<div class="ex-head"><div><div class="ex-title">${T('Общая разминка')}</div><p class="small muted">${T('Прыжки, суставная разминка, лёгкая ходьба')}</p></div></div>`
       : `<div class="ex-head"><div class="grow"><div class="ex-title">${esc(EX[id].name)}</div><p class="small muted">${T('TM {0} кг · верхний подход по плану {1} кг', [kg(state.tm[id]), kg(sets.planTop)])}</p></div><button class="btn icon tech-btn" data-action="tech" data-id="${id}" aria-label="${T('Техника: {0}', [esc(EX[id].name)])}">i</button></div>
          ${curSetCard(id, sets)}
          <div class="row between"><span class="small">${T('Верхний вес')}</span>${stepper('top', kg(sets.top), `${T('Верхний вес {0}', [EX[id].name])}`, `data-id="${id}"`)}</div>
          ${state.session && state.session.loads[id] != null ? `<button class="btn block" data-action="auto" data-id="${id}">${T('Вернуть вес по плану')}</button>` : ''}
-         ${press ? `<div class="notice warn">${T('Плечо: безболезненная амплитуда или замена движения.')}</div>` : ''}`;
+         ${pain.map(k => `<div class="notice warn">${esc(PAIN_AREAS[k].tip)}</div>`).join('')}`;
     return `<article class="card">
       ${head}
       <div class="group-title"><span>${T('Разминка · {0}/3{1}', [sets.warmup.filter(x => x.done).length, warmDone ? ' ✓' : ''])}</span><button data-action="warm-toggle" data-id="${id}" aria-expanded="${warmOpen}">${warmOpen ? T('Свернуть') : T('Показать')}</button></div>
       ${warmOpen ? `<div class="sets">${sets.warmup.map((x, i) => setRow('warmup', id, i, x)).join('')}</div>` : ''}
-      ${id === 'general' ? '' : `<div class="group-title"><span>${T('Рабочие подходы · {0}/3', [workDone])}</span></div>
+      ${id === 'general' ? '' : `<div class="group-title"><span>${T('Рабочие подходы · {0}/{1}', [workDone, sets.working.length])}</span></div>
       <div class="sets">${sets.working.map((x, i) => setRow('working', id, i, x)).join('')}</div>
       <p class="xs muted">${T('TM растёт раз в блок: после закрытия разгрузочной недели (4, 8, 12) — жимы +2,5 кг, присед и становая +5 кг.')}</p>`}
     </article>`;
@@ -1785,7 +1848,7 @@
   }
   function renderAssists() {
     const s = state.session, day = s.workout, week = s.week;
-    const editing = state.ui.assistEdit, sh = readinessFactor(state.readiness).shoulder;
+    const editing = state.ui.assistEdit;
     const cands = assistCandidates(day, week);
     const on = cands.filter(id => assistIncluded(id, day, week)), off = cands.filter(id => !on.includes(id));
     const card = id => {
@@ -1799,7 +1862,7 @@
           <button class="btn" data-action="a-on" data-id="${id}" aria-label="${T('Убрать {0} из тренировки', [esc(a.name)])}">${T('Убрать')}</button></div>
         ${autoLine(id, x)}
         ${info ? `<div class="notice xs"><b>${T('Источник.')}</b> ${esc(a.src)}<br><b>${T('Уровень:')}</b> ${esc(LEVELS[a.level])}</div>` : ''}
-        ${sh && isPressAssist(a) ? `<div class="notice warn">${T('Плечо ≥ 3: не рекомендуется сегодня. Только безболезненная амплитуда.')}</div>` : ''}
+        ${assistHurt(id).length ? `<div class="notice warn">${T('Боль ≥ 3 ({0}): не рекомендуется сегодня. Только без боли.', [areaNames(assistHurt(id)).toLowerCase()])}</div>` : ''}
         <div class="row between"><span class="small">${a.base ? `${T('Вес · план {0} кг', [kg(x.plan.load)])}` : `${T('Вес / {0}', [unit])}`}</span>${stepper('a-load', kg(x.load), `${T('{0}: вес', [a.name])}`, `data-id="${id}"`)}</div>
         ${x.manualLoad && a.base ? `<button class="btn block" data-action="a-auto" data-id="${id}">${T('Вернуть вес по плану')}</button>` : ''}
         <div class="group-title"><span>${T('Подходы · {0}/{1}', [doneN, x.n])}</span></div>
@@ -1813,7 +1876,8 @@
     const why = id => {
       const a = ASSISTS[id];
       if (waveOf(week) === 4 && a.base) return T('разгрузка');
-      if (sh && isPressAssist(a)) return T('плечо — не рекомендуется');
+      const h = assistHurt(id);
+      if (h.length) return T('{0} — не рекомендуется', [areaNames(h).toLowerCase()]);
       return T('выключено');
     };
     const options = Object.entries(ASSISTS).filter(([, a]) => a.day === day || (day === 'C' ? false : !a.base && a.day !== 'C'));
@@ -1826,9 +1890,15 @@
     </article>`;
   }
 
+  function disclaimerCard() {
+    if (state.disclaimerAt) return '';
+    return `<article class="card disclaimer-card"><h3>${T('Перед первой тренировкой')}</h3>
+      <p class="small">${T('Ты тренируешься по своему решению и под свою ответственность. Перед началом и при любой боли посоветуйся с врачом. Подробнее — во вкладке «Ещё».')}</p>
+      <button class="btn block" data-action="disc-ok">${T('Понятно')}</button></article>`;
+  }
   function renderToday() {
     const day = state.session ? state.session.workout : state.workout;
-    let html = (state.session ? '' : renderReminders(null)) + renderReadinessCard() + renderWeekCard();
+    let html = disclaimerCard() + (state.session ? '' : renderReminders(null)) + renderReadinessCard() + renderWeekCard();
     if (!state.session) {
       const wk = weekForWorkout(state, day);
       if (day === 'C' || !DAYS[day].lifts.length) html += `<article class="card"><p class="small muted">${day === 'C' ? T('День C — восстановление и ОФП. Он не обязателен для закрытия недели.') : `${T('План: {0}. Нажмите «Начать», чтобы отмечать подходы.', [esc(DAYS[day].sub)])}`}</p></article>`;
@@ -1874,6 +1944,12 @@
       return `<button class="wk ${w === state.week ? 'current' : ''} ${done ? 'complete' : ''} ${waveOf(w) === 4 ? 'deload' : ''}" data-action="go-week" data-week="${w}" aria-label="${T('Неделя {0}{1}', [w, done ? T(', закрыта') : ''])}"><b>${w}</b><span>${waveOf(w) === 4 ? 'deload' : marks}</span></button>`;
     }).join('');
     const rows = Object.keys(EX).map(id => `<tr><td>${esc(EX[id].name)}</td>${plannedSets(id, state.week).map(x => `<td>${kg(x.load)}×${x.reps}${x.amrap ? '+' : ''}</td>`).join('')}</tr>`).join('');
+    const nCols = Math.max(...Object.keys(EX).map(id => plannedSets(id, state.week).length));
+    const sch = schemeId();
+    const schemeCard = `<article class="card scheme-card"><h3>${T('Схема рабочих подходов')}</h3>
+        <div class="seg-switch scheme-switch" role="group" aria-label="${T('Схема рабочих подходов')}">${Object.keys(SCHEMES).map(k => `<button data-action="scheme" data-id="${k}" aria-pressed="${k === sch}" ${state.session ? 'disabled' : ''}>${SCHEMES[k].name}</button>`).join('')}</div>
+        <p class="small">${esc(SCHEMES[sch].sub)}</p>
+        <p class="xs muted">${state.session ? T('Схему можно сменить после завершения тренировки.') : T('Веса пересчитываются сразу от того же TM. TM растёт после разгрузки.')}</p></article>`;
     const tm = Object.keys(EX).map(id => `<div class="field"><label>${esc(EX[id].name)}</label>${stepper('tm', kg(state.tm[id]) + T(' кг'), `TM ${EX[id].name}`, `data-id="${id}"`)}</div>`).join('');
     $('panel-plan').innerHTML = `
       <article class="card"><div class="row between"><h2>${T('12 недель · цикл {0}', [c])}</h2></div>
@@ -1882,10 +1958,11 @@
         ${weekComplete(state, c, state.week) && state.week < TOTAL_WEEKS ? `<button class="btn block" data-action="close-week">${T('Закрыть неделю без C')}</button>` : ''}
         ${programComplete(state) ? `<button class="btn primary block" data-action="new-cycle">${T('Начать новый цикл')}</button>` : ''}
       </article>
-      <article class="card"><h3>${T('Неделя {0}: {1}', [state.week, esc(WAVE_NAMES[waveOf(state.week)])])}</h3>
-        <div style="overflow-x:auto"><table><thead><tr><th>${T('Движение')}</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody>${rows}</tbody></table></div>
-        <p class="xs muted">${T('С учётом сегодняшней готовности. «+» — последний подход на максимум повторов, но не до отказа.')}</p>
+      <article class="card"><h3>${T('Неделя {0}: {1}', [state.week, esc(waveName(state.week))])}</h3>
+        <div style="overflow-x:auto"><table><thead><tr><th>${T('Движение')}</th>${Array.from({ length: nCols }, (_, i) => `<th>${i + 1}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+        <p class="xs muted">${T('С учётом сегодняшней готовности.')}${sch === '531' ? ` ${T('«+» — последний подход на максимум повторов, но не до отказа.')}` : ''}</p>
       </article>
+      ${schemeCard}
       <article class="card"><h3>${T('Тренировочный максимум (TM)')}</h3><div class="tm-list">${tm}</div>
         <p class="xs muted">${T('Шаг 2,5 кг. Изменения применяются сразу.')}</p></article>`;
   }
@@ -2001,7 +2078,7 @@
     const id = state.bw.active, x = bwX(id), ex = BW_EX[id], s = state.bw.session;
     const techBtn = `<button class="btn icon tech-btn" data-action="tech" data-id="${id}" aria-label="${T('Техника: {0}', [esc(ex.name)])}">i</button>`;
     const exChips = BAR_ONLY ? '' : `<div class="seg-switch" role="group" aria-label="${T('Турник и брусья')}">${Object.keys(BW_EX).map(k => `<button type="button" data-action="bw-ex" data-id="${k}" aria-pressed="${k === id}">${esc(BW_EX[k].name)}</button>`).join('')}</div>`;
-    const shoulderWarn = id === 'dips' && readinessFactor(state.readiness).shoulder ? `<div class="notice warn">${T('Плечо беспокоит (по «Готовности») — брусья сегодня лучше уменьшить или заменить.')}</div>` : '';
+    const bwPain = bwHurt(id), shoulderWarn = bwPain.length ? `<div class="notice warn">${T('Беспокоит: {0} (по «Готовности») — сегодня лучше уменьшить объём или заменить упражнение.', [areaNames(bwPain).toLowerCase()])}</div>` : '';
     const maxInput = (action, label, btn) => `<div class="field"><label for="bw-max">${label}</label><input id="bw-max" class="num-in" type="number" inputmode="numeric" min="1" max="150" value="${esc(state.ui.bwMaxDraft[id] || x.max || '')}" placeholder="0" data-draft="${id}"></div>
       <button class="btn primary block" data-action="${action}">${btn}</button>`;
 
@@ -2191,7 +2268,7 @@
   /* ---------- Ещё: הדרכה · הסבר · отзыв · данные ---------- */
   function feedbackText() {
     const f = state.ui.fb;
-    return `${T('Отзыв · {0} {1}\nОценка: {2}\nНедостатки / что мешает: {3}\nЧто добавить: {4}\nЧто убрать: {5}\nУстройство: {6}{7}', [BAR_ONLY ? T('Турник и брусья') : T('Силовой контур'), APP_VERSION, f.rating ? f.rating + '/5' : '—', f.minus || '—', f.add || '—', f.remove || '—', navigator.userAgent.includes('iPhone') ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : T('другое'), isStandalone() ? T(' · установлено') : T(' · в браузере')])}`;
+    return `${T('Отзыв · {0} {1}\nОценка: {2}\nНедостатки / что мешает: {3}\nЧто добавить: {4}\nЧто убрать: {5}\nУстройство: {6}{7}', [BAR_ONLY ? T('Турник и брусья') : 'TrainingTracker', APP_VERSION, f.rating ? f.rating + '/5' : '—', f.minus || '—', f.add || '—', f.remove || '—', navigator.userAgent.includes('iPhone') ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : T('другое'), isStandalone() ? T(' · установлено') : T(' · в браузере')])}`;
   }
   const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   function sendFeedback() {
@@ -2218,7 +2295,7 @@
   async function copyShare() {
     const url = shareUrl();
     try {
-      if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) { await navigator.share({ title: T('Силовой контур · 5/3/1'), url }); return; }
+      if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) { await navigator.share({ title: 'TrainingTracker', url }); return; }
       await navigator.clipboard.writeText(url); toast(T('Ссылка скопирована'));
     } catch (e) { if (e && e.name === 'AbortError') return; window.prompt(T('Скопируй ссылку:'), url); }
   }
@@ -2237,9 +2314,10 @@
           <p class="small"><b>${T('Данные:')}</b> ${T('хранятся только на этом телефоне, никуда не отправляются. Перед сменой телефона — «Экспорт резервной копии» ниже.')}</p>
         </details>
         <details class="info"><summary>${T('Как пользоваться · הסבר')}</summary>
-          ${BAR_ONLY ? '' : `<p class="small"><b>${T('Сегодня.')}</b> ${T('Отметь готовность (сон, усталость, плечо) — веса подстроятся. «Начать тренировку» → отмечай подходы ✓ → «Завершить».')}</p>
+          ${BAR_ONLY ? '' : `<p class="small"><b>${T('Сегодня.')}</b> ${T('Отметь готовность (сон, усталость, боль по зонам) — веса подстроятся. «Начать тренировку» → отмечай подходы ✓ → «Завершить».')}</p>
           <p class="small"><b>${T('Неделя.')}</b> ${T('Засчитывается после тренировок A и B. C (вне зала) — бонус, не обязателен.')}</p>
           <p class="small"><b>5/3/1.</b> ${T('Веса считаются от тренировочного максимума (TM ≈ 90% реального). Волны: 5/5/5+, 3/3/3+, 5/3/1+ и разгрузка. «+» — последний подход на максимум повторов, но не до отказа. TM растёт раз в блок: жимы +2,5 кг, присед и становая +5 кг.')}</p>
+          <p class="small"><b>5×5 · 3×3.</b> ${T('Во вкладке «План» можно выбрать схему: 5/3/1, 5×5 или 3×3. Все считаются от того же TM.')}</p>
           <p class="small"><b>${T('План.')}</b> ${T('12 недель, TM по движениям.')} <b>${T('Прогресс')}</b> ${T('— история, объём, расчётный максимум (e1RM).')}</p>`}
           <p class="small"><b>${T('Турник.')}</b> ${T('Выбери подтягивания или брусья, впиши максимум — приложение построит программу. Во время тренировки впиши фактические повторы и отметь ✓; после «Завершить» откроется следующий день. В конце блока — тест, программа пересчитается.')}</p>
           <p class="small"><b>${T('С весом.')}</b> ${T('Программы «Сила» считают отягощение от веса тела и максимума. Последний подход — на максимум с 1 повтором в запасе: по нему вес на следующей тренировке растёт, остаётся или снижается.')}</p>
@@ -2257,6 +2335,27 @@
           <p class="xs muted">${T('Это практики тренеров, а не результаты клинических исследований. Боль в суставе — сигнал снизить объём.')}</p>
         </details>
         ${BAR_ONLY ? `<a class="btn block" href="./">${T('Открыть полный трекер (5/3/1 + турник)')}</a>` : `<a class="btn block" href="./?app=bar">${T('Отдельное приложение «Турник и брусья»')}</a><p class="xs muted">${T('Можно поставить на экран «Домой» отдельной иконкой или дать ссылку тем, кому нужна только программа турника. Данные на одном телефоне общие.')}</p>`}
+      </article>
+      ${BAR_ONLY ? '' : `<article class="card about-card"><h3>${T('О программе и источниках')}</h3>
+        <p class="small">${T('5/3/1 — система Джима Вендлера: веса от тренировочного максимума (TM ≈ 90% от максимума на 1 повтор), три недели нагрузки и неделя разгрузки. После каждого блока TM растёт: жимы +2,5 кг, присед и становая +5 кг.')}</p>
+        <p class="small">${T('5×5 — классическая схема Билла Старра: 5 подходов по 5. Здесь 80–85% TM (≈ 72–77% от максимума): больше объёма, веса легче.')}</p>
+        <p class="small">${T('3×3 — тяжёлые подходы по 3 повтора: 87,5–92,5% TM (≈ 79–83% от максимума). Меньше объёма, больше веса.')}</p>
+        <p class="small">${T('Что говорят исследования: тяжёлые веса растят силу лучше лёгких; волны и разгрузка (периодизация) дают больше силы, чем одинаковая нагрузка каждую неделю; у тренированных схема 7×3 подняла жим лёжа сильнее, чем 3×10 при том же объёме.')}</p>
+        <details class="info"><summary>${T('Источники')}</summary><ol class="xs sources" dir="ltr">
+          <li>Wendler J. <i>5/3/1: The Simplest and Most Effective Training System for Raw Strength</i>, 2nd ed. 2011; <i>5/3/1 Forever</i>, 2017.</li>
+          <li>Starr B. <i>The Strongest Shall Survive: Strength Training for Football</i>. 1976.</li>
+          <li>Schoenfeld BJ, Grgic J, Ogborn D, Krieger JW. Strength and hypertrophy adaptations between low- vs. high-load resistance training: a systematic review and meta-analysis. <i>J Strength Cond Res</i>. 2017;31(12):3508–3523. PMID 28834797.</li>
+          <li>Williams TD, Tolusso DV, Fedewa MV, Esco MR. Comparison of periodized and non-periodized resistance training on maximal strength: a meta-analysis. <i>Sports Med</i>. 2017;47(10):2083–2100. PMID 28497285.</li>
+          <li>Schoenfeld BJ, Ratamess NA, Peterson MD, et al. Effects of different volume-equated resistance training loading strategies on muscular adaptations in well-trained men. <i>J Strength Cond Res</i>. 2014;28(10):2909–2918. PMID 24714538.</li>
+          <li>American College of Sports Medicine. Progression models in resistance training for healthy adults. <i>Med Sci Sports Exerc</i>. 2009;41(3):687–708.</li>
+        </ol></details>
+        <p class="xs muted">${T('Проценты 5×5 и 3×3 и правила при боли — настройки этого трекера на основе этих источников, а не копия конкретного исследования.')}</p>
+      </article>`}
+      <article class="card disclaimer-full"><h3>${T('Ответственность и здоровье')}</h3>
+        <p class="small">${T('Трекер — инструмент для планирования, а не медицинская или тренерская консультация. Ты тренируешься по своему решению и под свою ответственность.')}</p>
+        <p class="small">${T('Перед началом программы посоветуйся с врачом, особенно при болезнях сердца, давлении, травмах, беременности или приёме лекарств.')}</p>
+        <p class="small">${T('Прекрати тренировку и обратись за помощью при боли в груди, одышке, головокружении, острой или нарастающей боли, онемении или слабости.')}</p>
+        <p class="small">${T('Правила при боли в трекере только снижают нагрузку. Они не ставят диагноз и не заменяют осмотр.')}</p>
       </article>
       <article class="card"><h3>${T('Поделиться приложением')}</h3>
         <p class="small muted">${T('Ссылка на страницу: что это за приложение, как установить на iPhone и Android и как пользоваться. Данные у каждого свои, на его телефоне.')}</p>
@@ -2550,7 +2649,7 @@
     const h = document.documentElement;
     if (h.lang !== LANG) h.lang = LANG;
     h.dir = LANGS[LANG].dir;
-    document.title = BAR_ONLY ? T('Турник и брусья') : T('Силовой контур · 5/3/1');
+    document.title = BAR_ONLY ? T('Турник и брусья') : `TrainingTracker · ${SCHEMES[schemeId()].name}`;
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', T(el.dataset.i18nAria)));
     document.querySelectorAll('[data-action="lang"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
@@ -2597,9 +2696,16 @@
       case 'pick-day':
         if (state.session) { toast(T('Сначала завершите текущую тренировку')); return; }
         state.workout = el.dataset.day; break;
-      case 'r-sleep': r.sleep = clamp(num(r.sleep) + d * 0.5, 0, 14); r.setOn = today(); break;
-      case 'r-fatigue': r.fatigue = clamp(num(r.fatigue) + d, 0, 10); r.setOn = today(); break;
-      case 'r-shoulder': r.shoulder = clamp(num(r.shoulder) + d, 0, 10); r.setOn = today(); break;
+      case 'r-sleep': r.sleep = clamp(num(r.sleep) + d * 0.5, 0, 14); r.setOn = today(); state.ui.readinessOpen = true; break;
+      case 'r-fatigue': r.fatigue = clamp(num(r.fatigue) + d, 0, 10); r.setOn = today(); state.ui.readinessOpen = true; break;
+      case 'r-shoulder': r.pain.shoulder = clamp(num(r.pain.shoulder) + d, 0, 10); r.setOn = today(); state.ui.readinessOpen = true; break;
+      case 'r-pain-area': if (!PAIN_AREAS[id]) return; r.pain[id] = num(r.pain[id]) > 0 ? 0 : 3; r.setOn = today(); state.ui.readinessOpen = true; break;
+      case 'r-pain': if (!PAIN_AREAS[id]) return; r.pain[id] = clamp(num(r.pain[id]) + d, 0, 10); r.setOn = today(); state.ui.readinessOpen = true; break;
+      case 'scheme':
+        if (!SCHEMES[id]) return;
+        if (state.session) { toast(T('Схему можно сменить после завершения тренировки.')); return; }
+        state.scheme = id; save(); render(); toast(T('Схема: {0}', [SCHEMES[id].name])); return;
+      case 'disc-ok': state.disclaimerAt = Date.now(); break;
       case 'r-done': r.setOn = today(); state.ui.readinessOpen = null; break;
       case 'r-open': state.ui.readinessOpen = true; break;
       case 'toggle-set': {
@@ -2625,7 +2731,7 @@
         const cur = sessionSets(id).top;
         state.session.loads[id] = Math.max(0, round(cur + d * 2.5));
         // ручные веса по подходам сбрасываем — они пересчитаются от верхнего веса
-        [0, 1, 2].forEach(i => { const v = state.session.working[`working:${id}:${i}`]; if (v) delete v.load; });
+        Object.keys(state.session.working).filter(k => k.startsWith(`working:${id}:`)).forEach(k => { delete state.session.working[k].load; });
         break;
       }
       case 'auto': if (state.session) delete state.session.loads[id]; break;
@@ -2794,7 +2900,7 @@
       state.timers[k] = el.checked; if (k === 'on' && !el.checked) stopRest(); save(); return;
     }
     if (el.dataset.action === 'auto-assist') { state.autoAssist = el.checked; save(); render(); toast(el.checked ? T('Авто-перерасчёт включён') : T('Авто-перерасчёт выключен')); return; }
-    if (el.dataset.action === 'r-shift') { state.readiness.longShift = el.checked; state.readiness.setOn = today(); save(); render(); return; }
+    if (el.dataset.action === 'r-shift') { state.readiness.longShift = el.checked; state.readiness.setOn = today(); state.ui.readinessOpen = true; save(); render(); return; }
     if (el.id === 'import-file' && el.files && el.files[0]) {
       const reader = new FileReader();
       reader.onload = () => {
@@ -2812,7 +2918,7 @@
     state.ui.lastBackup = Date.now(); state.ui.backupSnooze = 0; save();
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob), link = document.createElement('a');
-    link.href = url; link.download = `silovoy-kontur-${today()}.json`;
+    link.href = url; link.download = `training-tracker-${today()}.json`;
     document.body.appendChild(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast(T('Резервная копия сохранена')); render();
@@ -2839,7 +2945,7 @@
   });
 
   // Для автотестов
-  window.__tracker = { get state() { return state; }, T, MISS, I18N_KEYS, LANGS, wEvaluate, wPlan, wWarmup, epley, floorStep, eqLoads, fitDown, stepUp, stepDown, eqCombo, setMixed, bwTestDue, backupDue, renderReminders, techFor, figFor, renderBwProgress, BW_W, BW_PROGRAMS, TECH, FIG, figSvg, openTech, closeTech, wSwitchHint, wCurLoad, bwDays, bwFinish, bwStart, applyLang, weekComplete: (w) => weekComplete(state, state.cycle, w), cycleStats: () => cycleStats(state), bwPlan, ladderTop, ladderBase, armstrongT, evaluateAssist, assistPlan, assistTarget, ASSISTS, AUTO, fivePlan, FIVE_DAYS, startRest, stopRest, extendRest };
+  window.__tracker = { get state() { return state; }, plannedSets, SCHEMES, PAIN_AREAS, readinessFactor, blockProgression, T, MISS, I18N_KEYS, LANGS, wEvaluate, wPlan, wWarmup, epley, floorStep, eqLoads, fitDown, stepUp, stepDown, eqCombo, setMixed, bwTestDue, backupDue, renderReminders, techFor, figFor, renderBwProgress, BW_W, BW_PROGRAMS, TECH, FIG, figSvg, openTech, closeTech, wSwitchHint, wCurLoad, bwDays, bwFinish, bwStart, applyLang, weekComplete: (w) => weekComplete(state, state.cycle, w), cycleStats: () => cycleStats(state), bwPlan, ladderTop, ladderBase, armstrongT, evaluateAssist, assistPlan, assistTarget, ASSISTS, AUTO, fivePlan, FIVE_DAYS, startRest, stopRest, extendRest };
 })();
 </script>
 </body>
