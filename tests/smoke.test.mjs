@@ -259,5 +259,101 @@ if (Number(ver) >= 10.2) {
   b.w.close();
 }
 
+if (Number(ver) >= 10.3) {
+  console.log('10. v10.3: боль по зонам, схемы 5/3/1 · 5×5 · 3×3, о программе и ответственность');
+  const { w, d, errors } = boot();
+  const tr = w.__tracker;
+  click(w, d.querySelector('[data-action="lang"][data-lang="ru"]'));
+  // волна 3 — классическая 5/3/1+
+  const s3 = tr.plannedSets('squat', 3).map(x => x.reps).join('/');
+  ok(s3 === '5/3/1', '3-я неделя 5/3/1: 5/3/1+, а не 5/5/5+: ' + s3);
+  ok(tr.plannedSets('squat', 3)[2].amrap, '3-я неделя: последний подход «+»');
+  ok(d.getElementById('kicker').textContent === 'Силовой контур · 5/3/1' && d.title === 'Силовой контур · 5/3/1', 'шапка: Силовой контур · 5/3/1');
+  // оговорка перед первой тренировкой
+  ok(!!d.querySelector('.disclaimer-card'), 'на «Сегодня» есть оговорка перед первой тренировкой');
+  click(w, d.querySelector('[data-action="disc-ok"]'));
+  ok(!d.querySelector('.disclaimer-card') && tr.state.disclaimerAt > 0, '«Понятно» убирает оговорку и запоминает');
+  // боль по зонам
+  const areas = $$(d, '[data-action="r-pain-area"]').map(b => b.dataset.id).join(',');
+  ok(areas === 'shoulder,back,knee,elbow,wrist', 'зоны боли: ' + areas);
+  click(w, d.querySelector('[data-action="r-pain-area"][data-id="back"]'));
+  ok(tr.state.readiness.pain.back === 3, 'тап по «Поясница» ставит 3');
+  ok(!!d.querySelector('[data-action="r-pain"][data-id="back"]'), 'появился шаговик боли для поясницы');
+  ok(/Поясница|поясница/.test(d.querySelector('.readiness').textContent) && /без прогрессии/.test(d.querySelector('.readiness').textContent), 'карточка готовности: боль в пояснице — без прогрессии');
+  const rf = tr.readinessFactor(tr.state.readiness);
+  ok(rf.hurt.join() === 'back' && !rf.shoulder, 'readinessFactor: hurt=back');
+  // рост TM в разгрузку: присед и становая стоят, жимы растут
+  const before = { ...tr.state.tm };
+  const msg = tr.blockProgression(4);
+  ok(tr.state.tm.deadlift === before.deadlift && tr.state.tm.squat === before.squat && tr.state.tm.bench > before.bench, 'поясница ≥ 3: присед и становая без роста, жимы растут');
+  ok(/без роста из-за боли/.test(msg), 'сообщение о блоке называет причину: ' + msg);
+  Object.assign(tr.state.tm, before);
+  click(w, d.querySelector('[data-action="r-pain-area"][data-id="back"]'));
+  ok(tr.state.readiness.pain.back === 0, 'повторный тап снимает боль');
+  // плечо: брусья в турнике и жимовой ассистенс
+  click(w, d.querySelector('[data-action="r-pain-area"][data-id="shoulder"]'));
+  ok(tr.readinessFactor(tr.state.readiness).shoulder, 'плечо ≥ 3 работает как раньше');
+  click(w, d.querySelector('[data-action="r-pain-area"][data-id="shoulder"]'));
+  // схемы
+  click(w, d.querySelector('[data-tab="plan"]'));
+  ok($$(d, '[data-action="scheme"]').length === 3, 'на «Плане» выбор из трёх схем');
+  click(w, d.querySelector('[data-action="scheme"][data-id="5x5"]'));
+  let p = tr.plannedSets('squat', 1);
+  const tm = tr.state.tm.squat;
+  ok(tr.state.scheme === '5x5' && p.length === 5 && p.every(x => x.reps === 5 && !x.amrap), '5×5: пять подходов по 5');
+  ok(Math.abs(p[0].load - tm * 0.8) <= 2.5, `5×5, неделя 1: ≈80% TM (${p[0].load} от ${tm})`);
+  ok($$(d, '[data-panel="plan"] thead th').length === 6, 'таблица плана: 5 колонок подходов');
+  ok(d.getElementById('kicker').textContent === 'Силовой контур · 5×5', 'шапка: Силовой контур · 5×5');
+  click(w, d.querySelector('[data-action="scheme"][data-id="3x3"]'));
+  p = tr.plannedSets('squat', 3);
+  ok(p.length === 3 && p.every(x => x.reps === 3) && Math.abs(p[0].load - tm * 0.925) <= 2.5, `3×3, неделя 3: 3×3 при 92,5% TM (${p[0].load})`);
+  ok(tr.plannedSets('squat', 4).every(x => x.load < tm * 0.7), '3×3: 4-я неделя — разгрузка');
+  // тренировка по 3×3: 3 рабочих подхода, схема зафиксирована в сессии
+  click(w, d.querySelector('[data-tab="today"]'));
+  click(w, d.querySelector('[data-action="r-done"]'));
+  click(w, d.querySelector('[data-action="start"]'));
+  ok(tr.state.session.scheme === '3x3', 'сессия помнит схему');
+  ok(/Рабочие подходы · 0\/3/.test(d.querySelector('main').textContent), 'тренировка 3×3: 3 рабочих подхода');
+  click(w, d.querySelector('[data-tab="plan"]'));
+  ok(d.querySelector('[data-action="scheme"]').disabled, 'во время тренировки схему не сменить');
+  click(w, d.querySelector('[data-tab="today"]'));
+  markAll(w, d);
+  click(w, d.querySelector('[data-action="finish"]'));
+  ok(!tr.state.session, 'тренировка 3×3 завершена');
+  tr.state.scheme = '531';
+  // «Ещё»: о программе и ответственность
+  click(w, d.querySelector('[data-tab="more"]'));
+  const more = d.querySelector('[data-panel="more"]');
+  ok(!!more.querySelector('.about-card') && /PMID 28834797/.test(more.textContent) && /PMID 28497285/.test(more.textContent) && /PMID 24714538/.test(more.textContent), 'о программе: источники с PMID');
+  ok(/под свою ответственность/.test(more.querySelector('.disclaimer-full').textContent) && /врач/.test(more.querySelector('.disclaimer-full').textContent), 'оговорка об ответственности и враче');
+  // переводы: на всех экранах нет непереведённых строк
+  for (const l of ['en', 'he', 'ar']) {
+    tr.MISS.length = 0;
+    click(w, d.querySelector(`[data-action="lang"][data-lang="${l}"]`));
+    tr.state.disclaimerAt = 0;
+    for (const k of ['shoulder', 'back', 'knee', 'elbow', 'wrist']) { click(w, d.querySelector('[data-tab="today"]')); click(w, d.querySelector('[data-action="r-open"]')); click(w, d.querySelector(`[data-action="r-pain-area"][data-id="${k}"]`)); }
+    for (const sch of ['5x5', '3x3', '531']) { click(w, d.querySelector('[data-tab="plan"]')); click(w, d.querySelector(`[data-action="scheme"][data-id="${sch}"]`)); }
+    click(w, d.querySelector('[data-tab="more"]'));
+    tr.blockProgression(4);
+    const miss = [...new Set(tr.MISS)];
+    ok(miss.length === 0, `${l}: всё переведено: ${miss.join(' | ')}`);
+    ok(!/[А-Яа-яЁё]/.test(d.querySelector('[data-panel="more"] .about-card').textContent.replace(/<[^>]+>/g, '')), `${l}: «О программе» без русского текста`);
+  }
+  ok(d.documentElement.dir === 'rtl', 'арабский: RTL');
+  ok(errors.length === 0, 'v10.3: нет ошибок JS: ' + errors.join(' | '));
+  w.close();
+  // старые данные: «боль в плече» переносится в зону «плечо»
+  const old = JSON.stringify({ version: 9, lang: 'ru', readiness: { sleep: 7, fatigue: 3, shoulder: 5, longShift: false, setOn: null } });
+  const m = boot('', { 'silovoy-kontur-v5': old });
+  ok(m.w.__tracker.state.readiness.pain.shoulder === 5 && m.w.__tracker.state.scheme === '531', 'миграция: плечо 5 → боль «Плечо» 5, схема 5/3/1');
+  m.w.close();
+  // приложение «Турник»: оговорка есть, раздела о 5/3/1 нет
+  const b = boot('?app=bar');
+  click(b.w, b.d.querySelector('[data-tab="more"]'));
+  ok(!!b.d.querySelector('.disclaimer-full') && !b.d.querySelector('.about-card'), '«Турник»: оговорка есть, раздела о 5/3/1 нет');
+  ok(b.errors.length === 0, '«Турник»: нет ошибок JS: ' + b.errors.join(' | '));
+  b.w.close();
+}
+
 console.log(`\n${passes} проверок прошло, ${failures} не прошло`);
 process.exit(failures ? 1 : 0);
