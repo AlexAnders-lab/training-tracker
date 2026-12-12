@@ -356,5 +356,119 @@ if (Number(ver) >= 10.3) {
   b.w.close();
 }
 
+// ---------- 11. v10.4: разминка, растяжка, итог, имя ----------
+{
+  const { w, d, errors } = boot();
+  const tr = w.__tracker, st = () => tr.state;
+  const c = s => click(w, d.querySelector(s));
+  c('[data-action="lang"][data-lang="ru"]');
+  click(w, d.querySelector('[data-tab="today"]'));
+  ok(!!d.querySelector('.name-card') && !!d.querySelector('.warm-row'), 'новый пользователь: вопрос об имени и строка разминки');
+  ok(!/Александр/.test(d.body.innerHTML), 'нигде нет зашитого имени');
+  // имя
+  d.getElementById('name-input').value = '  <b>Dana</b>  ';
+  c('[data-action="name-save"]');
+  ok(st().name === '<b>Dana</b>' && st().nameAsked && !d.querySelector('.name-card'), 'имя сохранено, карточка ушла');
+  // разминка: пропуск сворачивает строку целиком
+  c('[data-action="warm-skip"]');
+  ok(!d.querySelector('.warm-row') && st().warm.status === 'skip', 'пропуск: строки разминки больше нет');
+  const saved = w.localStorage.getItem('silovoy-kontur-v5');
+  const r1 = boot('', { 'silovoy-kontur-v5': saved });
+  click(r1.w, r1.d.querySelector('[data-tab="today"]'));
+  ok(!r1.d.querySelector('.warm-row') && !r1.d.querySelector('.name-card'), 'после перезапуска в тот же день строка не возвращается, имя не спрашивается');
+  ok(r1.w.__tracker.state.name === '<b>Dana</b>', 'имя сохраняется между запусками');
+  r1.w.close();
+  // разминка: пройти до конца
+  st().warm.on = ''; st().warm.status = ''; c('[data-tab="more"]'); c('[data-tab="today"]');
+  ok(!!d.querySelector('.warm-row'), 'на следующий день строка снова есть');
+  c('[data-action="warm-go"]');
+  ok(!d.getElementById('flow').hidden && tr.flow.kind === 'warm' && tr.flow.list.length === 7, 'разминка: 7 движений без боли');
+  ok(!!d.querySelector('#wf-anim svg.wf-fig'), 'разминка: человечек нарисован');
+  c('[data-action="wf-run"]'); const left0 = tr.flow.left; tr.flowTick();
+  ok(tr.flow.run && tr.flow.left === left0 - 1 && d.getElementById('wf-timer').textContent === '0:59', 'разминка: таймер идёт');
+  c('[data-action="wf-run"]'); ok(!tr.flow.run, 'разминка: пауза');
+  for (let i = 0; i < 7; i++) c('[data-action="wf-next"]');
+  ok(d.getElementById('flow').hidden && !tr.flow && st().warm.status === 'done' && !d.querySelector('.warm-row'), 'разминка до конца: окно закрыто, строки нет');
+  // закрыть на первом шаге — строка остаётся, после шага — считается
+  st().warm.on = ''; st().warm.status = ''; c('[data-tab="more"]'); c('[data-tab="today"]');
+  c('[data-action="warm-go"]'); c('[data-action="flow-close"]');
+  ok(!!d.querySelector('.warm-row'), 'закрыл сразу: строка остаётся');
+  c('[data-action="warm-go"]'); c('[data-action="wf-next"]'); c('[data-action="flow-close"]');
+  ok(!d.querySelector('.warm-row') && st().warm.status === 'done', 'закрыл после первого движения: разминка засчитана, строки нет');
+  // боль: колено и поясница убирают движения
+  st().readiness.pain.knee = 5; st().readiness.pain.back = 4;
+  ok(JSON.stringify(tr.warmList()) === JSON.stringify(['jog', 'neck', 'arms', 'hips']), 'боль в колене и пояснице: выпад, присед и мост убраны');
+  ok(JSON.stringify(tr.stretchList('mid')) === JSON.stringify(['chest']), 'растяжка при той же боли: только грудь');
+  tr.openFlow({ kind: 'warm', list: tr.warmList(), i: 0, left: 0, run: false, round: 1, skipped: ['knee', 'back'] });
+  ok(/Пропущено из-за боли/.test(d.getElementById('flow-body').textContent), 'разминка: видно, что пропущено из-за боли');
+  tr.closeFlow();
+  st().readiness.pain.shoulder = 3;
+  tr.openFlow({ kind: 'summary', sum: { kg: 1, sets: 1, minutes: 1, week: 1, workout: 'A', done: 1, total: 1, prs: [], weekClosed: 0 } });
+  ok(d.querySelector('[data-action="wf-stretch"]').disabled && /лучше пропустить/.test(d.getElementById('flow-body').textContent), 'итог: при боли во всех зонах растяжка недоступна');
+  tr.closeFlow();
+  st().readiness.pain = { shoulder: 0, back: 0, knee: 0, elbow: 0, wrist: 0 };
+  // настоящая тренировка → итог
+  st().warm.on = ''; doWorkout(w, d);
+  ok(tr.flow && tr.flow.kind === 'summary', 'после «Закончить» открывается итог');
+  const fb = d.getElementById('flow-body');
+  ok(fb.querySelector('h2').textContent === 'Отличная работа, <b>Dana</b>!' && !fb.querySelector('h2 b'), 'итог: обращается по имени пользователя, имя экранировано');
+  const kgShown = Number(fb.querySelector('.wf-stats b').textContent.replace(/\D/g, ''));
+  ok(kgShown > 0 && kgShown === Math.round(st().logs[0].volume + st().logs[0].volumeExtra), 'итог: тоннаж совпадает с журналом');
+  ok(/Блок 1/.test(fb.textContent) && fb.querySelectorAll('.wf-streak i').length === 4, 'итог: блок и полоска недель');
+  ok(/\.toast \{ z-index: 70; \}/.test(html), 'подсказка с «Отменить» поверх окна итога');
+  // глубокая растяжка: 2 круга
+  c('[data-action="wf-level"][data-id="deep"]');
+  ok(st().stretchLevel === 'deep', 'уровень растяжки запоминается');
+  c('[data-action="wf-stretch"]');
+  ok(tr.flow.kind === 'stretch' && /круг 1 из 2/.test(d.getElementById('flow-body').textContent), 'глубокая растяжка: круг 1 из 2');
+  ok(/держать 30 с на каждую сторону/.test(d.getElementById('flow-body').textContent), 'растяжка: время удержания на каждую сторону');
+  for (let i = 0; i < 6; i++) c('[data-action="wf-next"]');
+  ok(tr.flow && /круг 2 из 2/.test(d.getElementById('flow-body').textContent), 'глубокая растяжка: второй круг');
+  c('[data-action="wf-prev"]'); ok(tr.flow.round === 1 && tr.flow.i === 5, 'назад со второго круга — на последнюю позу первого');
+  for (let i = 0; i < 7; i++) c('[data-action="wf-next"]');
+  ok(!tr.flow && d.getElementById('flow').hidden, 'глубокая растяжка до конца: окно закрыто');
+  // без имени
+  c('[data-tab="more"]');
+  ok(d.getElementById('name-edit').value === '<b>Dana</b>', '«Ещё»: поле имени заполнено');
+  d.getElementById('name-edit').value = 'Lee'; c('[data-action="name-edit"]');
+  ok(st().name === 'Lee', '«Ещё»: имя меняется');
+  d.getElementById('name-edit').value = ''; c('[data-action="name-edit"]');
+  tr.openFlow({ kind: 'summary', sum: tr.workoutSummary(st().logs[0], st().logs.slice(1)) });
+  ok(d.querySelector('#flow-body h2').textContent === 'Отличная работа!', 'без имени: просто «Отличная работа!»');
+  tr.closeFlow();
+  // рекорд повторов
+  const mk = (reps, load) => ({ exercises: [{ id: 'squat', warmup: [], working: [{ load: load * .7, reps: 5, done: true }, { load, reps, done: true }] }], assists: [], volume: 1000, volumeExtra: 0, duration: 1800, week: 3, workout: 'A' });
+  const sq = tr.workoutSummary(mk(7, 100), [mk(5, 100), mk(9, 90)]);
+  ok(sq.prs.length === 1 && sq.prs[0].reps === 7 && sq.kg === 1000 && sq.minutes === 30, 'рекорд: 7 повторов на 100 кг больше прежних 5');
+  ok(tr.workoutSummary(mk(7, 100), [mk(8, 100)]).prs.length === 0 && tr.workoutSummary(mk(7, 100), []).prs.length === 0, 'нет рекорда без прошлого результата или если было больше');
+  // напоминание выключается
+  const box = d.querySelector('[data-action="warm-remind"]'); box.checked = false; box.dispatchEvent(new w.Event('change', { bubbles: true }));
+  st().warm.on = ''; c('[data-tab="today"]');
+  ok(!st().warm.remind && !d.querySelector('.warm-row'), 'напоминание о разминке выключается в «Ещё»');
+  // переводы
+  for (const l of ['en', 'he', 'ar']) {
+    tr.MISS.length = 0;
+    c(`[data-action="lang"][data-lang="${l}"]`);
+    st().nameAsked = false; st().warm.remind = true; st().warm.on = ''; c('[data-tab="more"]'); c('[data-tab="today"]');
+    tr.openFlow({ kind: 'warm', list: Object.keys(tr.WARM_MOVES), i: 0, left: 0, run: false, round: 1, skipped: ['knee'] });
+    for (let i = 0; i < 7; i++) c('[data-action="wf-next"]');
+    for (const sum of [{ kg: 2, sets: 3, minutes: 4, week: 2, workout: 'B', done: 1, total: 3, prs: [{ id: 'squat', load: 100, reps: 6 }], weekClosed: 0 }, { kg: 2, sets: 3, minutes: 4, week: 4, workout: 'A', done: 3, total: 3, prs: [], weekClosed: 4 }, { kg: 2, sets: 3, minutes: 4, week: 1, workout: 'C', done: 3, total: 3, prs: [], weekClosed: 0 }]) tr.openFlow({ kind: 'summary', sum });
+    for (const lv of ['light', 'mid', 'deep']) { tr.openFlow({ kind: 'summary', sum: { kg: 0, sets: 0, minutes: 1, week: 1, workout: 'A', done: 0, total: 0, prs: [], weekClosed: 0 } }); c(`[data-action="wf-level"][data-id="${lv}"]`); c('[data-action="wf-stretch"]'); for (let i = 0; i < 13; i++) c('[data-action="wf-next"]'); }
+    const miss = [...new Set(tr.MISS)];
+    ok(miss.length === 0, `${l}: разминка, растяжка и итог переведены: ${miss.join(' | ')}`);
+  }
+  c('[data-action="lang"][data-lang="ru"]');
+  ok(errors.length === 0, 'v10.4: нет ошибок JS: ' + errors.join(' | '));
+  w.close();
+  // приложение «Турник»: ничего из этого
+  const b = boot('?app=bar');
+  click(b.w, b.d.querySelector('[data-tab="today"]'));
+  ok(!b.d.querySelector('.name-card') && !b.d.querySelector('.warm-row'), '«Турник»: без вопроса об имени и разминки');
+  b.w.__tracker.openFlow; click(b.w, b.d.querySelector('[data-tab="more"]'));
+  ok(!b.d.querySelector('.prefs-card'), '«Турник»: в «Ещё» нет настроек имени и разминки');
+  ok(b.errors.length === 0, '«Турник» v10.4: нет ошибок JS: ' + b.errors.join(' | '));
+  b.w.close();
+}
+
 console.log(`\n${passes} проверок прошло, ${failures} не прошло`);
 process.exit(failures ? 1 : 0);

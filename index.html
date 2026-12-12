@@ -546,6 +546,33 @@
     .rest-bar .btn { box-shadow: none; background: #ffffff33; border: 0; }
     .rest-bar .btn[data-action="rest-stop"] { background: #fff; box-shadow: 0 2px 0 #143479; }
 
+    /* v10.4: разминка, растяжка, итог */
+    .toast { z-index: 70; }
+    .warm-row { display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; border-inline-start: 4px solid var(--pri-bot, #1f4fb8); box-shadow: 0 1px 0 #b9bcb6; }
+    .warm-row .btn { min-height: 40px; padding: 0 12px; font-size: .875rem; }
+    .flow { max-height: 96vh; }
+    .wf-box { width: 100%; max-width: 200px; margin: 4px auto 0; aspect-ratio: 3 / 4; }
+    .wf-fig { display: block; width: 100%; height: 100%; }
+    .wf-fig path { stroke: var(--text); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .wf-fig circle { fill: var(--text); }
+    .wf-fig .floor { stroke: var(--line); stroke-width: 3; }
+    .wf-player, .wf-cheer { text-align: center; }
+    .wf-player h2, .wf-cheer h2 { margin: 6px 0 2px; }
+    .wf-timer { font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; }
+    .wf-dots { display: flex; gap: 5px; justify-content: center; margin: 8px 0; }
+    .wf-dots i { width: 22px; height: 5px; border-radius: 3px; background: var(--line); }
+    .wf-dots i.on { background: #1f4fb8; } .wf-dots i.done { background: var(--text); }
+    .wf-actions { margin-top: 12px; gap: 8px; }
+    .wf-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .wf-stats div { background: var(--surface-2, #eceee9); border-radius: 12px; padding: 10px 4px; text-align: center; }
+    .wf-stats b { display: block; font-size: 1.25rem; } .wf-stats span { font-size: .75rem; color: var(--muted); }
+    .wf-pr { background: #e5f2ea; color: #0f5530; border-radius: 12px; padding: 8px 10px; font-size: .875rem; font-weight: 600; margin-bottom: 8px; }
+    .wf-block { margin: 8px 0 12px; } .wf-streak { display: flex; gap: 6px; margin-top: 6px; }
+    .wf-streak i { flex: 1; height: 10px; border-radius: 5px; background: var(--line); } .wf-streak i.on { background: #177a41; }
+    .wf-levels { grid-template-columns: repeat(3, 1fr); }
+    .wf-levels button { line-height: 1.15; min-height: 52px; } .wf-levels button small { display: block; font-weight: 500; font-size: .72rem; opacity: .8; }
+    .name-card input, .prefs-card input[type=text] { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; background: var(--surface); color: var(--text); }
+    .name-card .row, .prefs-card .row { gap: 8px; margin: 8px 0; }
     .pain-chips { gap: 6px; }
     .pain-chips .chip { min-height: 40px; padding: 6px 12px; }
     .pain-row { margin-top: 8px; }
@@ -602,9 +629,10 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text" class="grow"></span><button id="toast-action" hidden></button></div>
 <input type="file" id="import-file" accept="application/json,.json" hidden>
+<div class="sheet-wrap" id="flow" hidden><div class="sheet flow" role="dialog" aria-modal="true" aria-labelledby="flow-title" id="flow-body"></div></div>
 <div class="sheet-wrap" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" id="sheet-body"></div></div>
 
-<script src="i18n.js?v=10.3"></script>
+<script src="i18n.js?v=10.4"></script>
 <script>
 (() => {
   'use strict';
@@ -962,11 +990,49 @@
     formUrl: '',
     fields: { rating: '', minus: '', add: '', remove: '', meta: '' },
   };
-  const APP_VERSION = '10.3';
+  const APP_VERSION = '10.4';
 
   // Справочники → живые переводы
   loc(EX, ['name']); loc(DAYS, ['title', 'place', 'sub', 'short']); locMap(LEVELS); locMap(SRC);
   loc(ASSISTS, ['name', 'cue', 'prescription', 'unit', 'src']); locMap(WAVE_NAMES); loc(BW_EX, ['name']);
+  /* v10.4: разминка до тренировки (динамическая, ~5 мин) и растяжка после (статическая).
+     Порядок: лёгкое кардио → динамические движения сверху вниз (Behm & Chaouachi 2011, Fradkin 2010).
+     Статика — после тренировки: ≥ 60 с на мышцу прямо перед силовой работой снижает силу (Behm 2016);
+     удержание 10–30 с, суммарно ~60 с на упражнение (ACSM, Garber 2011).
+     Позы человечка: точки суставов, анимация — переход между позами a и b. area — зона боли, при которой движение пропускается. */
+  const WF_STAND = { H: [60, 22], N: [60, 38], P: [60, 84], LE: [48, 60], LH: [46, 82], RE: [72, 60], RH: [74, 82], LK: [55, 116], LF: [53, 148], RK: [65, 116], RF: [67, 148] };
+  const wfP = o => Object.assign({}, WF_STAND, o);
+  const WARM_MOVES = {
+    jog: { name: 'Лёгкий бег на месте', dose: '60 с', sec: 60, cue: 'Дыши ровно, пульс чуть выше обычного.', speed: 1.6,
+      a: wfP({ LK: [50, 98], LF: [56, 124], LE: [70, 56], LH: [78, 44], RE: [50, 62], RH: [44, 80] }), b: wfP({ RK: [70, 98], RF: [64, 124], RE: [50, 56], RH: [42, 44], LE: [70, 62], LH: [76, 80] }) },
+    neck: { name: 'Наклоны головы', dose: '5 в каждую сторону', sec: 30, cue: 'Медленно, без рывков, до лёгкого натяжения.', speed: .45, a: wfP({ H: [51, 25] }), b: wfP({ H: [69, 25] }) },
+    arms: { name: 'Круги руками', dose: '10 вперёд, 10 назад', sec: 40, cue: 'Сначала маленькие круги, потом шире.', speed: .9, area: 'shoulder',
+      a: wfP({ LE: [40, 40], LH: [24, 28], RE: [80, 40], RH: [96, 28] }), b: wfP({ LE: [40, 54], LH: [22, 60], RE: [80, 54], RH: [98, 60] }) },
+    hips: { name: 'Круги тазом', dose: '5 в каждую сторону', sec: 30, cue: 'Руки на поясе, колени мягкие.', speed: .6,
+      a: wfP({ P: [55, 84], LK: [52, 116], RK: [62, 116], LE: [44, 64], LH: [52, 82], RE: [74, 64], RH: [64, 82] }), b: wfP({ P: [65, 84], LK: [58, 116], RK: [68, 116], LE: [46, 64], LH: [56, 82], RE: [76, 64], RH: [68, 82] }) },
+    lunge: { name: 'Выпад с руками вверх', dose: '4 на каждую ногу', sec: 50, cue: 'Колено над стопой, корпус прямо.', speed: .5, area: 'knee',
+      a: wfP({ LE: [44, 20], LH: [46, 2], RE: [76, 20], RH: [74, 2] }), b: { H: [60, 44], N: [60, 60], P: [60, 104], LE: [44, 42], LH: [46, 24], RE: [76, 42], RH: [74, 24], LK: [40, 110], LF: [38, 148], RK: [80, 128], RF: [98, 148] } },
+    squat: { name: 'Присед с весом тела', dose: '10 повторов', sec: 45, cue: 'Пятки на полу, колени по линии носков.', speed: .55, area: 'knee',
+      a: wfP({ LE: [50, 58], LH: [60, 72], RE: [70, 58], RH: [60, 72] }), b: { H: [60, 56], N: [60, 72], P: [60, 112], LE: [50, 88], LH: [60, 100], RE: [70, 88], RH: [60, 100], LK: [40, 118], LF: [48, 148], RK: [80, 118], RF: [72, 148] } },
+    bridge: { name: 'Ягодичный мост', dose: '8 повторов', sec: 40, cue: 'Подъём за счёт ягодиц, поясница нейтральная.', speed: .5, area: 'back',
+      a: { H: [14, 132], N: [28, 136], P: [70, 140], LE: [44, 142], LH: [60, 144], RE: [44, 142], RH: [60, 144], LK: [90, 118], LF: [100, 148], RK: [90, 118], RF: [100, 148] },
+      b: { H: [14, 132], N: [28, 136], P: [68, 116], LE: [44, 142], LH: [60, 144], RE: [44, 142], RH: [60, 144], LK: [92, 108], LF: [100, 148], RK: [92, 108], RF: [100, 148] } },
+  };
+  const STRETCHES = {
+    quad: { name: 'Передняя поверхность бедра', sides: true, area: 'knee', a: WF_STAND, b: wfP({ RK: [66, 116], RF: [78, 92], RE: [74, 62], RH: [80, 94] }) },
+    ham: { name: 'Задняя поверхность бедра', area: 'back', a: WF_STAND, b: { H: [80, 92], N: [74, 78], P: [56, 84], LE: [76, 98], LH: [78, 116], RE: [78, 98], RH: [80, 116], LK: [56, 116], LF: [54, 148], RK: [64, 116], RF: [66, 148] } },
+    chest: { name: 'Грудь и плечи', area: 'shoulder', a: WF_STAND, b: wfP({ LE: [42, 44], LH: [30, 40], RE: [78, 44], RH: [90, 40] }) },
+    side: { name: 'Боковой наклон', sides: true, area: 'back', a: wfP({ LE: [44, 20], LH: [46, 2], RE: [76, 20], RH: [74, 2] }), b: { H: [48, 28], N: [54, 42], P: [60, 84], LE: [38, 32], LH: [28, 18], RE: [66, 26], RH: [50, 8], LK: [55, 116], LF: [53, 148], RK: [65, 116], RF: [67, 148] } },
+    hip: { name: 'Сгибатель бедра на колене', sides: true, area: 'knee', a: WF_STAND, b: { H: [60, 54], N: [60, 70], P: [60, 112], LE: [52, 92], LH: [58, 110], RE: [68, 92], RH: [62, 110], LK: [40, 112], LF: [38, 148], RK: [82, 148], RF: [104, 148] } },
+    child: { name: 'Поза ребёнка', area: 'knee', a: { H: [30, 118], N: [40, 112], P: [78, 122], LE: [30, 128], LH: [14, 140], RE: [30, 128], RH: [14, 140], LK: [62, 144], LF: [92, 148], RK: [62, 144], RF: [92, 148] }, b: { H: [24, 134], N: [36, 128], P: [80, 126], LE: [22, 136], LH: [6, 146], RE: [22, 136], RH: [6, 146], LK: [60, 146], LF: [92, 148], RK: [60, 146], RF: [92, 148] } },
+  };
+  const STRETCH_LEVELS = {
+    light: { name: 'Лёгкая', sub: '4 позы · 3 мин', list: ['quad', 'ham', 'chest', 'side'], hold: 20, rounds: 1 },
+    mid: { name: 'Средняя', sub: '6 поз · 6 мин', list: ['quad', 'ham', 'chest', 'side', 'hip', 'child'], hold: 30, rounds: 1 },
+    deep: { name: 'Глубже', sub: '6 поз · ~12 мин', list: ['quad', 'ham', 'chest', 'side', 'hip', 'child'], hold: 30, rounds: 2 },
+  };
+  const CHEER_POSE = { a: wfP({ LE: [46, 42], LH: [38, 22], RE: [74, 42], RH: [82, 22] }), b: wfP({ LE: [44, 30], LH: [34, 10], RE: [76, 30], RH: [86, 10], H: [60, 20] }), speed: 1.1 };
+  loc(WARM_MOVES, ['name', 'dose', 'cue']); loc(STRETCHES, ['name']); loc(STRETCH_LEVELS, ['name', 'sub']);
   loc(SCHEMES, ['sub']); locMap(SCHEMES['5x5'].names); locMap(SCHEMES['3x3'].names); loc(PAIN_AREAS, ['name', 'tip']);
   locMap(BW_SRC); loc(BW_PROGRAMS, ['name', 'sub']); loc(FIVE_DAYS, ['name']);
 
@@ -976,6 +1042,10 @@
     tm: { squat: 90, bench: 90, deadlift: 125, press: 45 },
     readiness: { sleep: 7, fatigue: 3, pain: { shoulder: 0, back: 0, knee: 0, elbow: 0, wrist: 0 }, longShift: false, setOn: null },
     scheme: '531',      // схема рабочих подходов: 531 | 5x5 | 3x3
+    name: '',           // как обращаться к пользователю (спрашиваем один раз)
+    nameAsked: false,
+    warm: { remind: true, on: '', status: '' }, // напоминание о разминке; on — дата выбора, status — done | skip
+    stretchLevel: 'mid',
     disclaimerAt: 0,    // когда пользователь прочитал оговорку об ответственности
     selected: { A: ['row'], B: ['pullup'], C: ['swing', 'farmer'] },
     session: null,
@@ -1067,6 +1137,10 @@
       delete rr.shoulder;
     }
     if (SCHEMES[raw.scheme]) s.scheme = raw.scheme;
+    if (typeof raw.name === 'string') s.name = raw.name.trim().slice(0, 30);
+    s.nameAsked = !!raw.nameAsked || !!s.name;
+    if (isObj(raw.warm)) s.warm = { remind: raw.warm.remind !== false, on: typeof raw.warm.on === 'string' ? raw.warm.on : '', status: ['done', 'skip'].includes(raw.warm.status) ? raw.warm.status : '' };
+    if (STRETCH_LEVELS[raw.stretchLevel]) s.stretchLevel = raw.stretchLevel;
     if (Number(raw.disclaimerAt) > 0) s.disclaimerAt = Number(raw.disclaimerAt);
     if (isObj(raw.selected)) Object.keys(s.selected).forEach(k => { if (Array.isArray(raw.selected[k])) s.selected[k] = [...new Set(raw.selected[k].map(id => ASSIST_ALIASES[id] || id))].filter(id => ASSISTS[id]); });
     if (isObj(raw.ui)) s.ui = merge(s.ui, raw.ui);
@@ -1417,6 +1491,7 @@
     const autoMsg = assistProgBefore ? T(' · ассистенс пересчитан') : '';
     // TM растёт не после тренировки, а после закрытия блока (см. blockProgression).
     const log = { id: String(finishedAt), workout: s.workout, week: s.week, cycle: s.cycle, startedAt: finishedAt - duration * 1000, finishedAt, duration, exercises, assists, volume, volumeExtra, assistProgBefore };
+    const summary = workoutSummary(log, state.logs);
     state.logs.unshift(log);
     state.logs = state.logs.slice(0, 300);
     state.session = null;
@@ -1431,13 +1506,146 @@
         state.week += 1;
         state.workout = nextWorkout(state);
         save(); render();
+        summary.weekClosed = state.week - 1;
+        openSummary(summary);
         toast(`${T('Неделя {0} закрыта (A+B) → неделя {1}. C — по желанию{2}{3}', [state.week - 1, state.week, prog, autoMsg])}`, T('Отменить'), undoAdvance, 7000);
         return;
       }
       msg = T('Программа 12 недель выполнена 🎉') + prog;
     }
     state.workout = nextWorkout(state);
-    save(); render(); toast(msg);
+    save(); render(); openSummary(summary); toast(msg);
+  }
+  /* ---------- v10.4: итог тренировки, разминка, растяжка ---------- */
+  function workoutSummary(log, prev) {
+    let sets = 0, total = 0, done = 0;
+    log.exercises.forEach(x => x.working.forEach(w => { total++; if (w.done) { done++; sets++; } }));
+    log.assists.forEach(a => a.setList.forEach(z => { if (z.done) sets++; }));
+    const prs = [];
+    log.exercises.forEach(x => {
+      if (!EX[x.id] || !x.working.length) return;
+      const top = x.working[x.working.length - 1];
+      if (!top.done || !top.reps) return;
+      let best = -1;
+      prev.forEach(l => (l.exercises || []).forEach(e => {
+        if (e.id !== x.id || !e.working || !e.working.length) return;
+        const t = e.working[e.working.length - 1];
+        if (t && t.done && num(t.load) >= num(top.load)) best = Math.max(best, num(t.reps));
+      }));
+      if (best >= 0 && top.reps > best) prs.push({ id: x.id, load: top.load, reps: top.reps });
+    });
+    return { kg: Math.round(num(log.volume) + num(log.volumeExtra)), sets, minutes: Math.max(1, Math.round(num(log.duration) / 60)), week: log.week, workout: log.workout, done, total, prs, weekClosed: 0 };
+  }
+  let flow = null, flowTimer = 0, flowRaf = 0, flowLast = null;
+  const wfLerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  function wfSvg(pose) {
+    const q = (...k) => 'M' + k.map(x => pose[x].join(' ')).join(' L');
+    return `<svg class="wf-fig" viewBox="0 0 120 160" aria-hidden="true"><line class="floor" x1="4" y1="152" x2="116" y2="152"/>
+      <path d="${q('N', 'P')}"/><path d="${q('N', 'LE', 'LH')}"/><path d="${q('N', 'RE', 'RH')}"/><path d="${q('P', 'LK', 'LF')}"/><path d="${q('P', 'RK', 'RF')}"/><circle cx="${pose.H[0]}" cy="${pose.H[1]}" r="10"/></svg>`;
+  }
+  const wfPose = (m, t) => { const o = {}; Object.keys(m.a).forEach(k => { o[k] = wfLerp(m.a[k], m.b[k], t); }); return o; };
+  function wfAnimate(m, mode) {
+    cancelAnimationFrame(flowRaf);
+    const box = $('wf-anim'); if (!box || !m) return;
+    if (reduceMotion()) { box.innerHTML = wfSvg(wfPose(m, mode === 'hold' ? 1 : .5)); return; }
+    box.innerHTML = wfSvg(wfPose(m, 0));
+    const t0 = performance.now(); let last = 0;
+    const step = now => {
+      const el = $('wf-anim'); if (!el || !flow) return;
+      if (now - last > 33) {
+        last = now; const sec = (now - t0) / 1000;
+        let t = mode === 'hold' ? Math.min(1, sec / 1.6) : (1 - Math.cos(sec * Math.PI * 2 * (m.speed || .6))) / 2;
+        if (mode === 'hold') t = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        el.innerHTML = wfSvg(wfPose(m, t));
+      }
+      flowRaf = requestAnimationFrame(step);
+    };
+    flowRaf = requestAnimationFrame(step);
+  }
+  const painSkip = list => list.filter(id => id.area && readinessFactor(state.readiness).hurt.includes(id.area));
+  function warmList() { const hurt = readinessFactor(state.readiness).hurt; return Object.keys(WARM_MOVES).filter(id => !hurt.includes(WARM_MOVES[id].area)); }
+  function stretchList(lv) { const hurt = readinessFactor(state.readiness).hurt; return STRETCH_LEVELS[lv].list.filter(id => !hurt.includes(STRETCHES[id].area)); }
+  const skippedAreas = (ids, dict) => [...new Set(ids.filter(id => readinessFactor(state.readiness).hurt.includes(dict[id].area)).map(id => dict[id].area))];
+  const mmss = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+  function openFlow(f) {
+    if (!flow) flowLast = document.activeElement;
+    flow = f; clearInterval(flowTimer); flowTimer = 0;
+    $('flow').hidden = false; renderFlow();
+    const b = $('flow-body').querySelector('.btn.primary'); if (b) b.focus();
+  }
+  function closeFlow() {
+    flow = null; clearInterval(flowTimer); flowTimer = 0; cancelAnimationFrame(flowRaf);
+    $('flow').hidden = true; $('flow-body').innerHTML = '';
+    if (flowLast && flowLast.focus && document.contains(flowLast)) flowLast.focus();
+  }
+  function openSummary(sum) { if (BAR_ONLY) return; openFlow({ kind: 'summary', sum }); }
+  function flowTick() {
+    if (!flow || !flow.run) return;
+    flow.left -= 1;
+    if (flow.left <= 0) { try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {} flowNext(true); return; }
+    const t = $('wf-timer'); if (t) t.textContent = mmss(flow.left);
+  }
+  function flowRun(on) {
+    flow.run = on; clearInterval(flowTimer); flowTimer = 0;
+    if (on) { if (!flow.left) flow.left = flowSec(); flowTimer = setInterval(flowTick, 1000); }
+  }
+  const flowSec = () => flow.kind === 'warm' ? WARM_MOVES[flow.list[flow.i]].sec : STRETCH_LEVELS[flow.level].hold;
+  function flowNext(auto) {
+    const run = flow.run; flowRun(false); flow.left = 0;
+    if (flow.i < flow.list.length - 1) flow.i++;
+    else if (flow.kind === 'stretch' && flow.round < STRETCH_LEVELS[flow.level].rounds) { flow.round++; flow.i = 0; }
+    else return flowDone();
+    renderFlow(); if (run && auto) { flowRun(true); renderFlow(); }
+  }
+  function flowDone() {
+    if (flow.kind === 'warm') { state.warm.on = today(); state.warm.status = 'done'; save(); closeFlow(); render(); toast(T('Разминка сделана. Теперь разминочные подходы со штангой.')); return; }
+    const name = state.name; closeFlow(); toast(name ? T('Растяжка сделана. Хорошего восстановления, {0}!', [name]) : T('Растяжка сделана. Хорошего восстановления!'));
+  }
+  function renderFlow() {
+    if (!flow) return;
+    const body = $('flow-body');
+    if (flow.kind === 'summary') {
+      const x = flow.sum, wave = waveOf(x.week), nm = state.name;
+      const msg = x.weekClosed ? T('Неделя {0} засчитана.', [x.weekClosed]) : x.total && x.done === x.total ? T('Все рабочие подходы закрыты.') : x.total ? T('Сделано {0} из {1} рабочих подходов. Это тоже шаг вперёд.', [x.done, x.total]) : T('Тренировка записана.');
+      const sLeft = stretchList(state.stretchLevel);
+      body.innerHTML = `<div class="row between"><span class="kicker">${T('Тренировка {0} завершена · {1} мин', [x.workout, x.minutes])}</span><button class="btn icon" data-action="flow-close" aria-label="${T('Закрыть')}">✕</button></div>
+        <div class="wf-cheer"><div id="wf-anim" class="wf-box"></div><h2 id="flow-title">${nm ? esc(T('Отличная работа, {0}!', [nm])) : T('Отличная работа!')}</h2><p class="small muted">${esc(msg)}</p></div>
+        <div class="wf-stats"><div><b>${x.kg.toLocaleString(LANG === 'ru' ? 'ru-RU' : 'en-US')}</b><span>${T('кг поднято')}</span></div><div><b>${x.sets}</b><span>${T('подходов')}</span></div><div><b>${x.minutes}</b><span>${T('минут')}</span></div></div>
+        ${x.prs.map(r => `<div class="wf-pr">★ ${esc(T('{0} {1} × {2} — рекорд повторов на этом весе', [EX[r.id].name, kg(r.load), r.reps]))}</div>`).join('')}
+        <div class="wf-block"><div class="row between small"><b>${T('Блок {0}', [Math.ceil(x.week / 4)])}</b><span class="muted">${T('неделя {0} из 4', [wave])}</span></div><div class="wf-streak">${[1, 2, 3, 4].map(i => `<i class="${i <= wave ? 'on' : ''}"></i>`).join('')}</div></div>
+        <h3>${T('Растяжка после тренировки')}</h3>
+        <div class="seg-switch wf-levels" role="group" aria-label="${T('Растяжка после тренировки')}">${Object.keys(STRETCH_LEVELS).map(k => `<button data-action="wf-level" data-id="${k}" aria-pressed="${k === state.stretchLevel}">${esc(STRETCH_LEVELS[k].name)}<small>${esc(STRETCH_LEVELS[k].sub)}</small></button>`).join('')}</div>
+        ${sLeft.length ? '' : `<p class="xs muted">${T('С отмеченной болью растяжку сегодня лучше пропустить.')}</p>`}
+        <div class="row wf-actions"><button class="btn primary grow" data-action="wf-stretch" ${sLeft.length ? '' : 'disabled'}>${T('Начать растяжку')}</button><button class="btn" data-action="flow-close">${T('Не сегодня')}</button></div>`;
+      wfAnimate(CHEER_POSE, 'loop');
+      return;
+    }
+    const warm = flow.kind === 'warm', id = flow.list[flow.i], m = warm ? WARM_MOVES[id] : STRETCHES[id], L = warm ? null : STRETCH_LEVELS[flow.level];
+    const head = warm ? T('Разминка · {0} из {1}', [flow.i + 1, flow.list.length])
+      : T('Растяжка · {0} · {1} из {2}', [L.name.toLowerCase(), flow.i + 1, flow.list.length]) + (L.rounds > 1 ? ` · ${T('круг {0} из {1}', [flow.round, L.rounds])}` : '');
+    const dose = warm ? m.dose : (m.sides ? T('держать {0} с на каждую сторону', [L.hold]) : T('держать {0} с', [L.hold]));
+    const cue = warm ? m.cue : T('До лёгкого натяжения, не до боли. Дыши спокойно.');
+    const last = flow.i === flow.list.length - 1 && (warm || flow.round >= L.rounds);
+    body.innerHTML = `<div class="row between"><span class="kicker">${esc(head)}</span><button class="btn icon" data-action="flow-close" aria-label="${T('Закрыть')}">✕</button></div>
+      <div class="wf-dots">${flow.list.map((_, i) => `<i class="${i < flow.i ? 'done' : i === flow.i ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="wf-player"><div id="wf-anim" class="wf-box"></div><h2 id="flow-title">${esc(m.name)}</h2><div class="small muted">${esc(dose)}</div>
+        <div class="wf-timer" id="wf-timer" aria-live="off">${mmss(flow.left || flowSec())}</div><p class="small">${esc(cue)}</p>
+        ${flow.i === 0 && flow.skipped.length ? `<p class="xs" style="color:var(--warn)">${esc(T('Пропущено из-за боли: {0}', [areaNames(flow.skipped).toLowerCase()]))}</p>` : ''}</div>
+      <div class="row wf-actions"><button class="btn" data-action="wf-prev" ${flow.i || (flow.round || 1) > 1 ? '' : 'disabled'}>${T('Назад')}</button><button class="btn primary grow" data-action="wf-run">${flow.run ? T('Пауза') : T('Старт')}</button><button class="btn" data-action="wf-next">${last ? T('Готово') : T('Дальше')}</button></div>
+      ${warm ? `<p class="xs muted">${T('Потом — разминочные подходы со штангой, как обычно.')}</p>` : ''}`;
+    wfAnimate(m, warm ? 'loop' : 'hold');
+  }
+  function warmCard() {
+    if (BAR_ONLY || state.session || !state.warm.remind || state.warm.on === today()) return '';
+    return `<div class="warm-row"><div class="grow"><b class="small">${T('Разминка · 5 мин')}</b><div class="xs muted">${T('бег, шея, плечи, таз, присед')}</div></div>
+      <button class="btn primary" data-action="warm-go">${T('Пройти')}</button><button class="btn" data-action="warm-skip">${T('Пропустить')}</button></div>`;
+  }
+  function nameCard() {
+    if (BAR_ONLY || state.nameAsked) return '';
+    return `<article class="card name-card"><h3><label for="name-input">${T('Как к тебе обращаться?')}</label></h3>
+      <p class="xs muted">${T('Имя видно только тебе: в итоге тренировки. Его можно сменить в «Ещё».')}</p>
+      <div class="row"><input id="name-input" class="grow" type="text" maxlength="30" autocomplete="given-name" placeholder="${T('Имя')}"><button class="btn primary" data-action="name-save">${T('Сохранить')}</button></div>
+      <button class="btn ghost block" data-action="name-skip">${T('Без имени')}</button></article>`;
   }
   // Классика 5/3/1: TM растёт раз в блок (3 рабочие недели + deload), после закрытия deload-недели:
   // жимы +2,5 кг, присед и становая +5 кг. При боли ≥ 3 в зоне движения его TM не растёт.
@@ -1898,7 +2106,7 @@
   }
   function renderToday() {
     const day = state.session ? state.session.workout : state.workout;
-    let html = disclaimerCard() + (state.session ? '' : renderReminders(null)) + renderReadinessCard() + renderWeekCard();
+    let html = disclaimerCard() + nameCard() + (state.session ? '' : renderReminders(null)) + renderReadinessCard() + warmCard() + renderWeekCard();
     if (!state.session) {
       const wk = weekForWorkout(state, day);
       if (day === 'C' || !DAYS[day].lifts.length) html += `<article class="card"><p class="small muted">${day === 'C' ? T('День C — восстановление и ОФП. Он не обязателен для закрытия недели.') : `${T('План: {0}. Нажмите «Начать», чтобы отмечать подходы.', [esc(DAYS[day].sub)])}`}</p></article>`;
@@ -2340,6 +2548,7 @@
         <p class="small">${T('5/3/1 — система Джима Вендлера: веса от тренировочного максимума (TM ≈ 90% от максимума на 1 повтор), три недели нагрузки и неделя разгрузки. После каждого блока TM растёт: жимы +2,5 кг, присед и становая +5 кг.')}</p>
         <p class="small">${T('5×5 — классическая схема Билла Старра: 5 подходов по 5. Здесь 80–85% TM (≈ 72–77% от максимума): больше объёма, веса легче.')}</p>
         <p class="small">${T('3×3 — тяжёлые подходы по 3 повтора: 87,5–92,5% TM (≈ 79–83% от максимума). Меньше объёма, больше веса.')}</p>
+        <p class="small">${T('Разминка и растяжка: сначала лёгкое кардио и динамические движения, долгая статическая растяжка — после тренировки, а не перед тяжёлыми подходами.')}</p>
         <p class="small">${T('Что говорят исследования: тяжёлые веса растят силу лучше лёгких; волны и разгрузка (периодизация) дают больше силы, чем одинаковая нагрузка каждую неделю; у тренированных схема 7×3 подняла жим лёжа сильнее, чем 3×10 при том же объёме.')}</p>
         <details class="info"><summary>${T('Источники')}</summary><ol class="xs sources" dir="ltr">
           <li>Wendler J. <i>5/3/1: The Simplest and Most Effective Training System for Raw Strength</i>, 2nd ed. 2011; <i>5/3/1 Forever</i>, 2017.</li>
@@ -2347,9 +2556,19 @@
           <li>Schoenfeld BJ, Grgic J, Ogborn D, Krieger JW. Strength and hypertrophy adaptations between low- vs. high-load resistance training: a systematic review and meta-analysis. <i>J Strength Cond Res</i>. 2017;31(12):3508–3523. PMID 28834797.</li>
           <li>Williams TD, Tolusso DV, Fedewa MV, Esco MR. Comparison of periodized and non-periodized resistance training on maximal strength: a meta-analysis. <i>Sports Med</i>. 2017;47(10):2083–2100. PMID 28497285.</li>
           <li>Schoenfeld BJ, Ratamess NA, Peterson MD, et al. Effects of different volume-equated resistance training loading strategies on muscular adaptations in well-trained men. <i>J Strength Cond Res</i>. 2014;28(10):2909–2918. PMID 24714538.</li>
+          <li>Fradkin AJ, Zazryn TR, Smoliga JM. Effects of warming-up on physical performance: a systematic review with meta-analysis. <i>J Strength Cond Res</i>. 2010;24(1):140–148. PMID 19996770.</li>
+          <li>Behm DG, Chaouachi A. A review of the acute effects of static and dynamic stretching on performance. <i>Eur J Appl Physiol</i>. 2011;111(11):2633–2651. PMID 21373870.</li>
+          <li>Behm DG, Blazevich AJ, Kay AD, McHugh M. Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: a systematic review. <i>Appl Physiol Nutr Metab</i>. 2016;41(1):1–11. PMID 26642915.</li>
+          <li>Garber CE, Blissmer B, Deschenes MR, et al. ACSM position stand: quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults. <i>Med Sci Sports Exerc</i>. 2011;43(7):1334–1359. PMID 21694556.</li>
           <li>American College of Sports Medicine. Progression models in resistance training for healthy adults. <i>Med Sci Sports Exerc</i>. 2009;41(3):687–708.</li>
         </ol></details>
         <p class="xs muted">${T('Проценты 5×5 и 3×3 и правила при боли — настройки этого трекера на основе этих источников, а не копия конкретного исследования.')}</p>
+      </article>`}
+      ${BAR_ONLY ? '' : `<article class="card prefs-card"><h3>${T('Имя и разминка')}</h3>
+        <label class="small" for="name-edit">${T('Как к тебе обращаться')}</label>
+        <div class="row"><input id="name-edit" class="grow" type="text" maxlength="30" autocomplete="given-name" value="${esc(state.name)}" placeholder="${T('Имя')}"><button class="btn" data-action="name-edit">${T('Сохранить')}</button></div>
+        <label class="switch"><span>${T('Напоминать о разминке перед тренировкой')}</span><input type="checkbox" data-action="warm-remind" ${state.warm.remind ? 'checked' : ''}></label>
+        <p class="xs muted">${T('Разминка до тренировки — динамическая, около 5 минут. Растяжка — после, её предлагает итог тренировки.')}</p>
       </article>`}
       <article class="card disclaimer-full"><h3>${T('Ответственность и здоровье')}</h3>
         <p class="small">${T('Трекер — инструмент для планирования, а не медицинская или тренерская консультация. Ты тренируешься по своему решению и под свою ответственность.')}</p>
@@ -2641,7 +2860,7 @@
     $('sheet').hidden = true; $('sheet-body').innerHTML = '';
     if (techLast && techLast.focus) techLast.focus();
   }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && techOpen) closeTech(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && techOpen) closeTech(); if (e.key === 'Escape' && flow) closeFlow(); if (e.key === 'Enter' && e.target && e.target.id === 'name-input') { e.preventDefault(); const b = document.querySelector('[data-action="name-save"]'); if (b) b.click(); } });
   document.addEventListener('click', e => { if (techOpen && e.target.id === 'sheet') closeTech(); });
 
   function applyLang() {
@@ -2706,6 +2925,19 @@
         if (state.session) { toast(T('Схему можно сменить после завершения тренировки.')); return; }
         state.scheme = id; save(); render(); toast(T('Схема: {0}', [SCHEMES[id].name])); return;
       case 'disc-ok': state.disclaimerAt = Date.now(); break;
+      case 'warm-go': { const list = warmList(); openFlow({ kind: 'warm', list, i: 0, left: 0, run: false, round: 1, skipped: skippedAreas(Object.keys(WARM_MOVES), WARM_MOVES) }); return; }
+      case 'warm-skip': state.warm.on = today(); state.warm.status = 'skip'; save(); render(); toast(T('Разминка пропущена. Напоминание можно выключить в «Ещё».')); return;
+      case 'flow-close': if (flow && flow.kind === 'warm' && flow.i > 0) { state.warm.on = today(); state.warm.status = 'done'; save(); render(); } closeFlow(); return;
+      case 'wf-run': if (!flow) return; flowRun(!flow.run); renderFlow(); return;
+      case 'wf-next': if (!flow) return; flowNext(false); return;
+      case 'wf-prev': if (!flow) return; flowRun(false); flow.left = 0; if (flow.i > 0) flow.i--; else if (flow.round > 1) { flow.round--; flow.i = flow.list.length - 1; } renderFlow(); return;
+      case 'wf-level': if (!STRETCH_LEVELS[id]) return; state.stretchLevel = id; save(); renderFlow(); return;
+      case 'wf-stretch': { const lv = state.stretchLevel, list = stretchList(lv); if (!list.length) return; openFlow({ kind: 'stretch', level: lv, list, i: 0, left: 0, run: false, round: 1, skipped: skippedAreas(STRETCH_LEVELS[lv].list, STRETCHES) }); return; }
+      case 'name-save': case 'name-edit': {
+        const inp = $(a === 'name-save' ? 'name-input' : 'name-edit'); const v = (inp ? inp.value : '').trim().slice(0, 30);
+        if (a === 'name-save' && !v) { if (inp) inp.focus(); return; }
+        state.name = v; state.nameAsked = true; save(); render(); toast(v ? T('Буду обращаться: {0}', [v]) : T('Имя убрано')); return; }
+      case 'name-skip': state.nameAsked = true; break;
       case 'r-done': r.setOn = today(); state.ui.readinessOpen = null; break;
       case 'r-open': state.ui.readinessOpen = true; break;
       case 'toggle-set': {
@@ -2900,6 +3132,7 @@
       state.timers[k] = el.checked; if (k === 'on' && !el.checked) stopRest(); save(); return;
     }
     if (el.dataset.action === 'auto-assist') { state.autoAssist = el.checked; save(); render(); toast(el.checked ? T('Авто-перерасчёт включён') : T('Авто-перерасчёт выключен')); return; }
+    if (el.dataset.action === 'warm-remind') { state.warm.remind = el.checked; save(); render(); return; }
     if (el.dataset.action === 'r-shift') { state.readiness.longShift = el.checked; state.readiness.setOn = today(); state.ui.readinessOpen = true; save(); render(); return; }
     if (el.id === 'import-file' && el.files && el.files[0]) {
       const reader = new FileReader();
@@ -2945,7 +3178,7 @@
   });
 
   // Для автотестов
-  window.__tracker = { get state() { return state; }, plannedSets, SCHEMES, PAIN_AREAS, readinessFactor, blockProgression, T, MISS, I18N_KEYS, LANGS, wEvaluate, wPlan, wWarmup, epley, floorStep, eqLoads, fitDown, stepUp, stepDown, eqCombo, setMixed, bwTestDue, backupDue, renderReminders, techFor, figFor, renderBwProgress, BW_W, BW_PROGRAMS, TECH, FIG, figSvg, openTech, closeTech, wSwitchHint, wCurLoad, bwDays, bwFinish, bwStart, applyLang, weekComplete: (w) => weekComplete(state, state.cycle, w), cycleStats: () => cycleStats(state), bwPlan, ladderTop, ladderBase, armstrongT, evaluateAssist, assistPlan, assistTarget, ASSISTS, AUTO, fivePlan, FIVE_DAYS, startRest, stopRest, extendRest };
+  window.__tracker = { get state() { return state; }, get flow() { return flow; }, workoutSummary, warmList, stretchList, WARM_MOVES, STRETCHES, STRETCH_LEVELS, openFlow, closeFlow, flowTick, plannedSets, SCHEMES, PAIN_AREAS, readinessFactor, blockProgression, T, MISS, I18N_KEYS, LANGS, wEvaluate, wPlan, wWarmup, epley, floorStep, eqLoads, fitDown, stepUp, stepDown, eqCombo, setMixed, bwTestDue, backupDue, renderReminders, techFor, figFor, renderBwProgress, BW_W, BW_PROGRAMS, TECH, FIG, figSvg, openTech, closeTech, wSwitchHint, wCurLoad, bwDays, bwFinish, bwStart, applyLang, weekComplete: (w) => weekComplete(state, state.cycle, w), cycleStats: () => cycleStats(state), bwPlan, ladderTop, ladderBase, armstrongT, evaluateAssist, assistPlan, assistTarget, ASSISTS, AUTO, fivePlan, FIVE_DAYS, startRest, stopRest, extendRest };
 })();
 </script>
 </body>
